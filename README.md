@@ -151,3 +151,4 @@ Replace the logo at `public/assets/logo-shield.svg` with your real club logo SVG
 - `/contact-us`
 - `/committee`
 - `/agm` (+ `/agm/roles/<id>` position descriptions)
+- `/committee/rego-planner/` (committee only: not linked, not indexed) registration pricing planner, a static page in `public/committee/rego-planner/index.html`

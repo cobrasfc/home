@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<!-- Committee only: not linked from the site and not indexed. Source: treasury project rego-pricing-planner.html -->
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Cobras Rego Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Baskervville:ital@1&display=swap">
+<style>
+/* Layout: the club's house layout at reading size. Navy header bar, then a two-column workbench:
+   controls on the left, live result panels on the right (sticky). One column on phones. */
+:root {
+  --cobra-blue: #253d97; --cobra-yellow: #ecdd14; --navy-900: #262d62; --navy-700: #283174; --glass-navy: #111955;
+  --surface: #ffffff; --panel: #f4f5fa; --ink: #222222; --ink-muted: #5b6075; --hairline: #cececf;
+  --interactive: #253d97; --on-interactive: #ffffff; --focus: #253d97; --field: #ffffff;
+  --pos: #1c7a43; --neg: #b3261e; --pos-bg: #e3f3e9; --neg-bg: #fbe7e5; --even-bg: #fff8b8; --even-ink: #222222;
+  /* chart series */
+  --c-levy: #b8bbcc; --c-refs: #253d97; --c-grounds: #7e95e0; --c-awards: #fc8f06; --c-admin: #d5c327; --c-kit: #1f8a7a; --c-offset: #1c7a43;
+  --f-display: "Poppins", "Segoe UI", system-ui, sans-serif;
+  --f-accent: "Baskervville", "Baskerville", Georgia, serif;
+  --r: 12px; --s2: 8px; --s3: 12px; --s5: 20px; --s8: 32px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --surface: #262d62; --panel: #111955; --ink: #ffffff; --ink-muted: #c3c8e2; --hairline: #4a5296;
+  --interactive: #ecdd14; --on-interactive: #222222; --focus: #ecdd14; --field: #1b2470;
+  --pos: #7fdca2; --neg: #ff9a8f; --pos-bg: #173d3a; --neg-bg: #4a2236; --even-bg: #ecdd14; --even-ink: #222222;
+  --c-levy: #6d73a6; --c-refs: #a3b3ff; --c-grounds: #5a70d8; --c-awards: #fc8f06; --c-admin: #ecdd14; --c-kit: #4fc2b0; --c-offset: #7fdca2;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --surface: #262d62; --panel: #111955; --ink: #ffffff; --ink-muted: #c3c8e2; --hairline: #4a5296;
+  --interactive: #ecdd14; --on-interactive: #222222; --focus: #ecdd14; --field: #1b2470;
+  --pos: #7fdca2; --neg: #ff9a8f; --pos-bg: #173d3a; --neg-bg: #4a2236; --even-bg: #ecdd14; --even-ink: #222222;
+  --c-levy: #6d73a6; --c-refs: #a3b3ff; --c-grounds: #5a70d8; --c-awards: #fc8f06; --c-admin: #ecdd14; --c-kit: #4fc2b0; --c-offset: #7fdca2;
+  color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { background: var(--surface); color: var(--ink); font-family: var(--f-display); font-size: 15px; line-height: 1.6; letter-spacing: -0.01em; }
+.wrap { max-width: 1200px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: var(--s5) 96px; }
+.num, input, td, .stat .v { font-variant-numeric: tabular-nums; }
+
+/* header bar */
+.hb { background: var(--glass-navy); color: #fff; border-radius: var(--r); padding: var(--s3) var(--s5) var(--s5); display: flex; gap: var(--s5); align-items: flex-end; justify-content: space-between; flex-wrap: wrap; position: relative; overflow: hidden; }
+.hb::after { content: ""; position: absolute; right: -40px; top: 0; width: 220px; height: 10px; background: var(--cobra-yellow); transform: skewX(-30deg); }
+.hb h1 { margin: 6px 0 0; font-size: 32px; line-height: 1.05; font-weight: 500; text-transform: uppercase; letter-spacing: -0.02em; text-wrap: balance; }
+.hb .sub { display: flex; align-items: center; gap: var(--s3); margin-top: var(--s3); font-family: var(--f-accent); font-style: italic; font-size: 19px; }
+.hb .sub::before, .hb .sub::after { content: ""; height: 1px; background: rgba(255,255,255,.7); flex: 0 0 28px; }
+.hb .presets { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.hb label.pl { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; opacity: .8; display: block; margin-bottom: 4px; }
+.hb select { font: inherit; font-size: 14px; background: #1f2a7a; color: #fff; border: 1px solid #4a5296; border-radius: 8px; padding: 6px 10px; }
+
+.intro { color: var(--ink-muted); max-width: 70ch; margin: var(--s5) 0; font-size: 14px; }
+
+.grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: var(--s5); align-items: start; }
+.col { display: grid; gap: var(--s5); min-width: 0; }
+.results { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px); }
+@media (max-width: 900px) { .grid { grid-template-columns: minmax(0,1fr); } .results { position: static; } }
+
+.panel { background: var(--panel); border-radius: var(--r); padding: var(--s5); min-width: 0; }
+.panel h2 { margin: 0 0 4px; font-size: 19px; font-weight: 500; letter-spacing: -0.02em; }
+.panel .hint { margin: 0 0 var(--s3); color: var(--ink-muted); font-size: 13px; line-height: 1.5; }
+.lbl { font-size: 13px; color: var(--ink-muted); }
+
+input[type=number] { font: inherit; font-size: 15px; width: 100%; min-width: 0; padding: 6px 8px; border: 1px solid var(--hairline); border-radius: 6px; background: var(--field); color: var(--ink); }
+input[type=range] { width: 100%; accent-color: var(--interactive); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.money { position: relative; } .money::before { content: "$"; position: absolute; left: 8px; top: 50%; transform: translateY(-50%); color: var(--ink-muted); font-size: 14px; pointer-events: none; } .money input { padding-left: 18px; }
+
+.ages { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: var(--s3); }
+.ages label { display: grid; gap: 4px; font-size: 13px; color: var(--ink-muted); }
+@media (max-width: 480px) { .ages { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+
+.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px var(--s3); align-items: center; margin-top: var(--s3); }
+.row .val { font-weight: 500; text-align: right; }
+.row input[type=range] { grid-column: 1 / -1; }
+.row .note { grid-column: 1 / -1; font-size: 12px; color: var(--ink-muted); margin-top: -2px; }
+
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: right; font-weight: 500; font-size: 12px; color: var(--ink-muted); padding: 4px 6px; border-bottom: 1px solid var(--hairline); vertical-align: bottom; line-height: 1.3; }
+th:first-child, td:first-child { text-align: left; }
+td { text-align: right; padding: 6px; border-bottom: 1px solid var(--hairline); }
+td input[type=number] { width: 84px; text-align: right; }
+td .money input { width: 84px; }
+.tblwrap { overflow-x: auto; }
+tr.tot td { font-weight: 500; border-bottom: none; }
+.pos { color: var(--pos); } .neg { color: var(--neg); } .muted { color: var(--ink-muted); }
+
+.btns { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s3); align-items: center; }
+button { font: inherit; font-size: 14px; font-weight: 500; border-radius: var(--r); padding: 8px 16px; cursor: pointer; border: 1px solid var(--interactive); background: var(--interactive); color: var(--on-interactive); }
+button.ghost { background: transparent; color: var(--ink); border-color: var(--hairline); }
+button:hover { filter: brightness(1.08); }
+select.round { font: inherit; font-size: 14px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--hairline); background: var(--field); color: var(--ink); }
+
+.switch { display: flex; gap: var(--s2); align-items: flex-start; margin-top: var(--s3); font-size: 13px; color: var(--ink-muted); }
+.switch input { margin-top: 4px; accent-color: var(--interactive); }
+
+details summary { cursor: pointer; font-weight: 500; font-size: 15px; }
+details[open] summary { margin-bottom: var(--s3); }
+
+/* results */
+.verdict { display: grid; gap: 6px; }
+.verdict .big { font-size: 44px; font-weight: 500; line-height: 1; letter-spacing: -0.03em; }
+.pill { display: inline-block; font-size: 13px; font-weight: 500; padding: 3px 12px; border-radius: 999px; width: fit-content; }
+.pill.pos { background: var(--pos-bg); color: var(--pos); } .pill.neg { background: var(--neg-bg); color: var(--neg); } .pill.even { background: var(--even-bg); color: var(--even-ink); }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: var(--s3); margin-top: var(--s5); }
+.stat .k { font-size: 12px; color: var(--ink-muted); line-height: 1.3; }
+.stat .v { font-size: 19px; font-weight: 500; }
+@media (max-width: 520px) { .stats { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { fill: var(--ink); font-family: var(--f-display); }
+svg .mut { fill: var(--ink-muted); }
+svg .grid line { stroke: var(--hairline); stroke-width: 1; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--ink-muted); margin-top: var(--s2); }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: -1px; }
+
+.pin { display: grid; gap: 4px; font-size: 14px; }
+.pin .cmp { display: grid; grid-template-columns: auto auto auto; gap: 2px 14px; justify-content: start; }
+.foot { color: var(--ink-muted); font-size: 12px; margin-top: var(--s8); max-width: 80ch; }
+
+/* phone result bar */
+.mbar { display: none; }
+@media (max-width: 900px) {
+  .mbar { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; justify-content: space-between; align-items: center; gap: var(--s3);
+    background: var(--glass-navy); color: #fff; padding: 10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); font-size: 14px; }
+  .mbar b { font-size: 20px; font-weight: 500; }
+}
+@media (prefers-reduced-motion: no-preference) { svg rect.seg { transition: width .25s ease, x .25s ease; } }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="hb">
+    <div>
+      <h1>Rego pricing planner</h1>
+      <div class="sub">Metford Cobras Football Club · winter 2027</div>
+    </div>
+    <div>
+      <label class="pl" for="preset">Start from</label>
+      <select id="preset">
+        <option value="plan">2027 plan: no early bird, $5,000 offset</option>
+        <option value="repeat">2026 prices and early bird, on 2027 costs</option>
+        <option value="nooffset">Break-even with no offset</option>
+        <option value="kit">2027 plan with free socks and shorts back</option>
+      </select>
+    </div>
+  </header>
+
+  <p class="intro">Change the prices, discounts, costs or offset and the result updates straight away. The model aims for winter registrations to pay the winter season's costs: referees, grounds, presentation and awards, admin, marketing and insurance, and any free kit. Governing-body levies go straight through to FA, NNSWF and HVFA. Canteen, merchandise and summer 6s are left out, because each should pay for itself.</p>
+
+  <div class="grid">
+    <div class="col">
+      <section class="panel">
+        <h2>Players</h2>
+        <p class="hint">Players expected in each age group. 2026 had 21, 29, 8 and 34 (92 in total).</p>
+        <div class="ages" id="playersGrid"></div>
+        <div class="row">
+          <label for="newPct">New players (get free kit, if offered)</label><span class="val" id="newPctV"></span>
+          <input type="range" id="newPct" min="0" max="50" step="1">
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Prices and early bird</h2>
+        <p class="hint">Full price for each age group, and how much the early bird takes off it. The break-even column is the full price that covers costs at the current discounts and offset.</p>
+        <div class="tblwrap"><table>
+          <thead><tr><th>Age group</th><th>Full price</th><th>Early-bird discount</th><th>Break-even full price</th></tr></thead>
+          <tbody id="priceBody"></tbody>
+        </table></div>
+        <div class="btns">
+          <button type="button" id="toBE">Set prices to break-even</button>
+          <label class="lbl" for="round">rounded up to</label>
+          <select id="round" class="round"><option value="1">$1</option><option value="5">$5</option><option value="10">$10</option></select>
+        </div>
+        <div class="row">
+          <label for="ebUptake">Players who register in the early-bird window</label><span class="val" id="ebUptakeV"></span>
+          <input type="range" id="ebUptake" min="0" max="100" step="5">
+          <span class="note">2026: 70% (64 of 92 players).</span>
+        </div>
+        <div class="row">
+          <label for="otherDisc">Other discounts and waivers (referrals, scholarships)</label><span class="val" id="otherDiscV"></span>
+          <input type="range" id="otherDisc" min="0" max="20" step="1">
+          <span class="note">2026: about 7% of full-price fees ($1,604).</span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Winter costs</h2>
+        <p class="hint">Starts from the 2026 season's actual costs. Move a slider to trim or grow a cost.</p>
+        <div id="costRows"></div>
+        <div class="row">
+          <label for="kit">Free socks and shorts, per new player</label><span class="val" id="kitV"></span>
+          <input type="range" id="kit" min="0" max="60" step="1">
+          <span class="note">About $30 a set. Shin pads come from a sponsor and jerseys are on loan, so they're not counted. Set to $0 to stop free kit.</span>
+        </div>
+        <label class="switch"><input type="checkbox" id="scale"> <span>Scale referees, grounds and awards with player numbers (2026 costs were for 92 players)</span></label>
+      </section>
+
+      <section class="panel">
+        <h2>Offset</h2>
+        <p class="hint">Cash the club puts toward registrations from sponsorship or reserves. It's shared out in proportion to each age group's running costs.</p>
+        <div class="row">
+          <label for="offset">Offset toward regos</label><span class="val" id="offsetV"></span>
+          <input type="range" id="offset" min="0" max="15000" step="250">
+        </div>
+      </section>
+
+      <section class="panel">
+        <details>
+          <summary>Governing-body levies per player</summary>
+          <p class="hint">2027 figures from FA, NNSWF and HVFA. They go straight through, so they're added to every price.</p>
+          <div class="ages" id="levyGrid"></div>
+        </details>
+      </section>
+    </div>
+
+    <div class="col results">
+      <section class="panel">
+        <div class="verdict">
+          <span class="lbl" id="vLbl">Winter season result</span>
+          <span class="big num" id="vBig"></span>
+          <span class="pill" id="vPill"></span>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="k">Registrations collected</div><div class="v" id="sInc"></div></div>
+          <div class="stat"><div class="k">Levies passed on</div><div class="v" id="sLev"></div></div>
+          <div class="stat"><div class="k">Club costs</div><div class="v" id="sCost"></div></div>
+          <div class="stat"><div class="k">Discounts given</div><div class="v" id="sDisc"></div></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Money in and money out</h2>
+        <p class="hint">What the club keeps from registrations after levies, plus the offset, against the winter costs.</p>
+        <div id="balChart"></div>
+      </section>
+
+      <section class="panel">
+        <h2>What one registration pays for</h2>
+        <p class="hint">Each bar is the full cost of one player. The striped end is the part the offset covers. The marker is what an average player in that group actually pays, after early-bird and other discounts.</p>
+        <div id="perChart"></div>
+        <div class="legend" id="perLegend"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Against 2026</h2>
+        <div class="tblwrap"><table>
+          <thead><tr><th>Age group</th><th>2026 early bird</th><th>2026 full</th><th>Full price</th><th>Average paid</th><th>Change from 2026 early bird</th></tr></thead>
+          <tbody id="cmpBody"></tbody>
+        </table></div>
+      </section>
+
+      <section class="panel">
+        <h2>Compare</h2>
+        <div class="pin" id="pinBox"><span class="muted">Pin a scenario, then change things to see the difference.</span></div>
+        <div class="btns"><button type="button" class="ghost" id="pinBtn">Pin this scenario</button><button type="button" class="ghost" id="resetBtn">Reset to the 2027 plan</button></div>
+      </section>
+    </div>
+  </div>
+
+  <p class="foot">How it works: referees, grounds and awards are shared between age groups by the club's fee-breakdown weights (referees 11 / 32 / 47 / 63, grounds 11 / 18 / 18 / 20, awards 15 / 25 / 25 / 19.07 for 5–7 / 8–11 / 12–18 / senior). Admin, marketing and insurance ($3,001 in 2026) and free kit are split evenly across all players. The early bird reduces what the share of players inside the window pays, and other discounts reduce the rest by a flat percentage. Levies are owed for every player, including those who paid less or had their fee waived. Card fees and unpaid registrations are not modelled.</p>
+</div>
+
+<div class="mbar" aria-live="polite"><span id="mLbl">Winter result</span><b id="mVal"></b></div>
+
+<script>
+(function () {
+  const AGES = ["5–7", "8–11", "12–18", "Senior"];
+  const W = { refs: [11, 32, 47, 63], grounds: [11, 18, 18, 20], awards: [15, 25, 25, 19.07] };
+  const BASE = { refs: 3783, grounds: 3410, awards: 3421, admin: 3001 }; // 2026 season actuals
+  const COST_LABEL = { refs: "Referees", grounds: "Grounds", awards: "Presentation and awards", admin: "Admin, marketing and insurance", kit: "Free kit" };
+  const COST_NOTE = { refs: "2026: $3,783 (includes refs paid in cash)", grounds: "2026: $3,410", awards: "2026: $3,421", admin: "2026: $3,001, fixed" };
+  const EB26 = [100, 160, 200, 300], FULL26 = [130, 200, 240, 360];
+  const KEYS = ["refs", "grounds", "awards", "admin", "kit"];
+
+  const PLAN = { n: [23, 31, 9, 37], newPct: 10, levy: [88.43, 110.72, 131.51, 244.05], price: [133, 203, 245, 370], eb: [0, 0, 0, 0],
+    ebUptake: 0, otherDisc: 0, adj: { refs: 0, grounds: 0, awards: 0, admin: 0 }, kit: 0, scale: true, offset: 5000, round: 1 };
+  const clone = o => JSON.parse(JSON.stringify(o));
+  const PRESETS = {
+    plan: () => clone(PLAN),
+    repeat: () => Object.assign(clone(PLAN), { price: FULL26.slice(), eb: [30, 40, 40, 60], ebUptake: 70, otherDisc: 7, offset: 0, kit: 30, newPct: 25 }),
+    nooffset: () => { const s = Object.assign(clone(PLAN), { offset: 0 }); s.price = model(s).be.map(v => Math.ceil(v)); return s; },
+    kit: () => Object.assign(clone(PLAN), { kit: 30, newPct: 10 })
+  };
+
+  let S = clone(PLAN), pinned = null;
+  try { const saved = JSON.parse(localStorage.getItem("cobras-rego-state") || "null"); if (saved && saved.n && saved.n.length === 4) S = Object.assign(clone(PLAN), saved); } catch (e) {}
+  try { pinned = JSON.parse(localStorage.getItem("cobras-rego-pin") || "null"); } catch (e) {}
+
+  const $ = id => document.getElementById(id);
+  const money = (v, dp = 0) => (v < 0 ? "−" : "") + "$" + Math.abs(v).toLocaleString("en-AU", { minimumFractionDigits: dp, maximumFractionDigits: dp });
+  const signed = v => (v >= 0 ? "+" : "−") + "$" + Math.abs(Math.round(v)).toLocaleString("en-AU");
+
+  function model(s) {
+    const n = s.n.map(x => Math.max(0, +x || 0)); const N = n.reduce((a, b) => a + b, 0) || 1;
+    const sc = s.scale ? N / 92 : 1;
+    const cost = {
+      refs: BASE.refs * (1 + s.adj.refs / 100) * sc,
+      grounds: BASE.grounds * (1 + s.adj.grounds / 100) * sc,
+      awards: BASE.awards * (1 + s.adj.awards / 100) * sc,
+      admin: BASE.admin * (1 + s.adj.admin / 100),
+      kit: s.kit * N * s.newPct / 100
+    };
+    const total = KEYS.reduce((a, k) => a + cost[k], 0);
+    // per-player share of each cost line, per age group
+    const share = AGES.map(() => ({}));
+    ["refs", "grounds", "awards"].forEach(k => {
+      const u = W[k].reduce((a, w, i) => a + w * n[i], 0) || 1;
+      AGES.forEach((_, i) => share[i][k] = cost[k] * W[k][i] / u);
+    });
+    AGES.forEach((_, i) => { share[i].admin = cost.admin / N; share[i].kit = cost.kit / N; });
+    const club = share.map(o => KEYS.reduce((a, k) => a + o[k], 0));
+    const offUsed = Math.min(s.offset, total);
+    const offPer = club.map(c => total ? offUsed * c / total : 0);
+    const u = s.ebUptake / 100, g = s.otherDisc / 100;
+    const levy = s.levy.map(x => +x || 0), price = s.price.map(x => +x || 0), eb = s.eb.map(x => +x || 0);
+    const be = AGES.map((_, i) => (levy[i] + club[i] - offPer[i]) / (1 - g) + u * eb[i]);
+    const paid = AGES.map((_, i) => (price[i] - u * eb[i]) * (1 - g));
+    const income = paid.reduce((a, p, i) => a + p * n[i], 0);
+    const levies = levy.reduce((a, l, i) => a + l * n[i], 0);
+    const gross = price.reduce((a, p, i) => a + p * n[i], 0);
+    const kept = income - levies;
+    return { n, N, cost, total, share, club, offPer, offUsed, be, paid, income, levies, gross, kept, disc: gross - income,
+      result: kept + s.offset - total, levy, price, eb };
+  }
+
+  // ---------- build controls ----------
+  $("playersGrid").innerHTML = AGES.map((a, i) => `<label for="n${i}">${a}<input type="number" id="n${i}" min="0" max="300" step="1"></label>`).join("");
+  $("levyGrid").innerHTML = AGES.map((a, i) => `<label for="lv${i}">${a}<span class="money"><input type="number" id="lv${i}" min="0" step="0.01"></span></label>`).join("");
+  $("priceBody").innerHTML = AGES.map((a, i) => `<tr><td>${a}</td><td><span class="money"><input type="number" id="p${i}" min="0" step="1" aria-label="${a} full price"></span></td><td><span class="money"><input type="number" id="e${i}" min="0" step="1" aria-label="${a} early-bird discount"></span></td><td class="num" id="be${i}"></td></tr>`).join("");
+  $("costRows").innerHTML = ["refs", "grounds", "awards", "admin"].map(k => `<div class="row"><label for="c_${k}">${COST_LABEL[k]}</label><span class="val" id="c_${k}V"></span><input type="range" id="c_${k}" min="-50" max="50" step="5"><span class="note" id="c_${k}N"></span></div>`).join("");
+
+  function syncInputs() {
+    AGES.forEach((_, i) => { $("n" + i).value = S.n[i]; $("lv" + i).value = S.levy[i]; $("p" + i).value = S.price[i]; $("e" + i).value = S.eb[i]; });
+    ["newPct", "ebUptake", "otherDisc", "kit", "offset"].forEach(k => $(k).value = S[k]);
+    ["refs", "grounds", "awards", "admin"].forEach(k => $("c_" + k).value = S.adj[k]);
+    $("scale").checked = S.scale; $("round").value = S.round;
+  }
+
+  document.addEventListener("input", e => {
+    const id = e.target.id; let m;
+    if ((m = id.match(/^(n|lv|p|e)(\d)$/))) { const key = { n: "n", lv: "levy", p: "price", e: "eb" }[m[1]]; S[key][+m[2]] = parseFloat(e.target.value) || 0; }
+    else if ((m = id.match(/^c_(\w+)$/))) S.adj[m[1]] = +e.target.value;
+    else if (["newPct", "ebUptake", "otherDisc", "kit", "offset"].includes(id)) S[id] = +e.target.value;
+    else if (id === "scale") S.scale = e.target.checked;
+    else if (id === "round") S.round = +e.target.value;
+    else return;
+    render();
+  });
+  document.addEventListener("change", e => { if (e.target.id === "scale" || e.target.id === "round") { S.scale = $("scale").checked; S.round = +$("round").value; render(); } });
+  $("preset").addEventListener("change", e => { S = PRESETS[e.target.value](); syncInputs(); render(); });
+  $("toBE").addEventListener("click", () => { const r = model(S); S.price = r.be.map(v => Math.ceil(v / S.round - 1e-9) * S.round); syncInputs(); render(); });
+  $("resetBtn").addEventListener("click", () => { S = clone(PLAN); $("preset").value = "plan"; syncInputs(); render(); });
+  $("pinBtn").addEventListener("click", () => {
+    const r = model(S);
+    pinned = { result: r.result, price: S.price.slice(), paid: r.paid, income: r.income, cost: r.total, offset: S.offset, label: describe() };
+    try { localStorage.setItem("cobras-rego-pin", JSON.stringify(pinned)); } catch (e) {}
+    render();
+  });
+
+  function describe() {
+    const bits = [`$${S.price.join(" / $")}`];
+    if (S.ebUptake && S.eb.some(x => x)) bits.push(`early bird ${S.ebUptake}%`);
+    bits.push(S.offset ? `${money(S.offset)} offset` : "no offset");
+    if (S.kit) bits.push("free kit");
+    return bits.join(", ");
+  }
+
+  // ---------- charts ----------
+  const COLORS = { levy: "var(--c-levy)", refs: "var(--c-refs)", grounds: "var(--c-grounds)", awards: "var(--c-awards)", admin: "var(--c-admin)", kit: "var(--c-kit)", offset: "var(--c-offset)", kept: "var(--c-refs)" };
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+
+  function niceMax(v) { const p = Math.pow(10, Math.floor(Math.log10(v || 1))); for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p; return 10 * p; }
+
+  function balChart(r) {
+    const W0 = 560, L = 92, R = 20, top = 8, bh = 30, gap = 22;
+    const inSegs = [{ k: "kept", label: "Rego kept after levies", v: Math.max(0, r.kept), c: "var(--c-refs)" }, { k: "offset", label: "Offset", v: S.offset, c: "var(--c-offset)" }];
+    const outSegs = KEYS.filter(k => r.cost[k] > 0.5).map(k => ({ k, label: COST_LABEL[k], v: r.cost[k], c: COLORS[k] }));
+    const tin = inSegs.reduce((a, s) => a + s.v, 0), tout = r.total;
+    const max = niceMax(Math.max(tin, tout) * 1.02), x = v => L + (W0 - L - R) * v / max;
+    const H = top + bh * 2 + gap + 34;
+    let g = `<g class="grid">`; const step = max / 4;
+    for (let t = 0; t <= max + 1; t += step) g += `<line x1="${x(t)}" x2="${x(t)}" y1="${top - 4}" y2="${top + bh * 2 + gap + 4}"/><text x="${x(t)}" y="${H - 6}" text-anchor="middle" font-size="11" class="mut">${t >= 1000 ? "$" + (t / 1000).toLocaleString("en-AU") + "k" : "$" + t}</text>`;
+    g += `</g>`;
+    const bar = (segs, y) => { let acc = 0, out = ""; segs.forEach(s => { const w = x(acc + s.v) - x(acc); out += `<rect class="seg" x="${x(acc)}" y="${y}" width="${Math.max(0, w)}" height="${bh}" fill="${s.c}"><title>${esc(s.label)}: ${money(s.v)}</title></rect>`; if (w > 52) out += `<text x="${x(acc) + w / 2}" y="${y + bh / 2 + 4}" text-anchor="middle" font-size="11" style="fill:${s.k === "admin" || s.k === "awards" ? "#222" : "#fff"}">${money(s.v)}</text>`; acc += s.v; }); return out; };
+    let svg = `<svg viewBox="0 0 ${W0} ${H}" role="img" aria-label="Money in ${money(tin)} against money out ${money(tout)}">${g}`;
+    svg += `<text x="0" y="${top + bh / 2 + 5}" font-size="13">Money in</text><text x="0" y="${top + bh + gap + bh / 2 + 5}" font-size="13">Money out</text>`;
+    svg += bar(inSegs, top) + bar(outSegs, top + bh + gap);
+    svg += `</svg>`;
+    const leg = [...inSegs, ...outSegs].filter(s => s.v > 0.5).map(s => `<span><i style="background:${s.c}"></i>${esc(s.label)} ${money(s.v)}</span>`).join("");
+    const kneg = r.kept < 0 ? `<p class="hint neg" style="margin-top:8px">Registrations don't cover the levies: the club pays ${money(-r.kept)} of levies from other money before any running costs.</p>` : "";
+    $("balChart").innerHTML = svg + `<div class="legend">${leg}</div>` + kneg;
+  }
+
+  function perChart(r) {
+    const W0 = 560, L = 58, R = 64, top = 6, bh = 24, gap = 16;
+    const totals = AGES.map((_, i) => r.levy[i] + r.club[i]);
+    const max = niceMax(Math.max(...totals, ...r.paid, ...r.price) * 1.05), x = v => L + (W0 - L - R) * v / max;
+    const H = top + AGES.length * (bh + gap) + 18;
+    let svg = `<svg viewBox="0 0 ${W0} ${H}" role="img" aria-label="Cost of one player per age group against the average fee paid"><defs><pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" fill="var(--panel)" fill-opacity="0.35"/><line x1="0" y1="0" x2="0" y2="6" stroke="var(--panel)" stroke-width="3"/></pattern></defs><g class="grid">`;
+    const step = max / 4;
+    for (let t = 0; t <= max + 0.1; t += step) svg += `<line x1="${x(t)}" x2="${x(t)}" y1="${top - 2}" y2="${H - 18}"/><text x="${x(t)}" y="${H - 4}" text-anchor="middle" font-size="11" class="mut">$${Math.round(t)}</text>`;
+    svg += `</g>`;
+    AGES.forEach((a, i) => {
+      const y = top + i * (bh + gap); let acc = 0;
+      const segs = [{ k: "levy", v: r.levy[i] }, ...KEYS.map(k => ({ k, v: r.share[i][k] }))];
+      svg += `<text x="0" y="${y + bh / 2 + 5}" font-size="13">${a}</text>`;
+      segs.forEach(s => { if (s.v <= 0.005) return; svg += `<rect class="seg" x="${x(acc)}" y="${y}" width="${x(acc + s.v) - x(acc)}" height="${bh}" fill="${COLORS[s.k]}"><title>${s.k === "levy" ? "Levies" : esc(COST_LABEL[s.k])}: ${money(s.v, 2)}</title></rect>`; acc += s.v; });
+      if (r.offPer[i] > 0.5) svg += `<rect x="${x(acc - r.offPer[i])}" y="${y}" width="${x(acc) - x(acc - r.offPer[i])}" height="${bh}" fill="url(#hatch)"><title>Covered by the offset: ${money(r.offPer[i], 2)}</title></rect>`;
+      const need = acc - r.offPer[i], p = r.paid[i], ok = p >= need - 0.5;
+      svg += `<line x1="${x(p)}" x2="${x(p)}" y1="${y - 4}" y2="${y + bh + 4}" stroke="var(--ink)" stroke-width="2.5"/><circle cx="${x(p)}" cy="${y - 4}" r="3.5" fill="var(--ink)"/>`;
+      const diff = p - need;
+      svg += `<text x="${W0 - R + 8}" y="${y + bh / 2 + 5}" font-size="12" style="fill:var(${ok ? "--pos" : "--neg"})">${diff >= 0 ? "+" : "−"}$${Math.abs(Math.round(diff))}</text>`;
+    });
+    svg += `</svg>`;
+    $("perChart").innerHTML = svg;
+    $("perLegend").innerHTML = [["levy", "Levies"], ...KEYS.filter(k => r.cost[k] > 0.5).map(k => [k, COST_LABEL[k]])].map(([k, l]) => `<span><i style="background:${COLORS[k]}"></i>${l}</span>`).join("")
+      + `<span><i style="background:repeating-linear-gradient(45deg,var(--c-refs) 0 2px,var(--c-levy) 2px 4px)"></i>Covered by offset</span><span><i style="background:var(--ink);width:3px"></i>Average paid</span><span>Right: average paid less cost after offset, per player</span>`;
+  }
+
+  // ---------- render ----------
+  function render() {
+    const r = model(S);
+    AGES.forEach((_, i) => {
+      const be = r.be[i], cell = $("be" + i), short = S.price[i] + 0.005 < be;
+      cell.textContent = money(be, 2); cell.className = "num " + (short ? "neg" : "pos");
+    });
+    $("newPctV").textContent = S.newPct + "% · " + Math.round(r.N * S.newPct / 100) + " players";
+    $("ebUptakeV").textContent = S.ebUptake + "%";
+    $("otherDiscV").textContent = S.otherDisc + "%";
+    $("kitV").textContent = S.kit ? money(S.kit) + " · " + money(r.cost.kit) + " total" : "None";
+    $("offsetV").textContent = money(S.offset);
+    ["refs", "grounds", "awards", "admin"].forEach(k => {
+      const a = S.adj[k]; $("c_" + k + "V").textContent = money(r.cost[k]) + (a ? ` (${a > 0 ? "+" : "−"}${Math.abs(a)}%)` : "");
+      $("c_" + k + "N").textContent = COST_NOTE[k] + (k !== "admin" && S.scale && r.N !== 92 ? ` · scaled to ${r.N} players` : "");
+    });
+
+    const res = r.result, even = Math.abs(res) < 100;
+    $("vBig").textContent = signed(res); $("vBig").className = "big num " + (even ? "" : res > 0 ? "pos" : "neg");
+    const pill = $("vPill");
+    pill.textContent = even ? "Breaks even" : res > 0 ? `Ahead by ${money(res)}` : `Short by ${money(-res)}`;
+    pill.className = "pill " + (even ? "even" : res > 0 ? "pos" : "neg");
+    $("vLbl").textContent = `Winter season result · ${r.N} players`;
+    $("sInc").textContent = money(r.income); $("sLev").textContent = money(r.levies); $("sCost").textContent = money(r.total); $("sDisc").textContent = money(r.disc);
+    $("mVal").textContent = signed(res); $("mLbl").textContent = even ? "Breaks even" : res > 0 ? "Ahead" : "Short";
+
+    balChart(r); perChart(r);
+
+    let cmp = "", tn = 0, t26 = 0, tp = 0;
+    AGES.forEach((a, i) => {
+      const d = r.paid[i] - EB26[i];
+      cmp += `<tr><td>${a}</td><td>${money(EB26[i])}</td><td>${money(FULL26[i])}</td><td>${money(S.price[i])}</td><td>${money(r.paid[i], r.paid[i] % 1 ? 2 : 0)}</td><td class="${d >= 0 ? "" : "pos"}">${d >= 0 ? "+" : "−"}${money(Math.abs(d), Math.abs(d) % 1 ? 2 : 0)}</td></tr>`;
+    });
+    $("cmpBody").innerHTML = cmp;
+
+    if (pinned) {
+      const d = res - pinned.result;
+      $("pinBox").innerHTML = `<span class="muted">Pinned: ${esc(pinned.label)}</span>
+        <div class="cmp"><span></span><span class="lbl">Pinned</span><span class="lbl">Now</span>
+        <span>Result</span><span class="num">${signed(pinned.result)}</span><span class="num">${signed(res)}</span>
+        <span>Registrations</span><span class="num">${money(pinned.income)}</span><span class="num">${money(r.income)}</span>
+        <span>Club costs</span><span class="num">${money(pinned.cost)}</span><span class="num">${money(r.total)}</span>
+        <span>Offset</span><span class="num">${money(pinned.offset)}</span><span class="num">${money(S.offset)}</span></div>
+        <span>Difference: <b class="${Math.abs(d) < 1 ? "" : d > 0 ? "pos" : "neg"}">${signed(d)}</b></span>`;
+    }
+    try { localStorage.setItem("cobras-rego-state", JSON.stringify(S)); } catch (e) {}
+  }
+
+  syncInputs(); render();
+  window.__model = model; window.__S = () => S;
+})();
+</script>
+</body>
+</html>
