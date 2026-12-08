@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-27T15:55",
+ "generatedAt": "2026-12-08T14:03",
  "weeks": 10,
  "unrefereedComps": [],
  "comps": [
@@ -3679,7 +3679,7 @@
      "comp": "aam",
      "start": "6:30 PM",
      "end": "7:10 PM",
-     "field": "field-3",
+     "field": "field-2",
      "team1": "Metford AAM",
      "team2": "PXG",
      "note": "",
@@ -3759,7 +3759,7 @@
      "comp": "aam",
      "start": "7:20 PM",
      "end": "8:00 PM",
-     "field": "field-3",
+     "field": "field-2",
      "team1": "Gooners FC",
      "team2": "Goal Diggers",
      "note": "",
@@ -4191,12 +4191,12 @@
      ],
      "games": [
       [
-       "Chaos FC",
-       "Grass Goblins"
-      ],
-      [
        "8/3 Thornton Devils",
        "Rutherford Reds"
+      ],
+      [
+       "Chaos FC",
+       "Grass Goblins"
       ]
      ]
     },
@@ -4210,12 +4210,12 @@
      ],
      "games": [
       [
-       "Chaos FC",
-       "Tough Cookies FC"
-      ],
-      [
        "Grass Goblins",
        "Mayhem FC"
+      ],
+      [
+       "Chaos FC",
+       "Tough Cookies FC"
       ]
      ]
     },
@@ -4288,12 +4288,12 @@
      ],
      "games": [
       [
-       "Chaos FC",
-       "Grass Goblins"
-      ],
-      [
        "8/3 Thornton Devils",
        "Rutherford Reds"
+      ],
+      [
+       "Chaos FC",
+       "Grass Goblins"
       ]
      ]
     },
@@ -4307,12 +4307,12 @@
      ],
      "games": [
       [
-       "Chaos FC",
-       "Tough Cookies FC"
-      ],
-      [
        "Grass Goblins",
        "Mayhem FC"
+      ],
+      [
+       "Chaos FC",
+       "Tough Cookies FC"
       ]
      ]
     },
@@ -4366,12 +4366,12 @@
      ],
      "games": [
       [
-       "Cobras Gold",
-       "Golden Ballers"
-      ],
-      [
        "U8s Metford",
        "Wild Warriors"
+      ],
+      [
+       "Cobras Gold",
+       "Golden Ballers"
       ]
      ]
     }
@@ -4392,20 +4392,20 @@
      "earlyMin": 5,
      "earlyMax": 9
     },
-    "aaw": {
-     "earlyMin": 1,
-     "earlyMax": 6
-    },
     "aam": {
      "earlyMin": 1,
      "earlyMax": 6
     },
-    "u67": {
-     "earlyMin": 4,
-     "earlyMax": 10
+    "aaw": {
+     "earlyMin": 1,
+     "earlyMax": 6
     },
     "u1215": {
      "earlyMin": 3,
+     "earlyMax": 10
+    },
+    "u67": {
+     "earlyMin": 4,
      "earlyMax": 10
     }
    },
