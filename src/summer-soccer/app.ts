@@ -5,6 +5,7 @@ import { defaultSource, readCachedRows, writeCachedRows, type SourceResult } fro
 import { parseSchedule } from './data/parse';
 import { formatStamp, relativeDayLabel } from './domain/dates';
 import { buildTimeline, calendarEligible, fixturesForTeams, isLastOnField, resolveTeams } from './domain/schedule';
+import { sameDay as sameDate, santaNightsFor } from './domain/santa';
 import type { Fixture, Schedule, Team } from './domain/types';
 import { buildIcs, downloadIcs, googleCalendarUrl } from './utils/ics';
 import { esc } from './utils/html';
@@ -13,6 +14,7 @@ import { readPreviewNow, readTeamIdsFromUrl, shareUrl, writeTeamIdsToUrl } from 
 import { FixtureList } from './ui/FixtureList';
 import { AlertCard, NextGameCard } from './ui/NextGameCard';
 import { AllGamesCalendar, ErrorState, NextGameCalendar, NoNextGame, PackDownCard, Support, WrapCard } from './ui/panels';
+import { SantaCard } from './ui/Santa';
 import { swatch } from './ui/bits';
 import { TeamSelector, type PickerState } from './ui/TeamSelector';
 
@@ -148,12 +150,19 @@ function scheduleView(schedule: Schedule, teams: Team[]): string {
 	const comingUp = timeline.upcoming.filter((f) => !hidden.has(f.id));
 	const waiting = timeline.awaitingNewDate;
 
+	// Santa photos: in the hero on the next game's night, in "Coming up" beside that night's games, otherwise a card
+	// of its own (the night's game has finished but Santa's still there, or a bye shown as an alert)
+	const santa = santaNightsFor(mine, at);
+	const heroSanta = santa.find((n) => sameDate(n.date, nextDate)) ?? null;
+	const listSanta = santa.filter((n) => n !== heroSanta && comingUp.some((f) => sameDate(f.date, n.date)));
+	const ownSanta = santa.filter((n) => n !== heroSanta && !listSanta.includes(n));
+
 	const teamNames = teams.map((t) => `${t.name} (${t.division.name})`).join(', ');
-	let main = '';
+	let main = ownSanta.map((n) => SantaCard(n, at)).join('');
 
 	if (timeline.next) {
 		main += timeline.alertsBeforeNext.map((f) => AlertCard(f, teams, at)).join('');
-		main += NextGameCard(timeline.next, teams, at, timeline.nextIsLive, NextGameCalendar(googleCalendarUrl(timeline.next, teams, link)), later);
+		main += NextGameCard(timeline.next, teams, at, timeline.nextIsLive, NextGameCalendar(googleCalendarUrl(timeline.next, teams, link)), later, heroSanta);
 		// Pack-down: the latest of the day's games that finishes the night on its field
 		const lastOnField = [timeline.next, ...later].reverse().find((f) => f.fieldLabel && isLastOnField(schedule, f));
 		if (lastOnField) main += PackDownCard(lastOnField.fieldLabel!, /\bbibs?\b/i.test(lastOnField.note));
@@ -167,7 +176,7 @@ function scheduleView(schedule: Schedule, teams: Team[]): string {
 	const upcomingSection = comingUp.length || waiting.length
 		? `<section class="ss-section" aria-labelledby="ss-upcoming-heading">
 				<h2 id="ss-upcoming-heading" class="ss-section__title">Coming up</h2>
-				${comingUp.length ? FixtureList(comingUp, teams, 'Upcoming games') : ''}
+				${comingUp.length ? FixtureList(comingUp, teams, 'Upcoming games', listSanta) : ''}
 				${waiting.length ? `<h3 class="ss-section__sub">Waiting on a new date</h3>${FixtureList(waiting, teams, 'Postponed games awaiting a new date')}` : ''}
 				${AllGamesCalendar(eligible.length)}
 			</section>`
@@ -215,8 +224,10 @@ function signature(): string {
 	if (!state.schedule) return '';
 	const { teams } = resolveTeams(state.schedule, state.selectedIds);
 	const at = now();
-	const t = buildTimeline(fixturesForTeams(state.schedule, teams), at);
-	return [t.next?.id, t.nextIsLive, t.upcoming.length, t.past.length, t.next ? relativeDayLabel(t.next, at) : ''].join('|');
+	const mine = fixturesForTeams(state.schedule, teams);
+	const t = buildTimeline(mine, at);
+	// Santa count: re-render when Santa leaves for the night
+	return [t.next?.id, t.nextIsLive, t.upcoming.length, t.past.length, t.next ? relativeDayLabel(t.next, at) : '', santaNightsFor(mine, at).length].join('|');
 }
 
 function render(dataChanged = false) {

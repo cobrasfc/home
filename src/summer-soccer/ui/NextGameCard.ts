@@ -1,9 +1,11 @@
 // The hero. Information order is deliberate: when → where → who → what colour → map.
-import { fieldById } from '../fields';
+import { SANTA_SPOT, fieldById } from '../fields';
 import { formatLongDate, formatTime, formatTimeRange, relativeDayLabel } from '../domain/dates';
+import { santaOnMap, withSanta, type SantaNight } from '../domain/santa';
 import { myTeamsIn, perspective } from '../domain/schedule';
 import type { Fixture, Team } from '../domain/types';
 import { esc } from '../utils/html';
+import { SantaHeroBlock } from './Santa';
 import { colourName, missing, swatch, tagBadge, teamChip } from './bits';
 import { FieldMap, MapKey, fieldDescription } from './FieldMap';
 
@@ -39,8 +41,9 @@ function matchup(fixture: Fixture, teams: Team[]): string {
 /**
  * The next game — plus any other games the same day (e.g. a catch-up after the regular game), each with its own
  * time, field and opponent, so a team playing twice sees the whole night in one card.
+ * `santa`: a Santa photo night on the same date, slotted in before or after the game(s) (see withSanta).
  */
-export function NextGameCard(fixture: Fixture, teams: Team[], now: Date, isLive: boolean, calendarHtml: string, later: Fixture[] = []): string {
+export function NextGameCard(fixture: Fixture, teams: Team[], now: Date, isLive: boolean, calendarHtml: string, later: Fixture[] = [], santa: SantaNight | null = null): string {
 	const games = [fixture, ...later];
 	const several = games.length > 1;
 	const relative = relativeDayLabel(fixture, now);
@@ -51,16 +54,27 @@ export function NextGameCard(fixture: Fixture, teams: Team[], now: Date, isLive:
 		? `<p class="ss-live"><span class="ss-live__dot" aria-hidden="true"></span>Playing now · finishes ${esc(formatTime(fixture.endMinutes))}</p>`
 		: '';
 
-	const blocks = games
-		.map((g, i) => {
+	// The day heading tops the first block, whether that's a game or Santa
+	const head = `<p class="ss-hero__relative">${esc(relative ?? date)}</p>${relative ? `<p class="ss-hero__date">${esc(date)}</p>` : ''}`;
+	const entries = withSanta(games, santa ? [santa] : []);
+	const blocks = entries
+		.map((e, i) => {
+			const gamesBefore = entries.slice(0, i).filter((x) => x.kind === 'game').length;
+			if (e.kind === 'santa') {
+				const s = several ? 's' : '';
+				const label = gamesBefore === 0 ? `Before your game${s}` : gamesBefore === games.length ? `After your game${s}` : 'Between your games';
+				return SantaHeroBlock(e.night, label, i === 0 ? head : '', i > 0);
+			}
+			const g = e.fixture;
 			const time = formatTimeRange(g);
 			const myTeam = myTeamsIn(g, teams)[0];
+			const label = several ? `${i ? 'Then game' : 'Game'} ${gamesBefore + 1}` : i ? 'Then your game' : '';
 			return `<div class="ss-hero__game${i ? ' ss-hero__game--later' : ''}">
-			${i && followsSeveral && myTeam ? `<div class="ss-hero__top">${teamChip(myTeam)}</div>` : ''}
+			${gamesBefore && followsSeveral && myTeam ? `<div class="ss-hero__top">${teamChip(myTeam)}</div>` : ''}
 			<div class="ss-hero__whenwhere">
 				<div class="ss-hero__when">
-					${i === 0 ? `<p class="ss-hero__relative">${esc(relative ?? date)}</p>${relative ? `<p class="ss-hero__date">${esc(date)}</p>` : ''}` : ''}
-					${several ? `<p class="ss-hero__gamelabel">${i === 0 ? 'Game 1' : `Then game ${i + 1}`}</p>` : ''}
+					${i === 0 ? head : ''}
+					${label ? `<p class="ss-hero__gamelabel">${label}</p>` : ''}
 					<p class="ss-hero__time">${time ? esc(time) : missing('Time TBC')}</p>
 				</div>
 				${fieldBadge(g)}
@@ -76,6 +90,8 @@ export function NextGameCard(fixture: Fixture, teams: Team[], now: Date, isLive:
 		: several
 		? games.map((g, i) => `Game ${i + 1}: ${fieldDescription(g.fieldId, g.fieldLabel)}`).join(' · ')
 		: fieldDescription(fixture.fieldId, fixture.fieldLabel);
+	// Santa's spot is on the map from SUMMER_SCHEDULE.santa.mapFrom, not just on Santa nights
+	const santaMap = !!santa || santaOnMap(now);
 	const rounds = [...new Set(games.map((g) => (g.roundLabel ? `${g.roundLabel}${g.tag === 'catch-up' ? ' catch-up' : ''}` : '')).filter(Boolean))];
 	const firstTeam = myTeamsIn(fixture, teams)[0];
 
@@ -88,8 +104,8 @@ export function NextGameCard(fixture: Fixture, teams: Team[], now: Date, isLive:
 		${blocks}
 
 		<figure class="ss-map">
-			${FieldMap(fixture.fieldId, fixture.fieldLabel, 'ss-map', later.map((g) => g.fieldId))}
-			<figcaption class="ss-map__caption">${esc(caption)}</figcaption>
+			${FieldMap(fixture.fieldId, fixture.fieldLabel, 'ss-map', later.map((g) => g.fieldId), santaMap)}
+			<figcaption class="ss-map__caption">${esc(caption)}${santaMap ? `<span class="ss-map__caption-santa"><span aria-hidden="true">🎅</span> Santa photos: ${esc(SANTA_SPOT.area)}</span>` : ''}</figcaption>
 			${MapKey()}
 		</figure>
 

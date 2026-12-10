@@ -119,6 +119,25 @@ export const SUMMER_SCHEDULE = {
 		bibsStep: 'Return the bibs to the shed as well.',
 		thanks: 'Thanks for helping us pack down!'
 	},
+	// Team photos with Santa, Round 10 (club, 11 Dec 2026). On those nights each team's games list shows a Santa entry
+	// after the game for wave 1 teams and before it for wave 2 teams (by kick-off vs Santa's start), and the map shows
+	// a 🎅 at SANTA_SPOT (fields.ts). Entries disappear once Santa leaves. Empty `nights` turns it all off.
+	santa: {
+		title: 'Team photo with Santa',
+		// The 🎅 shows on every team's map from this date (Sydney) until Santa leaves on the last night (club, 11 Dec 2026)
+		mapFrom: '2026-12-11',
+		// Times are 24-hour, Sydney time
+		nights: [
+			{ date: '2026-12-14', start: '18:50', end: '19:50' },
+			{ date: '2026-12-15', start: '17:45', end: '18:45' }
+		],
+		where: 'Next to the canteen',
+		details: [
+			'$10 per team photo, paid at the canteen.',
+			'Photos are taken digitally and emailed to you.',
+			'Bring the family, the kids and your biggest smiles!'
+		]
+	},
 	// Shown at the bottom of the schedule page
 	terms: {
 		heading: 'Schedule subject to change',

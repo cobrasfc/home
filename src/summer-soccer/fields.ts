@@ -130,6 +130,12 @@ export const GROUND = {
 
 export type Ground = { viewBox: typeof GROUND.viewBox; fields: FieldDef[]; landmarks: Landmark[] };
 
+/**
+ * Santa's photo spot (Round 10, Dec 2026): the open grass to the right of the canteen, below Field 6.
+ * Only drawn on the public map on Santa nights (SUMMER_SCHEDULE.santa).
+ */
+export const SANTA_SPOT = { cx: 1170, cy: 1215, area: 'to the right of the canteen, below Field 6' };
+
 // Alternative layout (planning only — the public map uses GROUND): each winter pitch split into three even fields
 // running across it, so each field's goals sit on the winter pitch's sidelines. Fields 1–3 on the left pitch
 // (north → south), 4–6 on the right (north-west → south-east). Minis unchanged.

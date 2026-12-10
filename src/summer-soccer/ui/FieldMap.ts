@@ -1,7 +1,7 @@
 // Coded ground map (SVG), laid out from the satellite image. Every field is drawn; the game's field is highlighted
 // with a gentle pulse. Landmarks (canteen, winter goal posts, railway) help people get their bearings.
 // The map is never the only place the field is named — the card always says "Field 6" in text too.
-import { ACTIVE_GROUND, fieldById, type FieldDef, type Ground, type Landmark } from '../fields';
+import { ACTIVE_GROUND, SANTA_SPOT, fieldById, type FieldDef, type Ground, type Landmark } from '../fields';
 import { esc } from '../utils/html';
 
 const rotation = (r: { cx: number; cy: number; rotate: number }) => `rotate(${r.rotate} ${r.cx} ${r.cy})`;
@@ -48,7 +48,18 @@ export function fieldDescription(fieldId: string | null, fieldLabel: string | nu
 	return 'Field to be confirmed';
 }
 
-export function FieldMap(fieldId: string | null, fieldLabel: string | null, idPrefix = 'ss-map', alsoFieldIds: (string | null)[] = []): string {
+/** 🎅 in a ringed disc with a label underneath, at SANTA_SPOT */
+function santaMarker(): string {
+	const { cx, cy } = SANTA_SPOT;
+	return `<g class="ss-map__santa">
+		<circle class="ss-map__santa-disc" cx="${cx}" cy="${cy}" r="74"/>
+		<text class="ss-map__santa-emoji" x="${cx}" y="${cy + 34}" font-size="96" text-anchor="middle">🎅</text>
+		<text class="ss-map__santa-label" x="${cx}" y="${cy + 124}" text-anchor="middle">Santa photos</text>
+	</g>`;
+}
+
+/** `santa`: draw Santa's photo spot (on Santa nights only) */
+export function FieldMap(fieldId: string | null, fieldLabel: string | null, idPrefix = 'ss-map', alsoFieldIds: (string | null)[] = [], santa = false): string {
 	const target = fieldById(fieldId);
 	// Another game the same day is highlighted too
 	const also = alsoFieldIds.map(fieldById).filter((f): f is NonNullable<typeof f> => !!f && f.id !== target?.id);
@@ -75,11 +86,11 @@ export function FieldMap(fieldId: string | null, fieldLabel: string | null, idPr
 			</g>`;
 		})
 		.join('');
-	const description = target
+	const description = (target
 		? `Ground map with ${[target, ...also].map((f) => `${f.label} highlighted: ${f.area}`).join('; ')}. Fields 1 to 3 run across the left-hand pitch, Fields 4 to 6 across the right-hand pitch with the minis beside it; the canteen is at the bottom and the railway runs along the top right.`
 		: fieldLabel
 			? `Ground map. ${fieldLabel} isn't on the map, so no field is highlighted.`
-			: 'Ground map. The field hasn’t been confirmed yet, so no field is highlighted.';
+			: 'Ground map. The field hasn’t been confirmed yet, so no field is highlighted.') + (santa ? ` Santa photos are ${SANTA_SPOT.area}.` : '');
 
 	return `<svg class="ss-map__svg" viewBox="${vb.x} ${vb.y} ${vb.w} ${vb.h}" role="img" aria-labelledby="${idPrefix}-title ${idPrefix}-desc" focusable="false">
 		<title id="${idPrefix}-title">Ground map</title>
@@ -88,6 +99,7 @@ export function FieldMap(fieldId: string | null, fieldLabel: string | null, idPr
 		${ACTIVE_GROUND.landmarks.filter((l) => l.kind !== 'goal').map(landmark).join('')}
 		${fields}
 		${ACTIVE_GROUND.landmarks.filter((l) => l.kind === 'goal').map(landmark).join('')}
+		${santa ? santaMarker() : ''}
 	</svg>`;
 }
 
