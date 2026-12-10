@@ -3,6 +3,10 @@
 import { COMP_COLOURS, fieldLabel, groundFor, makeView, nightDate, plural, type PlanData, type Scenario } from './view';
 import { GroundPlan } from '../ui/FieldMap';
 import { withBase } from '../../utils/withBase';
+import { SUMMER_SCHEDULE } from '../../site.config';
+import { parseTime } from '../data/parse';
+import { formatTime, formatTimeRange } from '../domain/dates';
+import { santaNightOn } from '../domain/santa';
 
 interface Props {
 	data: PlanData;
@@ -24,6 +28,26 @@ const shareable = key === 'live';
 const logoUrl = withBase('/assets/logo-shield.svg');
 const siteUrl = new URL(withBase('/summer-soccer/schedule/'), Astro.site ?? Astro.url).host + withBase('/summer-soccer/schedule');
 const longDate = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' });
+/** Santa card for the social image on a Santa night: wave 1 teams go after their game, wave 2 teams before it */
+const santaCard = (iso: string, games: any[]) => {
+	const night = santaNightOn(iso);
+	if (!night) return null;
+	const at = (start: string) => {
+		const t = parseTime(start);
+		return t && typeof t === 'object' ? t.minutes : null;
+	};
+	const starts = [...new Set(games.map((g: any) => g.start as string))]
+		.map((s) => at(s))
+		.filter((m): m is number => m != null)
+		.sort((a, b) => a - b);
+	const list = (ms: number[]) => ms.map((m) => formatTime(m)).join(' or ');
+	const after = starts.filter((m) => night.startMinutes > m);
+	const before = starts.filter((m) => m >= night.startMinutes);
+	const waves = [after.length ? `Playing at ${list(after)}? Come after your game.` : '', before.length ? `Playing at ${list(before)}? Come before it.` : '']
+		.filter(Boolean)
+		.join(' ');
+	return { emoji: '🎅', title: 'Team photos with Santa', time: formatTimeRange(night), lines: [SUMMER_SCHEDULE.santa.imageLine, waves].filter(Boolean) };
+};
 ---
 
 <div class="ad-block">
@@ -81,7 +105,8 @@ const longDate = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString
 										logoUrl,
 										siteUrl,
 										games: games.filter((g: any) => !g.status).map((g: any) => ({ start: g.start, field: fieldLabel(g.field, groundFor(s)), comp: v.comp[g.comp].short, colour: COMP_COLOURS[g.comp], team1: g.team1, team2: g.team2, note: imageNote(g) })),
-										byes: byes.map((t: any) => ({ team: t.name, comp: v.comp[t.comp].short }))
+										byes: byes.map((t: any) => ({ team: t.name, comp: v.comp[t.comp].short })),
+										special: santaCard(games[0].date, games.filter((g: any) => !g.status))
 									})}
 								>
 									<span aria-hidden="true">⤓</span> Save image<span class="sr-only"> of Round {wk} {n.night} for socials</span>
