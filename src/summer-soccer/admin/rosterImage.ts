@@ -18,8 +18,19 @@ export interface Roster {
 	dateLabel: string;
 	games: RosterGame[];
 	byes: { team: string; comp: string }[];
+	/** A highlighted card under the games, e.g. team photos with Santa in Round 10 */
+	special?: Special | null;
 	logoUrl: string;
 	siteUrl: string;
+}
+
+export interface Special {
+	emoji: string;
+	title: string;
+	/** "6:50–7:50 pm", drawn in yellow at the end of the title line */
+	time: string;
+	/** Up to two short lines under the title */
+	lines: string[];
 }
 
 const W = 1080;
@@ -28,7 +39,9 @@ const BLUE = '#253d97';
 const YELLOW = '#ecdd14';
 const INK = '#14213d';
 const MUTED = '#5b6478';
+const RED = '#b42318';
 const FONT = 'Poppins, system-ui, sans-serif';
+const EMOJI_FONT = '"Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif';
 
 const font = (weight: number, size: number) => `${weight} ${size}px ${FONT}`;
 
@@ -73,8 +86,49 @@ const GAP = 24;
 const CARD = 124;
 const NOTE = 30;
 const GROUP_HEAD = 64;
+/** Special card + the space under it. Kept small so a full 5 + 5 night with a bye still fits 1080 × 1350. */
+const SPECIAL = 120;
+const SPECIAL_GAP = 14;
 
 const cardHeight = (g: RosterGame) => CARD + (g.note ? NOTE : 0);
+
+/** Red full-width card: emoji in a white disc, title + time, then up to two lines */
+function drawSpecial(ctx: CanvasRenderingContext2D, s: Special, x: number, y: number, w: number) {
+	ctx.fillStyle = RED;
+	roundRect(ctx, x, y, w, SPECIAL, 20);
+	ctx.fill();
+
+	const r = 44;
+	const cx = x + 22 + r;
+	const cy = y + SPECIAL / 2;
+	ctx.fillStyle = '#fff';
+	ctx.beginPath();
+	ctx.arc(cx, cy, r, 0, Math.PI * 2);
+	ctx.fill();
+	ctx.textAlign = 'center';
+	ctx.textBaseline = 'middle';
+	ctx.font = `56px ${EMOJI_FONT}`;
+	ctx.fillText(s.emoji, cx, cy + 3);
+	ctx.textBaseline = 'alphabetic';
+
+	const tx = cx + r + 22;
+	const right = x + w - 24;
+	ctx.textAlign = 'right';
+	ctx.fillStyle = YELLOW;
+	ctx.font = font(700, 30);
+	ctx.fillText(s.time, right, y + 44);
+	const timeW = ctx.measureText(s.time).width + 20;
+	ctx.textAlign = 'left';
+	ctx.fillStyle = '#fff';
+	ctx.font = font(700, fitSize(ctx, s.title, 700, 34, 24, right - timeW - tx));
+	ctx.fillText(clip(ctx, s.title, right - timeW - tx), tx, y + 44);
+
+	s.lines.slice(0, 2).forEach((line, i) => {
+		ctx.fillStyle = i === 0 ? '#fff' : 'rgba(255, 255, 255, 0.88)';
+		ctx.font = font(i === 0 ? 500 : 400, fitSize(ctx, line, i === 0 ? 500 : 400, 21, 16, right - tx));
+		ctx.fillText(clip(ctx, line, right - tx), tx, y + 76 + i * 28);
+	});
+}
 
 /** Wrap `text` to lines no wider than `maxWidth`, breaking at " · " separators */
 function wrap(ctx: CanvasRenderingContext2D, parts: string[], maxWidth: number) {
@@ -156,7 +210,9 @@ export async function drawRoster(r: Roster): Promise<HTMLCanvasElement> {
 	const measure = document.createElement('canvas').getContext('2d')!;
 	measure.font = font(400, 24);
 	const byeLines = r.byes.length ? wrap(measure, r.byes.map((b) => `${b.team} (${b.comp})`), W - PAD * 2) : [];
-	const body = Math.max(...columns.map(colHeight)) + (byeLines.length ? 52 + byeLines.length * 34 : 0);
+	const gamesH = Math.max(...columns.map(colHeight));
+	const specialH = r.special ? SPECIAL + SPECIAL_GAP : 0;
+	const body = gamesH + specialH + (byeLines.length ? 52 + byeLines.length * 34 : 0);
 	// At least 4:5 (1080 × 1350), the tallest shape Instagram and Facebook show uncropped in the feed
 	const H = Math.max(1350, HEADER + 28 + body + 24 + FOOTER);
 
@@ -206,9 +262,12 @@ export async function drawRoster(r: Roster): Promise<HTMLCanvasElement> {
 		}
 	});
 
+	// Special card (full width, under the games)
+	if (r.special) drawSpecial(ctx, r.special, PAD, top + gamesH, W - PAD * 2);
+
 	// Byes
 	if (byeLines.length) {
-		let y = top + Math.max(...columns.map(colHeight)) + 4;
+		let y = top + gamesH + specialH + 4;
 		ctx.fillStyle = BLUE;
 		ctx.font = font(700, 26);
 		ctx.fillText('Byes this round', PAD, y + 30);

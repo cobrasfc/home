@@ -136,7 +136,9 @@ export const SUMMER_SCHEDULE = {
 			'$10 per team photo, paid at the canteen.',
 			'Photos are taken digitally and emailed to you.',
 			'Bring the family, the kids and your biggest smiles!'
-		]
+		],
+		// One short line for the Santa card on the admin portal's social images (Round 10 nights)
+		imageLine: 'Next to the canteen · $10 per team, paid at the canteen · Photos emailed to you'
 	},
 	// Shown at the bottom of the schedule page
 	terms: {

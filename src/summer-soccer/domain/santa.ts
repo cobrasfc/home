@@ -31,6 +31,11 @@ const civil = (iso: string): CivilDate => {
 const MAP_FROM = zonedTimeToInstant(civil(SUMMER_SCHEDULE.santa.mapFrom), 0);
 const LAST_END = Math.max(...NIGHTS.map((n) => n.end.getTime()));
 
+/** The Santa night on a date ("2026-12-14"), if any */
+export function santaNightOn(isoDate: string): SantaNight | null {
+	return NIGHTS.find((n) => sameDay(n.date, civil(isoDate))) ?? null;
+}
+
 /** Whether the map shows Santa's photo spot: from `mapFrom` until Santa leaves on the last night. */
 export function santaOnMap(now: Date): boolean {
 	return NIGHTS.length > 0 && now.getTime() >= MAP_FROM.getTime() && now.getTime() < LAST_END;
