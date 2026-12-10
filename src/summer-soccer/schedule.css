@@ -350,6 +350,45 @@
 .ss-fieldbadge--tbc .ss-fieldbadge__num {
 	font-size: 1.75rem;
 }
+.ss-fieldbadge--santa {
+	gap: 2px;
+	background: var(--ss-red);
+	color: #fff;
+}
+.ss-fieldbadge__emoji {
+	font-size: 2.5rem;
+	line-height: 1.1;
+}
+
+/* Santa photos in the hero, laid out like the matchup card */
+.ss-santa {
+	background: #fff;
+	color: var(--ss-ink);
+	border-radius: 14px;
+	padding: 14px;
+	box-shadow: inset 4px 0 0 var(--ss-red);
+}
+.ss-santa__title {
+	font-size: 1.1875rem;
+	font-weight: 700;
+	color: var(--ss-red);
+}
+.ss-santa__where {
+	margin-top: 2px !important;
+	font-size: 0.9375rem;
+	font-weight: 600;
+}
+.ss-santa__details {
+	margin: 6px 0 0;
+	padding-left: 1.2em;
+	list-style: disc;
+	font-size: 0.8125rem;
+	line-height: 1.4;
+	color: var(--ss-muted);
+}
+.ss-santa__details li + li {
+	margin-top: 2px;
+}
 
 .ss-matchup {
 	display: grid;
@@ -523,6 +562,29 @@
 	background: #fff;
 	box-shadow: inset 0 0 0 1.5px #3d4a66;
 }
+/* Santa's photo spot (Round 10 only) */
+.ss-map__santa-disc {
+	fill: #fff;
+	stroke: var(--ss-red);
+	stroke-width: 3;
+}
+.ss-map__santa-label {
+	fill: var(--ss-red);
+	font-family: var(--font-sans);
+	font-size: 42px;
+	font-weight: 700;
+	paint-order: stroke;
+	stroke: var(--ss-grass);
+	stroke-width: 6;
+	stroke-linejoin: round;
+	vector-effect: none;
+}
+.ss-map__caption-santa {
+	display: block;
+	margin-top: 2px;
+	color: var(--ss-red);
+	font-weight: 600;
+}
 .ss-map__pulse {
 	fill: none;
 	stroke: var(--ss-blue);
@@ -649,6 +711,28 @@
 	color: var(--ss-muted);
 }
 
+/* Santa photos on a night that isn't otherwise on screen */
+.ss-santacard {
+	border-radius: 14px;
+	padding: 14px 16px;
+	background: var(--ss-red-bg);
+	box-shadow: inset 0 0 0 2px #f7b4ad;
+	color: var(--ss-ink);
+}
+.ss-santacard__title {
+	margin: 0 0 4px;
+	font-size: 1.0625rem;
+	font-weight: 700;
+	line-height: 1.3;
+	color: var(--ss-red);
+}
+.ss-santacard__when,
+.ss-santacard__where {
+	margin: 0;
+	font-size: 0.875rem;
+	font-weight: 600;
+}
+
 /* ---------- Coming up / previous ---------- */
 .ss-section {
 	margin-top: 6px;
@@ -751,6 +835,20 @@
 	font-size: 0.8125rem;
 	font-weight: 600;
 }
+.ss-item--santa {
+	background: #fffafa;
+	box-shadow: inset 4px 0 0 var(--ss-red), 0 0 0 1px #f3c7c2;
+}
+.ss-item--santa .ss-item__teams {
+	color: var(--ss-red);
+}
+.ss-item--santa .ss-item__note {
+	font-weight: 500;
+	color: var(--ss-muted);
+}
+.ss-item--santa .ss-item__field {
+	color: var(--ss-red);
+}
 .ss-item--cancelled,
 .ss-item--postponed {
 	background: repeating-linear-gradient(-45deg, #fff 0 10px, #f6f7fa 10px 20px);
@@ -808,6 +906,10 @@
 .ss-badge--bye {
 	background: var(--ss-line);
 	color: var(--ss-ink);
+}
+.ss-badge--santa {
+	background: var(--ss-red);
+	color: #fff;
 }
 
 .ss-team-chip {

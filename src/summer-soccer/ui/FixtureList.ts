@@ -2,9 +2,11 @@
 import { fieldById } from '../fields';
 import { formatShortDate, formatTimeRange } from '../domain/dates';
 import { myTeamsIn, perspective } from '../domain/schedule';
+import { withSanta, type SantaNight } from '../domain/santa';
 import type { Fixture, Team } from '../domain/types';
 import { esc } from '../utils/html';
 import { colourName, missing, statusBadge, swatch, teamChip } from './bits';
+import { SantaRow } from './Santa';
 
 export function FixtureCard(fixture: Fixture, teams: Team[]): string {
 	const { mine, theirs } = perspective(fixture, teams);
@@ -34,6 +36,8 @@ export function FixtureCard(fixture: Fixture, teams: Team[]): string {
 	</li>`;
 }
 
-export function FixtureList(fixtures: Fixture[], teams: Team[], label: string): string {
-	return `<ol class="ss-list" aria-label="${esc(label)}">${fixtures.map((f) => FixtureCard(f, teams)).join('')}</ol>`;
+/** `santa`: Santa photo nights to slot in among that night's games (see withSanta) */
+export function FixtureList(fixtures: Fixture[], teams: Team[], label: string, santa: SantaNight[] = []): string {
+	const rows = withSanta(fixtures, santa).map((e) => (e.kind === 'game' ? FixtureCard(e.fixture, teams) : SantaRow(e.night)));
+	return `<ol class="ss-list" aria-label="${esc(label)}">${rows.join('')}</ol>`;
 }
