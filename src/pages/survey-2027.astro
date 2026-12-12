@@ -541,10 +541,10 @@ const genders = ['Girl', 'Boy', 'Prefer not to say'];
 			case 'who': return a.for_self === 'no' ? 'other' : 'role';
 			case 'other': return 'role';
 			case 'role': return a.role === 'official' ? 'team' : 'status';
-			case 'status': return a.status === 'Returning' ? 'agegroup' : 'source';
+			// Returning players only give name and email: the club takes the rest from their earlier registration
+			case 'status': return a.status === 'Returning' ? 'grouping' : 'source';
 			case 'source': return 'agegroup';
-			// Returning juniors skip age and gender: the club takes those from their earlier registration
-			case 'agegroup': return isJunior() ? (a.status === 'Returning' ? 'juniorinfo' : 'junior') : 'comp';
+			case 'agegroup': return isJunior() ? 'junior' : 'comp';
 			case 'junior': return 'juniorinfo';
 			case 'juniorinfo': return 'grouping';
 			case 'comp': return 'days';
@@ -898,7 +898,7 @@ const genders = ['Girl', 'Boy', 'Prefer not to say'];
 			role: player ? 'Player' : 'Team official',
 			player_status: player ? a.status : '',
 			chose_cobras_because: has('source') ? (a.found_us || '') : '',
-			age_group: player ? label('age_group') : '',
+			age_group: has('agegroup') ? label('age_group') : '',
 			player_age: has('junior') ? a.age : '',
 			player_gender: has('junior') ? a.gender : '',
 			competition: has('comp') ? label('comp') : '',
