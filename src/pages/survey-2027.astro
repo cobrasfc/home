@@ -543,7 +543,8 @@ const genders = ['Girl', 'Boy', 'Prefer not to say'];
 			case 'role': return a.role === 'official' ? 'team' : 'status';
 			case 'status': return a.status === 'Returning' ? 'agegroup' : 'source';
 			case 'source': return 'agegroup';
-			case 'agegroup': return isJunior() ? 'junior' : 'comp';
+			// Returning juniors skip age and gender: the club takes those from their earlier registration
+			case 'agegroup': return isJunior() ? (a.status === 'Returning' ? 'juniorinfo' : 'junior') : 'comp';
 			case 'junior': return 'juniorinfo';
 			case 'juniorinfo': return 'grouping';
 			case 'comp': return 'days';
