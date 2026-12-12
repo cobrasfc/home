@@ -381,6 +381,66 @@ export const PLAYER_SURVEY_2027 = {
 		{ id: 'over-35s', label: 'Over 35s', range: '35 and over', ages: null }
 	],
 	// Junior info screen (Minis, Juniors, Youth)
+	// "New to the Cobras?" sheet on the first screen. Each answer is a list of short paragraphs.
+	faq: [
+		{
+			q: 'When is the season?',
+			a: [
+				'The winter season generally runs from April to September. Juniors play on Saturdays, and senior game days depend on the competition, which is why we ask about days in this survey.',
+				"Hunter Valley Football hasn't published the 2027 dates yet. We'll share them as soon as they're confirmed."
+			]
+		},
+		{
+			q: 'When is training?',
+			a: [
+				'We set training times in February and March, after talking with players and parents. Most teams train once a week, usually on a Wednesday or Thursday.'
+			]
+		},
+		{
+			q: 'Do I need any experience?',
+			a: [
+				'No. Even our senior teams welcome people trying football for the first time. We play in community competitions where the focus is on fun and sportsmanship.'
+			]
+		},
+		{
+			q: 'Are there girls-only teams?',
+			a: [
+				'It depends on how many girls sign up in each age group and what parents ask for.',
+				"For girls under 12, we recommend mixed teams. Playing against boys at that stage of their development builds confidence and ability. It's good for the boys too: it shows them girls are just as capable, and helps them grow up respecting girls and seeing them as equals in the sport."
+			]
+		},
+		{
+			q: 'What do I need to bring?',
+			a: [
+				"Jerseys are provided. You'll need boots, shin pads, socks and shorts.",
+				'New players under 7 get free socks, shorts and shin pads.'
+			]
+		},
+		{
+			q: 'Which age group will I be in?',
+			a: [
+				'Minis are 5 to 7, Juniors 8 to 11 and Youth 12 to 18. For adults there are All age teams (15 and over) and Over 35s, for both men and women. Our senior teams are social, low-grade teams.'
+			]
+		},
+		{
+			q: 'How do I register?',
+			a: [
+				"This survey isn't your registration. It helps us plan teams before registrations open.",
+				"When they open, you'll sign up on PlayFootball. New players choose \u201cNew to Football?\u201d, enter their age group and postcode, then pick Metford Cobras. Have an emergency contact and a photo of the player ready. It should be an ordinary photo, not an ID document."
+			]
+		},
+		{
+			q: 'What does the registration fee cover?',
+			a: [
+				'Part of every fee goes to Football Australia, Northern NSW Football and Hunter Valley Football, and part goes to the club for running costs. About a quarter of what players pay goes towards insurance.',
+				"We'll confirm the {year} fees when registrations open."
+			]
+		},
+		{
+			q: 'Where is the club?',
+			a: ['Our home ground is {ground} on {address}.']
+		}
+	],
 	juniorInfo: [
 		'Games are on Saturdays.',
 		'The season generally runs April to September.',

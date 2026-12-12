@@ -13,6 +13,8 @@ const cfg = {
 };
 const isPreview = !S.apiUrl;
 const genders = ['Girl', 'Boy', 'Prefer not to say'];
+const fill = (t: string) =>
+	t.replace('{year}', String(S.year)).replace('{ground}', SITE.location.groundName).replace('{address}', SITE.location.addressLine);
 ---
 
 <BaseLayout
@@ -64,6 +66,10 @@ const genders = ['Girl', 'Boy', 'Prefer not to say'];
 					<p class="sv-lead">
 						Help us plan teams for the {S.year} season by answering a few questions about your preferred teams, dates, and jersey sizes. It will only take a minute.
 					</p>
+					<button type="button" class="sv-faq-open" data-faq-open aria-haspopup="dialog">
+						<span>New to football or the Cobras? <strong>A few things to know first</strong></span>
+						<span aria-hidden="true">&rarr;</span>
+					</button>
 					<div class="sv-fields">
 						<div class="grid grid-cols-2 gap-3">
 							<label class="sv-field">
@@ -364,6 +370,26 @@ const genders = ['Girl', 'Boy', 'Prefer not to say'];
 					<a class="sv-link block text-center" href={withBase('/')}>Back to the Cobras home</a>
 				</section>
 			</form>
+
+			<dialog class="sv-faq" id="sv-faq" aria-labelledby="sv-faq-title">
+				<div class="sv-faq-head">
+					<h2 class="sv-faq-title" id="sv-faq-title">Before you sign up</h2>
+					<button type="button" class="sv-faq-x" data-faq-close aria-label="Close">&times;</button>
+				</div>
+				<p class="sv-faq-intro">A few things people usually ask about the winter season and the Cobras.</p>
+				<div class="sv-faq-list">
+					{S.faq.map((item, i) => (
+						<details class="sv-faq-item" open={i === 0}>
+							<summary>{item.q}</summary>
+							{item.a.map((para) => <p>{fill(para)}</p>)}
+						</details>
+					))}
+				</div>
+				<p class="sv-faq-more">
+					Anything else? Email <a href={`mailto:${SITE.contact.email}`}>{SITE.contact.email}</a>.
+				</p>
+				<button type="button" class="sv-go" data-faq-close>Back to the survey</button>
+			</dialog>
 		</div>
 		<div class="sv-confetti" id="sv-confetti" aria-hidden="true"></div>
 	</section>
@@ -525,7 +551,52 @@ const genders = ['Girl', 'Boy', 'Prefer not to say'];
 	@media (prefers-reduced-motion: reduce) {
 		.sv *, .sv *::before, .sv *::after { animation: none !important; transition: none !important; }
 	}
+	.sv-faq-open { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 0.75rem; margin-top: 1rem; padding: 0.85rem 1rem; border-radius: 0.9rem; background: #f1f4fb; color: #1e293b; font-size: 0.92rem; text-align: left; transition: background 0.15s; }
+	.sv-faq-open strong { color: var(--sv-blue); font-weight: 600; }
+	.sv-faq-open:hover { background: #e6ebf7; }
+	.sv-faq-open:focus-visible { outline: 3px solid var(--sv-blue); outline-offset: 2px; }
+	.sv-faq-open > span:last-child { color: var(--sv-blue); font-size: 1.1rem; }
+	.sv-faq { width: min(100% - 1.5rem, 34rem); max-height: min(100dvh - 2rem, 46rem); margin: auto; padding: 1.25rem 1.25rem 1.5rem; border: 0; border-radius: 1.25rem; background: #fff; color: #1e293b; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.3); overflow-y: auto; }
+	.sv-faq::backdrop { background: rgba(15, 23, 42, 0.55); }
+	.sv-faq[open] { animation: sv-faq-in 0.22s ease-out; }
+	@keyframes sv-faq-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+	@media (prefers-reduced-motion: reduce) { .sv-faq[open] { animation: none; } }
+	.sv-faq-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+	.sv-faq-title { font-size: 1.35rem; font-weight: 600; color: var(--sv-blue); }
+	.sv-faq-x { width: 2.5rem; height: 2.5rem; flex: none; border-radius: 999px; font-size: 1.5rem; line-height: 1; color: #475569; }
+	.sv-faq-x:hover { background: #f1f5f9; }
+	.sv-faq-intro { margin-top: 0.25rem; font-size: 0.92rem; color: #64748b; }
+	.sv-faq-list { margin-top: 1rem; border-top: 1px solid #e2e8f0; }
+	.sv-faq-item { border-bottom: 1px solid #e2e8f0; }
+	.sv-faq-item summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.95rem 0.1rem; font-weight: 600; cursor: pointer; list-style: none; }
+	.sv-faq-item summary::-webkit-details-marker { display: none; }
+	.sv-faq-item summary::after { content: '+'; flex: none; font-size: 1.3rem; font-weight: 400; color: var(--sv-blue); }
+	.sv-faq-item[open] summary::after { content: '\2212'; }
+	.sv-faq-item p { margin: 0 0.1rem 0.85rem; font-size: 0.95rem; line-height: 1.55; color: #334155; }
+	.sv-faq-more { margin: 1rem 0 0.25rem; font-size: 0.9rem; color: #64748b; }
+	.sv-faq-more a { color: var(--sv-blue); text-decoration: underline; text-underline-offset: 0.2em; word-break: break-all; }
 </style>
+
+<script is:inline>
+	(function () {
+		var dlg = document.getElementById('sv-faq');
+		if (!dlg) return;
+		var opener = null;
+		document.addEventListener('click', function (e) {
+			var open = e.target.closest('[data-faq-open]');
+			if (open) {
+				opener = open;
+				if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+				dlg.scrollTop = 0;
+				return;
+			}
+			if (e.target.closest('[data-faq-close]') || e.target === dlg) {
+				if (typeof dlg.close === 'function') dlg.close(); else dlg.removeAttribute('open');
+			}
+		});
+		dlg.addEventListener('close', function () { if (opener) opener.focus(); });
+	})();
+</script>
 
 <script is:inline define:vars={{ cfg }}>
 (function () {
