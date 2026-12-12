@@ -266,6 +266,7 @@ const genders = ['Girl', 'Boy', 'Prefer not to say'];
 
 				<section class="sv-screen" data-screen="jersey" hidden>
 					<h2 class="sv-h2" tabindex="-1" data-self="What jersey size do you wear?" data-other="What jersey size does [name] wear?"></h2>
+					<p class="sv-hint">We're planning to buy new jerseys for {S.year}. Knowing your size helps us work out how many of each size to order.</p>
 					<div class="sv-tiles sv-tiles-sizes">
 						{S.jerseySizes.map((size) => (
 							<button type="button" class="sv-tile sv-tile-sq" data-q="jersey" data-v={size} data-label={size}>
@@ -273,6 +274,7 @@ const genders = ['Girl', 'Boy', 'Prefer not to say'];
 							</button>
 						))}
 					</div>
+					<button type="button" class="sv-link" data-action="skip">Skip this one</button>
 				</section>
 
 				<!-- PLAYER: grouping -->
@@ -849,7 +851,7 @@ const genders = ['Girl', 'Boy', 'Prefer not to say'];
 			return;
 		}
 		if (action === 'next') advance();
-		if (action === 'skip') { a.grouping = ''; go(next(current())); }
+		if (action === 'skip') { if (current() === 'jersey') a.jersey = ''; else a.grouping = ''; go(next(current())); }
 		if (action === 'clear-days') { a.days = []; renderRanks(); }
 		if (action === 'submit') submit();
 		if (action === 'another') another();
@@ -880,7 +882,7 @@ const genders = ['Girl', 'Boy', 'Prefer not to say'];
 		if (visited.indexOf('junior') !== -1) { add('Age', a.age); add('Gender', a.gender); }
 		if (visited.indexOf('comp') !== -1) add('Competition', label('comp'));
 		if (visited.indexOf('days') !== -1) add('Days', (a.days || []).map(function (d, i) { return (i + 1) + '. ' + d; }).join('  '));
-		if (visited.indexOf('jersey') !== -1) add('Jersey size', a.jersey);
+		if (visited.indexOf('jersey') !== -1) add('Jersey size', a.jersey || 'Skipped');
 		if (visited.indexOf('grouping') !== -1) add('Play with', a.grouping);
 		if (visited.indexOf('team') !== -1) add('Team', label('team'));
 		if (visited.indexOf('orole') !== -1) add('Role in team', a.orole);
