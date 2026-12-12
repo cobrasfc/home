@@ -121,6 +121,7 @@ const genders = ['Girl', 'Boy', 'Prefer not to say'];
 				<!-- 3. PLAYER OR TEAM OFFICIAL -->
 				<section class="sv-screen" data-screen="role" hidden>
 					<h2 class="sv-h2" tabindex="-1" data-self="Will you be playing, or helping run a team?" data-other="Will [name] be playing, or helping run a team?"></h2>
+					<p class="sv-hint">If the answer is both, you can submit this form twice to capture both requests.</p>
 					<div class="sv-tiles">
 						<button type="button" class="sv-tile" data-q="role" data-v="player" data-label="Player">
 							<span class="sv-tile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8l3.8 2.8-1.5 4.4H9.7l-1.5-4.4z"/><path d="M12 8V3M15.8 10.8l4.6-1.4M14.3 15.2l2.8 3.9M9.7 15.2l-2.8 3.9M8.2 10.8L3.6 9.4"/></svg></span>
@@ -190,7 +191,7 @@ const genders = ['Girl', 'Boy', 'Prefer not to say'];
 
 				<!-- PLAYER (Minis, Juniors, Youth): age + gender -->
 				<section class="sv-screen" data-screen="junior" hidden>
-					<h2 class="sv-h2" tabindex="-1" data-self="How old are you?" data-other="How old is [name]?"></h2>
+					<h2 class="sv-h2" tabindex="-1" data-self={`How old are you turning in ${S.year}?`} data-other={`How old is [name] turning in ${S.year}?`}></h2>
 					{S.ageGroups.filter((g) => g.ages).map((g) => (
 						<div class="sv-ages" data-ages-for={g.id} hidden>
 							{g.ages!.map((age) => (
@@ -227,7 +228,6 @@ const genders = ['Girl', 'Boy', 'Prefer not to say'];
 						{S.competitions.map((c) => (
 							<button type="button" class="sv-tile" data-q="comp" data-v={c.id} data-label={c.label}>
 								<span class="sv-tile-title">{c.label}</span>
-								<span class="sv-tile-sub">{c.days.join(', ')}</span>
 							</button>
 						))}
 					</div>
