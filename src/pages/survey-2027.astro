@@ -151,6 +151,19 @@ const genders = ['Girl', 'Boy', 'Prefer not to say'];
 					</div>
 				</section>
 
+				<!-- RETURNING PLAYER: which team they're coming back to (stands in for age group, age, gender and competition) -->
+				<section class="sv-screen" data-screen="reteam" hidden>
+					<h2 class="sv-h2" tabindex="-1" data-self="Which team are you coming back to?" data-other="Which team is [name] coming back to?"></h2>
+					<div class="sv-tiles sv-tiles-list">
+						{S.officialTeams.map((t) => (
+							<button type="button" class="sv-tile sv-tile-row" data-q="ret_team" data-v={t.id} data-label={t.label}>
+								<span class="sv-tile-title">{t.label}</span>
+								{t.range && <span class="sv-tile-sub">{t.range}</span>}
+							</button>
+						))}
+					</div>
+				</section>
+
 				<!-- NEW PLAYER: how they chose the Cobras -->
 				<section class="sv-screen" data-screen="source" hidden>
 					<h2 class="sv-h2" tabindex="-1" data-self="How did you come to choose the Cobras?" data-other="How did [name] come to choose the Cobras?"></h2>
@@ -531,6 +544,7 @@ const genders = ['Girl', 'Boy', 'Prefer not to say'];
 	function screen(id) { return $('[data-screen="' + id + '"]', form); }
 	function isJunior() { return cfg.juniorIds.indexOf(a.age_group) !== -1; }
 	function isJuniorTeam() { return cfg.juniorTeamIds.indexOf(a.team) !== -1; }
+	function isRetJunior() { return cfg.juniorTeamIds.indexOf(a.ret_team) !== -1; }
 	function forSelf() { return a.for_self !== 'no'; }
 	function pName() { return forSelf() ? (a.sub_first || '') : (a.p_first || ''); }
 
@@ -541,8 +555,9 @@ const genders = ['Girl', 'Boy', 'Prefer not to say'];
 			case 'who': return a.for_self === 'no' ? 'other' : 'role';
 			case 'other': return 'role';
 			case 'role': return a.role === 'official' ? 'team' : 'status';
-			// Returning players only give name and email: the club takes the rest from their earlier registration
-			case 'status': return a.status === 'Returning' ? 'grouping' : 'source';
+			// Returning players pick the team they're coming back to; the club takes age and gender from their earlier registration
+			case 'status': return a.status === 'Returning' ? 'reteam' : 'source';
+			case 'reteam': return isRetJunior() ? 'juniorinfo' : 'days';
 			case 'source': return 'agegroup';
 			case 'agegroup': return isJunior() ? 'junior' : 'comp';
 			case 'junior': return 'juniorinfo';
@@ -816,6 +831,8 @@ const genders = ['Girl', 'Boy', 'Prefer not to say'];
 			var changed = a[q] !== v;
 			a[q] = v;
 			if (q === 'comp' && changed) a.days = [];
+			// A returning adult's team sets which days they can rank
+			if (q === 'ret_team' && changed) { a.comp = /-women$/.test(v) ? 'womens' : 'open'; a.days = []; }
 			if (q === 'age_group' && changed) a.age = '';
 			$$('[data-q="' + q + '"]', screen(current())).forEach(function (t) {
 				t.setAttribute('aria-pressed', String(t === btn));
@@ -858,6 +875,7 @@ const genders = ['Girl', 'Boy', 'Prefer not to say'];
 		add('Role', label('role'));
 		if (visited.indexOf('status') !== -1) add('Player', label('status'));
 		if (visited.indexOf('source') !== -1) add('Chose the Cobras', label('found_us'));
+		if (visited.indexOf('reteam') !== -1) add('Coming back to', label('ret_team'));
 		if (visited.indexOf('agegroup') !== -1) add('Age group', label('age_group'));
 		if (visited.indexOf('junior') !== -1) { add('Age', a.age); add('Gender', a.gender); }
 		if (visited.indexOf('comp') !== -1) add('Competition', label('comp'));
@@ -898,7 +916,7 @@ const genders = ['Girl', 'Boy', 'Prefer not to say'];
 			role: player ? 'Player' : 'Team official',
 			player_status: player ? a.status : '',
 			chose_cobras_because: has('source') ? (a.found_us || '') : '',
-			age_group: has('agegroup') ? label('age_group') : '',
+			age_group: has('agegroup') ? label('age_group') : has('reteam') ? label('ret_team') : '',
 			player_age: has('junior') ? a.age : '',
 			player_gender: has('junior') ? a.gender : '',
 			competition: has('comp') ? label('comp') : '',
