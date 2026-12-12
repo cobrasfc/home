@@ -377,7 +377,7 @@ export const PLAYER_SURVEY_2027 = {
 		{ id: 'minis', label: 'Minis', range: '5 to 7', ages: [5, 6, 7] },
 		{ id: 'juniors', label: 'Juniors', range: '8 to 11', ages: [8, 9, 10, 11] },
 		{ id: 'youth', label: 'Youth', range: '12 to 18', ages: [12, 13, 14, 15, 16, 17, 18] },
-		{ id: 'all-age', label: 'All age', range: 'Seniors', ages: null },
+		{ id: 'all-age', label: 'All age', range: '15+', ages: null },
 		{ id: 'over-35s', label: 'Over 35s', range: '35 and over', ages: null }
 	],
 	// Junior info screen (Minis, Juniors, Youth)
@@ -398,8 +398,8 @@ export const PLAYER_SURVEY_2027 = {
 		{ id: 'minis', label: 'Minis', range: '5 to 7', junior: true },
 		{ id: 'juniors', label: 'Juniors', range: '8 to 11', junior: true },
 		{ id: 'youth', label: 'Youth', range: '12 to 18', junior: true },
-		{ id: 'all-age-men', label: 'All age men', range: '', junior: false },
-		{ id: 'all-age-women', label: 'All age women', range: '', junior: false },
+		{ id: 'all-age-men', label: 'All age men', range: '15+', junior: false },
+		{ id: 'all-age-women', label: 'All age women', range: '15+', junior: false },
 		{ id: 'over-35s-men', label: 'Over 35s men', range: '35 and over', junior: false },
 		{ id: 'over-35s-women', label: 'Over 35s women', range: '35 and over', junior: false }
 	]
