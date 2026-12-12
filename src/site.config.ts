@@ -426,19 +426,16 @@ export const PLAYER_SURVEY_2027 = {
 			q: 'How do I register?',
 			a: [
 				"This survey isn't your registration. It helps us plan teams before registrations open.",
-				"When they open, you'll sign up on PlayFootball. New players choose \u201cNew to Football?\u201d, enter their age group and postcode, then pick Metford Cobras. Have an emergency contact and a photo of the player ready. It should be an ordinary photo, not an ID document."
-			]
-		},
-		{
-			q: 'What does the registration fee cover?',
-			a: [
-				'Part of every fee goes to Football Australia, Northern NSW Football and Hunter Valley Football, and part goes to the club for running costs. About a quarter of what players pay goes towards insurance.',
+				"When they open, you'll sign up on PlayFootball. New players choose \u201cNew to Football?\u201d, enter their age group and postcode, then pick Metford Cobras. Have an emergency contact and a photo of the player ready. It should be an ordinary photo, not an ID document.",
 				"We'll confirm the {year} fees when registrations open."
 			]
 		},
 		{
 			q: 'Where is the club?',
-			a: ['Our home ground is {ground} on {address}.']
+			a: [
+				'Our home ground is {ground} on Schanck Drive, Metford, right next to Metford train station.',
+				'All our teams are travelling teams. They play about half the season at home and half away: juniors travel around the Hunter, and seniors around the Hunter and Lake Macquarie.'
+			]
 		}
 	],
 	juniorInfo: [
