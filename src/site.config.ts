@@ -353,3 +353,54 @@ export const AGM = {
 		}
 	]
 } as const;
+
+// 2027 player + team official survey — /survey-2027 (setup: README "2027 player survey").
+// An expression of interest + preferences form (not a registration). Answers go to a Google Sheet the club owns,
+// via google-apps-script/player-survey-2027.gs — one row per person, the same way Gala Day registrations work.
+export const PLAYER_SURVEY_2027 = {
+	year: 2027,
+	// false = not linked from the homepage and hidden from search engines. Flip to true to launch.
+	live: false,
+	// The Apps Script web app's /exec URL. While this is empty the page runs in preview mode: a banner says
+	// answers aren't saved, and Submit just shows the thank-you screen.
+	apiUrl: '',
+	seasonStartLabel: 'April 2027',
+	// Thank-you screen. The survey stays open before and after registrations open, so don't mention dates here.
+	thanks: [
+		"We hope you're looking forward to playing with us this season.",
+		"We'll be in touch about next steps for your team."
+	],
+	// Shown wherever we ask for someone else's name (a player signed up by someone else, an official's child)
+	nameMatchNote: "We use this name to match them to their official registration, so please use the name they register under.",
+	// Age groups a player can pick. `ages` are the ages offered on the junior age question (null = seniors).
+	ageGroups: [
+		{ id: 'minis', label: 'Minis', range: '5 to 7', ages: [5, 6, 7] },
+		{ id: 'juniors', label: 'Juniors', range: '8 to 11', ages: [8, 9, 10, 11] },
+		{ id: 'youth', label: 'Youth', range: '12 to 18', ages: [12, 13, 14, 15, 16, 17, 18] },
+		{ id: 'all-age', label: 'All age', range: 'Seniors', ages: null },
+		{ id: 'over-35s', label: 'Over 35s', range: '35 and over', ages: null }
+	],
+	// Junior info screen (Minis, Juniors, Youth)
+	juniorInfo: [
+		'Games are on Saturdays.',
+		'The season generally runs April to September.',
+		"We'll confirm exact dates in the first few months of 2027.",
+		"No need to pick a jersey size now. You'll try sizes on when you register."
+	],
+	// Seniors (All age, Over 35s): competitions and the days each one can rank
+	competitions: [
+		{ id: 'open', label: 'Open competition', days: ['Friday night', 'Saturday'] },
+		{ id: 'womens', label: "Women's competition", days: ['Friday night', 'Saturday', 'Sunday', 'Monday night'] }
+	],
+	jerseySizes: ['XS', 'S', 'M', 'L', 'XL', '2XL', '3XL'],
+	// Teams a team official can pick. `junior` teams ask whether they have a child playing in the team.
+	officialTeams: [
+		{ id: 'minis', label: 'Minis', range: '5 to 7', junior: true },
+		{ id: 'juniors', label: 'Juniors', range: '8 to 11', junior: true },
+		{ id: 'youth', label: 'Youth', range: '12 to 18', junior: true },
+		{ id: 'all-age-men', label: 'All age men', range: '', junior: false },
+		{ id: 'all-age-women', label: 'All age women', range: '', junior: false },
+		{ id: 'over-35s-men', label: 'Over 35s men', range: '35 and over', junior: false },
+		{ id: 'over-35s-women', label: 'Over 35s women', range: '35 and over', junior: false }
+	]
+} as const;

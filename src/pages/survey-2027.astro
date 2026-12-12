@@ -1,0 +1,981 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PLAYER_SURVEY_2027 as S, SITE } from '../site.config';
+import { withBase } from '../utils/withBase';
+
+const juniorIds = S.ageGroups.filter((g) => g.ages).map((g) => g.id);
+const juniorTeamIds = S.officialTeams.filter((t) => t.junior).map((t) => t.id);
+const cfg = {
+	apiUrl: S.apiUrl,
+	juniorIds,
+	juniorTeamIds,
+	year: S.year
+};
+const isPreview = !S.apiUrl;
+const genders = ['Girl', 'Boy', 'Prefer not to say'];
+---
+
+<BaseLayout
+	title={`${S.year} player survey`}
+	description={`Keen to play or help run a team at Metford Cobras in ${S.year}? Tell us in about a minute.`}
+	noindex={!S.live}
+>
+	<section class="sv" id="sv" data-state="you">
+		<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+			<radialGradient id="sv-ball-shade" cx="0.36" cy="0.32" r="0.78">
+				<stop offset="0" stop-color="#fff" stop-opacity="0.55" />
+				<stop offset="0.32" stop-color="#fff" stop-opacity="0" />
+				<stop offset="0.75" stop-color="#0b1020" stop-opacity="0.08" />
+				<stop offset="1" stop-color="#0b1020" stop-opacity="0.24" />
+			</radialGradient>
+		</svg>
+		<!-- Match-day band: back button and progress bar with a rolling ball -->
+		<div class="sv-band">
+			<div class="sv-wrap relative">
+				<div class="flex h-11 items-center justify-between gap-3">
+					<button type="button" class="sv-back" id="sv-back" aria-label="Back to the previous question" hidden>
+						<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+					</button>
+					<p class="sv-kicker">Season {S.year}</p>
+				</div>
+				<div class="sv-track" id="sv-track" role="progressbar" aria-label="Survey progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+					<div class="sv-fill" id="sv-fill"></div>
+					<div class="sv-ball" id="sv-ball" aria-hidden="true">
+						<svg class="sv-3d sv-ball-track" viewBox="-1.12 -1.12 2.24 2.24" width="26" height="26" aria-hidden="true"><circle r="1" fill="#ecdd14"/><g class="sv-panels" fill="#253d97"></g><circle r="1" fill="url(#sv-ball-shade)" stroke="#253d97" stroke-opacity="0.85" stroke-width="0.11"/></svg>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<div class="sv-wrap">
+			<form class="sv-card" id="sv-form" novalidate autocomplete="on">
+				{isPreview && (
+					<p class="sv-preview">Preview: answers aren't saved yet</p>
+				)}
+				<div style="position:absolute; left:-9999px;" aria-hidden="true">
+					<label for="sv-website">Leave this field blank</label>
+					<input type="text" id="sv-website" name="website" tabindex="-1" autocomplete="off" />
+				</div>
+
+				<!-- 1. INTRO AND YOUR DETAILS -->
+				<section class="sv-screen is-active" data-screen="you">
+					<div class="sv-hero-ball" aria-hidden="true"><svg class="sv-3d sv-spin" viewBox="-1.12 -1.12 2.24 2.24" width="72" height="72" aria-hidden="true"><circle r="1" fill="#ecdd14"/><g class="sv-panels" fill="#253d97"></g><circle r="1" fill="url(#sv-ball-shade)" stroke="#253d97" stroke-opacity="0.85" stroke-width="0.11"/></svg></div>
+					<h1 class="sv-h1" tabindex="-1">Dust off the boots. {S.year} is coming.</h1>
+					<p class="sv-lead">
+						Help us plan teams for the {S.year} season by answering a few questions about your preferred teams, dates, and jersey sizes. It will only take a minute.
+					</p>
+					<div class="sv-fields">
+						<div class="grid grid-cols-2 gap-3">
+							<label class="sv-field">
+								<span>First name</span>
+								<input type="text" data-q="sub_first" autocomplete="given-name" autocapitalize="words" required />
+							</label>
+							<label class="sv-field">
+								<span>Last name</span>
+								<input type="text" data-q="sub_last" autocomplete="family-name" autocapitalize="words" required />
+							</label>
+						</div>
+						<label class="sv-field">
+							<span>Email</span>
+							<input type="email" data-q="sub_email" autocomplete="email" inputmode="email" required />
+						</label>
+					</div>
+					<p class="sv-error" data-error>Please add your first name, last name and a valid email.</p>
+					<button type="button" class="sv-go" data-action="next">Continue</button>
+				</section>
+
+				<!-- 2. FOR YOU OR SOMEONE ELSE -->
+				<section class="sv-screen" data-screen="who" hidden>
+					<h2 class="sv-h2" tabindex="-1" data-text="Hi [first]! Who are you filling this in for?"></h2>
+					<div class="sv-tiles">
+						<button type="button" class="sv-tile" data-q="for_self" data-v="yes" data-label="Me">
+							<span class="sv-tile-title">Me</span>
+							<span class="sv-tile-sub">I'm looking for my team</span>
+						</button>
+						<button type="button" class="sv-tile" data-q="for_self" data-v="no" data-label="Someone else">
+							<span class="sv-tile-title">Someone else</span>
+							<span class="sv-tile-sub">Like your child or partner</span>
+						</button>
+					</div>
+				</section>
+
+				<section class="sv-screen" data-screen="other" hidden>
+					<h2 class="sv-h2" tabindex="-1">Who are you signing up?</h2>
+					<div class="sv-fields">
+						<div class="grid grid-cols-2 gap-3">
+							<label class="sv-field">
+								<span>Their first name</span>
+								<input type="text" data-q="p_first" autocomplete="off" autocapitalize="words" required />
+							</label>
+							<label class="sv-field">
+								<span>Their last name</span>
+								<input type="text" data-q="p_last" autocomplete="off" autocapitalize="words" required />
+							</label>
+						</div>
+					</div>
+					<p class="sv-note">{S.nameMatchNote}</p>
+					<p class="sv-error" data-error>Please add their first and last name.</p>
+					<button type="button" class="sv-go" data-action="next">Continue</button>
+				</section>
+
+				<!-- 3. PLAYER OR TEAM OFFICIAL -->
+				<section class="sv-screen" data-screen="role" hidden>
+					<h2 class="sv-h2" tabindex="-1" data-self="Will you be playing, or helping run a team?" data-other="Will [name] be playing, or helping run a team?"></h2>
+					<div class="sv-tiles">
+						<button type="button" class="sv-tile" data-q="role" data-v="player" data-label="Player">
+							<span class="sv-tile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8l3.8 2.8-1.5 4.4H9.7l-1.5-4.4z"/><path d="M12 8V3M15.8 10.8l4.6-1.4M14.3 15.2l2.8 3.9M9.7 15.2l-2.8 3.9M8.2 10.8L3.6 9.4"/></svg></span>
+							<span class="sv-tile-title">Player</span>
+							<span class="sv-tile-sub">Boots on, ready to run</span>
+						</button>
+						<button type="button" class="sv-tile" data-q="role" data-v="official" data-label="Team official">
+							<span class="sv-tile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.5 10h7M8.5 14h7M8.5 18h4"/></svg></span>
+							<span class="sv-tile-title">Team official</span>
+							<span class="sv-tile-sub">Coach or manager</span>
+						</button>
+					</div>
+				</section>
+
+				<!-- PLAYER: new or returning -->
+				<section class="sv-screen" data-screen="status" hidden>
+					<h2 class="sv-h2" tabindex="-1" data-self="Are you new to the Cobras, or coming back?" data-other="Is [name] new to the Cobras, or coming back?"></h2>
+					<div class="sv-tiles">
+						<button type="button" class="sv-tile" data-q="status" data-v="New" data-label="New player">
+							<span class="sv-tile-title">New player</span>
+							<span class="sv-tile-sub">Welcome to the club!</span>
+						</button>
+						<button type="button" class="sv-tile" data-q="status" data-v="Returning" data-label="Returning player">
+							<span class="sv-tile-title">Returning player</span>
+							<span class="sv-tile-sub">Good to have you back</span>
+						</button>
+					</div>
+				</section>
+
+				<!-- NEW PLAYER: how they chose the Cobras -->
+				<section class="sv-screen" data-screen="source" hidden>
+					<h2 class="sv-h2" tabindex="-1" data-self="How did you come to choose the Cobras?" data-other="How did [name] come to choose the Cobras?"></h2>
+					<div class="sv-tiles sv-tiles-list">
+						<button type="button" class="sv-tile sv-tile-row" data-q="found_us" data-v="Word of mouth" data-label="Word of mouth">
+							<span class="sv-tile-title">Word of mouth</span>
+						</button>
+						<button type="button" class="sv-tile sv-tile-row" data-q="found_us" data-v="Closest club" data-label="Closest club">
+							<span class="sv-tile-title">Closest club</span>
+						</button>
+						<button type="button" class="sv-tile sv-tile-row" data-q="found_us" data-v="Social media" data-label="Social media">
+							<span class="sv-tile-title">Social media</span>
+						</button>
+						<button type="button" class="sv-tile sv-tile-row" data-q="found_us" data-v="PlayFootball" data-label="PlayFootball">
+							<span class="sv-tile-title">PlayFootball</span>
+						</button>
+						<button type="button" class="sv-tile sv-tile-row" data-q="found_us" data-v="Summer soccer" data-label="Summer soccer">
+							<span class="sv-tile-title">Summer soccer</span>
+						</button>
+						<button type="button" class="sv-tile sv-tile-row" data-q="found_us" data-v="Other" data-label="Other">
+							<span class="sv-tile-title">Other</span>
+						</button>
+					</div>
+				</section>
+
+				<!-- PLAYER: age group -->
+				<section class="sv-screen" data-screen="agegroup" hidden>
+					<h2 class="sv-h2" tabindex="-1" data-self="Which age group are you playing in?" data-other="Which age group is [name] playing in?"></h2>
+					<div class="sv-tiles sv-tiles-list">
+						{S.ageGroups.map((g) => (
+							<button type="button" class="sv-tile sv-tile-row" data-q="age_group" data-v={g.id} data-label={g.label}>
+								<span class="sv-tile-title">{g.label}</span>
+								<span class="sv-tile-sub">{g.range}</span>
+							</button>
+						))}
+					</div>
+				</section>
+
+				<!-- PLAYER (Minis, Juniors, Youth): age + gender -->
+				<section class="sv-screen" data-screen="junior" hidden>
+					<h2 class="sv-h2" tabindex="-1" data-self="How old are you?" data-other="How old is [name]?"></h2>
+					{S.ageGroups.filter((g) => g.ages).map((g) => (
+						<div class="sv-ages" data-ages-for={g.id} hidden>
+							{g.ages!.map((age) => (
+								<button type="button" class="sv-tile sv-tile-sq" data-q="age" data-v={String(age)} data-label={String(age)} data-stay>
+									<span class="sv-tile-title">{age}</span>
+								</button>
+							))}
+						</div>
+					))}
+					<p class="sv-sublabel">Gender</p>
+					<div class="sv-tiles sv-tiles-3">
+						{genders.map((gender) => (
+							<button type="button" class="sv-tile sv-tile-sm" data-q="gender" data-v={gender} data-label={gender} data-stay>
+								<span class="sv-tile-title">{gender}</span>
+							</button>
+						))}
+					</div>
+					<p class="sv-error" data-error>Please pick an age and a gender.</p>
+					<button type="button" class="sv-go" data-action="next">Continue</button>
+				</section>
+
+				<section class="sv-screen" data-screen="juniorinfo" hidden>
+					<h2 class="sv-h2" tabindex="-1">Good to know</h2>
+					<ul class="sv-info">
+						{S.juniorInfo.map((line) => <li>{line}</li>)}
+					</ul>
+					<button type="button" class="sv-go" data-action="next">Got it</button>
+				</section>
+
+				<!-- PLAYER (All age, Over 35s): competition, days, jersey -->
+				<section class="sv-screen" data-screen="comp" hidden>
+					<h2 class="sv-h2" tabindex="-1" data-self="Which competition would you like to play in?" data-other="Which competition would [name] like to play in?"></h2>
+					<div class="sv-tiles">
+						{S.competitions.map((c) => (
+							<button type="button" class="sv-tile" data-q="comp" data-v={c.id} data-label={c.label}>
+								<span class="sv-tile-title">{c.label}</span>
+								<span class="sv-tile-sub">{c.days.join(', ')}</span>
+							</button>
+						))}
+					</div>
+				</section>
+
+				<section class="sv-screen" data-screen="days" hidden>
+					<h2 class="sv-h2" tabindex="-1" data-self="Which days suit you best?" data-other="Which days suit [name] best?"></h2>
+					<p class="sv-hint">Tap the days in order, favourite first. Leave out any day that doesn't work.</p>
+					{S.competitions.map((c) => (
+						<div class="sv-tiles sv-tiles-list" data-days-for={c.id} hidden>
+							{c.days.map((day) => (
+								<button type="button" class="sv-tile sv-tile-row sv-rank" data-day={day}>
+									<span class="sv-tile-title">{day}</span>
+									<span class="sv-rank-badge" aria-hidden="true"></span>
+								</button>
+							))}
+						</div>
+					))}
+					<button type="button" class="sv-link" data-action="clear-days">Start again</button>
+					<p class="sv-error" data-error>Please tap at least one day.</p>
+					<button type="button" class="sv-go" data-action="next">Continue</button>
+				</section>
+
+				<section class="sv-screen" data-screen="jersey" hidden>
+					<h2 class="sv-h2" tabindex="-1" data-self="What jersey size do you wear?" data-other="What jersey size does [name] wear?"></h2>
+					<div class="sv-tiles sv-tiles-sizes">
+						{S.jerseySizes.map((size) => (
+							<button type="button" class="sv-tile sv-tile-sq" data-q="jersey" data-v={size} data-label={size}>
+								<span class="sv-tile-title">{size}</span>
+							</button>
+						))}
+					</div>
+				</section>
+
+				<!-- PLAYER: grouping -->
+				<section class="sv-screen" data-screen="grouping" hidden>
+					<h2 class="sv-h2" tabindex="-1" data-self="Anyone you'd like to play with?" data-other="Anyone [name] would like to play with?"></h2>
+					<p class="sv-hint">A team, a mate, a sibling. We'll do our best to keep you together.</p>
+					<label class="sv-field">
+						<span class="sr-only">Teams or players</span>
+						<textarea data-q="grouping" rows="3" maxlength="500" placeholder="e.g. Same team as last year, with Jordan Smith"></textarea>
+					</label>
+					<button type="button" class="sv-go" data-action="next">Continue</button>
+					<button type="button" class="sv-link" data-action="skip">Skip this one</button>
+				</section>
+
+				<!-- TEAM OFFICIAL -->
+				<section class="sv-screen" data-screen="team" hidden>
+					<h2 class="sv-h2" tabindex="-1" data-self="Which team would you like to help with?" data-other="Which team would [name] like to help with?"></h2>
+					<div class="sv-tiles sv-tiles-list">
+						{S.officialTeams.map((t) => (
+							<button type="button" class="sv-tile sv-tile-row" data-q="team" data-v={t.id} data-label={t.label}>
+								<span class="sv-tile-title">{t.label}</span>
+								{t.range && <span class="sv-tile-sub">{t.range}</span>}
+							</button>
+						))}
+					</div>
+				</section>
+
+				<section class="sv-screen" data-screen="orole" hidden>
+					<h2 class="sv-h2" tabindex="-1" data-self="Coach or manager?" data-other="Will [name] coach or manage?"></h2>
+					<div class="sv-tiles">
+						<button type="button" class="sv-tile" data-q="orole" data-v="Coach" data-label="Coach">
+							<span class="sv-tile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9h7v4h-4a6 6 0 1 1-6-6h3z"/><circle cx="11" cy="13" r="2"/><path d="M14 7V5"/></svg></span>
+							<span class="sv-tile-title">Coach</span>
+							<span class="sv-tile-sub">Runs training and game day</span>
+						</button>
+						<button type="button" class="sv-tile" data-q="orole" data-v="Manager" data-label="Manager">
+							<span class="sv-tile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M8 14h3"/></svg></span>
+							<span class="sv-tile-title">Manager</span>
+							<span class="sv-tile-sub">Keeps the team organised</span>
+						</button>
+					</div>
+				</section>
+
+				<section class="sv-screen" data-screen="child" hidden>
+					<h2 class="sv-h2" tabindex="-1" data-self="Do you have a child playing in this team?" data-other="Does [name] have a child playing in this team?"></h2>
+					<div class="sv-tiles">
+						<button type="button" class="sv-tile sv-tile-sm" data-q="has_child" data-v="Yes" data-label="Yes" data-stay>
+							<span class="sv-tile-title">Yes</span>
+						</button>
+						<button type="button" class="sv-tile sv-tile-sm" data-q="has_child" data-v="No" data-label="No" data-stay>
+							<span class="sv-tile-title">No</span>
+						</button>
+					</div>
+					<div class="sv-fields mt-4" id="sv-child-name" hidden>
+						<label class="sv-field">
+							<span>Child's full name</span>
+							<input type="text" data-q="child_name" autocomplete="off" autocapitalize="words" />
+						</label>
+						<p class="sv-note">{S.nameMatchNote}</p>
+					</div>
+					<p class="sv-error" data-error>Please choose yes or no, and add the child's name if yes.</p>
+					<button type="button" class="sv-go" data-action="next">Continue</button>
+				</section>
+
+				<!-- REVIEW -->
+				<section class="sv-screen" data-screen="review" hidden>
+					<h2 class="sv-h2" tabindex="-1" data-text="Looking good, [first]. Ready to send?"></h2>
+					<dl class="sv-summary" id="sv-summary"></dl>
+					<p class="sv-error" id="sv-send-error">
+						That didn't send. Check your connection and try again, or email us at
+						<a href={`mailto:${SITE.contact.email}`}>{SITE.contact.email}</a>.
+					</p>
+					<button type="button" class="sv-go" data-action="submit" id="sv-submit">Send it</button>
+				</section>
+
+				<!-- DONE -->
+				<section class="sv-screen sv-done" data-screen="done" hidden>
+					<div class="sv-hero-ball sv-done-ball" aria-hidden="true"><svg class="sv-3d sv-spin" viewBox="-1.12 -1.12 2.24 2.24" width="64" height="64" aria-hidden="true"><circle r="1" fill="#ecdd14"/><g class="sv-panels" fill="#253d97"></g><circle r="1" fill="url(#sv-ball-shade)" stroke="#253d97" stroke-opacity="0.85" stroke-width="0.11"/></svg></div>
+					<p class="sv-goal" aria-hidden="true">GOOOAL!</p>
+					<h2 class="sv-h2" tabindex="-1" data-text="Thanks, [first]. That's in the back of the net."></h2>
+					{S.thanks.map((line) => <p class="sv-lead">{line}</p>)}
+					<div class="sv-squad" id="sv-squad-wrap" hidden>
+						<p class="sv-sublabel">Added so far</p>
+						<ul class="sv-chips" id="sv-squad"></ul>
+					</div>
+					<button type="button" class="sv-go" data-action="another">Add another player or official</button>
+					<a class="sv-link block text-center" href={withBase('/')}>Back to the Cobras home</a>
+				</section>
+			</form>
+		</div>
+		<div class="sv-confetti" id="sv-confetti" aria-hidden="true"></div>
+	</section>
+</BaseLayout>
+
+<style is:global>
+	.sv {
+		--sv-blue: var(--cobra-blue);
+		--sv-yellow: var(--cobra-yellow);
+		background: #f4f6fb;
+		min-height: calc(100svh - 64px);
+		padding-bottom: 3rem;
+		position: relative;
+		overflow-x: clip;
+	}
+	.sv-wrap { margin: 0 auto; width: 100%; max-width: 34rem; padding: 0 1rem; }
+	.sv-band { position: relative; background: var(--sv-blue); padding: 0.75rem 0 3.25rem; overflow: hidden; }
+	.sv-back {
+		display: inline-grid; place-items: center; width: 44px; height: 44px; margin-left: -10px;
+		border-radius: 999px; color: #fff; background: transparent; transition: background 0.15s;
+	}
+	.sv-back:hover { background: rgb(255 255 255 / 0.12); }
+	.sv-kicker { font-size: 0.75rem; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: var(--sv-yellow); margin-right: auto; }
+	.sv-track { position: relative; height: 8px; margin-top: 0.75rem; border-radius: 999px; background: rgb(255 255 255 / 0.18); }
+	.sv-fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: inherit; background: var(--sv-yellow); }
+	.sv-ball {
+		position: absolute; top: 50%; left: 0; width: 26px; height: 26px; margin: -13px 0 0 -13px;
+		filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.35));
+	}
+	.sv-ball svg { display: block; }
+
+	.sv-card {
+		position: relative; margin-top: -2.25rem; border-radius: 1.5rem; background: #fff; padding: 1.5rem 1.25rem 1.75rem;
+		box-shadow: 0 1px 2px rgb(11 16 32 / 0.06), 0 12px 32px -12px rgb(37 61 151 / 0.25);
+	}
+	@media (min-width: 640px) { .sv-card { padding: 2rem; } }
+	.sv-preview {
+		display: inline-block; margin-bottom: 1rem; border-radius: 999px; background: color-mix(in srgb, var(--sv-yellow) 35%, white);
+		padding: 0.25rem 0.75rem; font-size: 0.75rem; font-weight: 500; color: var(--sv-blue);
+	}
+	.sv-screen[hidden] { display: none; }
+	.sv-screen.is-in { animation: sv-in 0.38s cubic-bezier(0.22, 1, 0.36, 1); }
+	.sv-screen.is-back { animation: sv-back 0.38s cubic-bezier(0.22, 1, 0.36, 1); }
+	@keyframes sv-in { from { opacity: 0; transform: translateX(28px); } }
+	@keyframes sv-back { from { opacity: 0; transform: translateX(-28px); } }
+
+	.sv-h1 { font-size: 1.85rem; line-height: 1.15; font-weight: 500; color: var(--sv-blue); outline: none; }
+	.sv-h2 { font-size: 1.5rem; line-height: 1.2; font-weight: 500; color: var(--sv-blue); outline: none; }
+	.sv-lead { margin-top: 0.75rem; font-size: 1rem; color: #334155; }
+	.sv-hint { margin-top: 0.5rem; font-size: 0.9rem; color: #64748b; }
+	.sv-note { margin-top: 0.75rem; border-left: 3px solid var(--sv-yellow); padding-left: 0.75rem; font-size: 0.85rem; color: #475569; }
+	.sv-sublabel { margin-top: 1.25rem; font-size: 0.8rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #64748b; }
+	.sv-hero-ball { position: relative; width: 72px; height: 72px; margin-bottom: 1rem; }
+	.sv-hero-ball svg { display: block; overflow: visible; position: relative; }
+	/* the ball's shadow on the grass, as in SuperCoach */
+	.sv-hero-ball::before { content: ''; position: absolute; left: 14%; right: 6%; bottom: -10%; height: 22%; border-radius: 50%; background: rgb(11 16 32 / 0.16); filter: blur(2px); }
+	.sv-done-ball { width: 64px; height: 64px; margin: 0 auto 0.5rem; }
+	.sv-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+	.sv-chips li { border-radius: 999px; background: color-mix(in srgb, var(--sv-blue) 8%, white); padding: 0.35rem 0.8rem; font-size: 0.8rem; color: var(--sv-blue); }
+
+	.sv-fields { margin-top: 1.25rem; display: grid; gap: 0.75rem; }
+	.sv-field { display: block; }
+	.sv-field > span { display: block; font-size: 0.85rem; font-weight: 500; color: #0f172a; margin-bottom: 0.3rem; }
+	.sv-field input, .sv-field textarea {
+		width: 100%; border-radius: 0.85rem; border: 1.5px solid rgb(11 16 32 / 0.12); background: #fff;
+		padding: 0.8rem 0.9rem; font-size: 1rem; color: #0b1020; transition: border-color 0.15s, box-shadow 0.15s;
+	}
+	.sv-field textarea { margin-top: 1rem; resize: vertical; }
+	.sv-field input:focus, .sv-field textarea:focus { outline: none; border-color: var(--sv-blue); box-shadow: 0 0 0 3px color-mix(in srgb, var(--sv-blue) 18%, transparent); }
+	.sv-field input.is-bad { border-color: #dc2626; }
+
+	.sv-tiles { margin-top: 1.25rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+	.sv-tiles-list { grid-template-columns: 1fr; gap: 0.6rem; }
+	.sv-tiles-3 { grid-template-columns: repeat(3, 1fr); margin-top: 0.5rem; }
+	.sv-tiles-sizes { grid-template-columns: repeat(4, 1fr); }
+	.sv-ages { margin-top: 1.25rem; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+	.sv-ages[hidden] { display: none; }
+	.sv-ages .sv-tile { width: 3.6rem; }
+	.sv-tile {
+		position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 0.15rem;
+		min-height: 64px; border-radius: 1rem; border: 1.5px solid rgb(11 16 32 / 0.1); background: #fff;
+		padding: 0.9rem 1rem; text-align: left; color: #0b1020; cursor: pointer;
+		transition: transform 0.12s, border-color 0.15s, background 0.15s, color 0.15s, box-shadow 0.15s;
+		-webkit-tap-highlight-color: transparent; touch-action: manipulation;
+	}
+	.sv-tile:hover { border-color: color-mix(in srgb, var(--sv-blue) 45%, transparent); }
+	.sv-tile:active { transform: scale(0.97); }
+	.sv-tile-row { flex-direction: row; align-items: center; justify-content: space-between; min-height: 58px; }
+	.sv-tile-sq, .sv-tile-sm { align-items: center; text-align: center; padding: 0.75rem 0.5rem; min-height: 56px; }
+	.sv-tile-icon { display: block; line-height: 0; margin-bottom: 0.4rem; color: var(--sv-blue); }
+	.sv-tile[aria-pressed='true'] .sv-tile-icon { color: var(--sv-yellow); }
+	.sv-tile-title { font-size: 1.05rem; font-weight: 500; }
+	.sv-tile-sm .sv-tile-title { font-size: 0.92rem; }
+	.sv-tile-sub { font-size: 0.82rem; color: #64748b; }
+	.sv-tile[aria-pressed='true'] {
+		border-color: var(--sv-blue); background: var(--sv-blue); color: #fff;
+		box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--sv-blue) 70%, transparent);
+		animation: sv-pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+	}
+	.sv-tile[aria-pressed='true'] .sv-tile-sub { color: rgb(255 255 255 / 0.8); }
+	.sv-tile[aria-pressed='true']::after {
+		content: ''; position: absolute; top: -7px; right: -7px; width: 22px; height: 22px; border-radius: 999px;
+		background: var(--sv-yellow) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23253d97' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat;
+		box-shadow: 0 0 0 2px #fff;
+	}
+	.sv-rank[aria-pressed='true']::after { display: none; }
+	@keyframes sv-pop { 0% { transform: scale(0.94); } 60% { transform: scale(1.03); } 100% { transform: scale(1); } }
+	.sv-rank-badge {
+		display: grid; place-items: center; width: 30px; height: 30px; border-radius: 999px;
+		border: 1.5px dashed rgb(11 16 32 / 0.2); font-weight: 500; font-size: 0.95rem;
+	}
+	.sv-rank[aria-pressed='true'] .sv-rank-badge { border: 0; background: var(--sv-yellow); color: var(--sv-blue); }
+
+	.sv-info { margin-top: 1rem; display: grid; gap: 0.75rem; }
+	.sv-info li { position: relative; padding-left: 2rem; font-size: 1rem; color: #334155; }
+	.sv-info li::before {
+		content: ''; position: absolute; left: 0; top: 0.15rem; width: 1.3rem; height: 1.3rem; border-radius: 999px;
+		background: var(--sv-yellow) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%23253d97' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/13px no-repeat;
+	}
+
+	.sv-go {
+		display: flex; width: 100%; align-items: center; justify-content: center; margin-top: 1.5rem;
+		min-height: 56px; border-radius: 1rem; background: var(--sv-yellow); color: var(--sv-blue);
+		font-size: 1.05rem; font-weight: 500; transition: transform 0.12s, filter 0.15s;
+		box-shadow: 0 6px 16px -8px rgb(37 61 151 / 0.6); touch-action: manipulation;
+	}
+	.sv-go:hover { filter: brightness(0.97); }
+	.sv-go:active { transform: scale(0.98); }
+	.sv-go:disabled { opacity: 0.6; }
+	.sv-go::after { content: '→'; margin-left: 0.5rem; transition: transform 0.15s; }
+	.sv-go:hover::after { transform: translateX(3px); }
+	.sv-link { display: block; width: 100%; margin-top: 0.75rem; padding: 0.6rem; font-size: 0.9rem; color: var(--sv-blue); text-decoration: underline; text-underline-offset: 0.2em; }
+	.sv-error { display: none; margin-top: 0.9rem; font-size: 0.9rem; color: #dc2626; }
+	.sv-error.is-shown { display: block; animation: sv-shake 0.35s; }
+	.sv-error a { text-decoration: underline; }
+	@keyframes sv-shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+	.sv-summary { margin-top: 1.25rem; display: grid; border-radius: 1rem; border: 1.5px solid rgb(11 16 32 / 0.08); overflow: hidden; }
+	.sv-summary div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.7rem 0.9rem; font-size: 0.92rem; }
+	.sv-summary div + div { border-top: 1px solid rgb(11 16 32 / 0.06); }
+	.sv-summary dt { color: #64748b; }
+	.sv-summary dd { text-align: right; font-weight: 500; color: #0b1020; overflow-wrap: anywhere; }
+
+	.sv-done { text-align: center; }
+	.sv-done .sv-chips { justify-content: center; }
+	.sv-goal {
+		font-size: 2.6rem; font-weight: 500; letter-spacing: 0.02em; color: var(--sv-blue);
+		text-shadow: 3px 3px 0 var(--sv-yellow); animation: sv-goal 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+	}
+	@keyframes sv-goal { from { transform: scale(0.3) rotate(-8deg); opacity: 0; } }
+
+	.sv-confetti { pointer-events: none; position: fixed; inset: 0; overflow: hidden; z-index: 60; }
+	.sv-confetti i {
+		position: absolute; top: -12px; width: 9px; height: 14px; border-radius: 2px;
+		animation: sv-fall var(--d) cubic-bezier(0.25, 0.4, 0.6, 1) forwards; animation-delay: var(--delay);
+	}
+	@keyframes sv-fall { to { transform: translate(var(--x), 105vh) rotate(var(--r)); } }
+
+	@media (prefers-reduced-motion: reduce) {
+		.sv *, .sv *::before, .sv *::after { animation: none !important; transition: none !important; }
+	}
+</style>
+
+<script is:inline define:vars={{ cfg }}>
+(function () {
+	var form = document.getElementById('sv-form');
+	var root = document.getElementById('sv');
+	var backBtn = document.getElementById('sv-back');
+	var a = {}; // answers
+	var stack = [{ id: 'you', d: 0 }];
+	var depth = 0;
+	var locked = false;
+	var squad = [];
+	var groupId = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+	var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+	var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	function $(sel, el) { return (el || document).querySelector(sel); }
+	function $$(sel, el) { return Array.prototype.slice.call((el || document).querySelectorAll(sel)); }
+	function screen(id) { return $('[data-screen="' + id + '"]', form); }
+	function isJunior() { return cfg.juniorIds.indexOf(a.age_group) !== -1; }
+	function isJuniorTeam() { return cfg.juniorTeamIds.indexOf(a.team) !== -1; }
+	function forSelf() { return a.for_self !== 'no'; }
+	function pName() { return forSelf() ? (a.sub_first || '') : (a.p_first || ''); }
+
+	// The flow. Unanswered forks assume the longer path, for the progress estimate.
+	function next(id) {
+		switch (id) {
+			case 'you': return 'who';
+			case 'who': return a.for_self === 'no' ? 'other' : 'role';
+			case 'other': return 'role';
+			case 'role': return a.role === 'official' ? 'team' : 'status';
+			case 'status': return a.status === 'Returning' ? 'agegroup' : 'source';
+			case 'source': return 'agegroup';
+			case 'agegroup': return isJunior() ? 'junior' : 'comp';
+			case 'junior': return 'juniorinfo';
+			case 'juniorinfo': return 'grouping';
+			case 'comp': return 'days';
+			case 'days': return 'jersey';
+			case 'jersey': return 'grouping';
+			case 'grouping': return 'review';
+			case 'team': return 'orole';
+			case 'orole': return isJuniorTeam() ? 'child' : 'review';
+			case 'child': return 'review';
+			case 'review': return 'done';
+		}
+		return null;
+	}
+	function pathFrom(id) {
+		var out = [];
+		var cur = id;
+		while (cur && cur !== 'done') { out.push(cur); cur = next(cur); }
+		return out;
+	}
+
+	// ---------- The ball ----------
+	// Ported from SuperCoach's drill-animation ball (src/anim/ball.js + SpinningBall.jsx): a real 32-panel
+	// football whose 12 pentagons are turned in 3D, so it tumbles rather than spinning like a wheel.
+	// Here in Cobras gold with blue panels.
+	var Ball = (function () {
+		var Q_ID = [1, 0, 0, 0];
+		function qMul(a, b) {
+			return [
+				a[0] * b[0] - a[1] * b[1] - a[2] * b[2] - a[3] * b[3],
+				a[0] * b[1] + a[1] * b[0] + a[2] * b[3] - a[3] * b[2],
+				a[0] * b[2] - a[1] * b[3] + a[2] * b[0] + a[3] * b[1],
+				a[0] * b[3] + a[1] * b[2] - a[2] * b[1] + a[3] * b[0]
+			];
+		}
+		function qFromRotVec(v) {
+			var ang = Math.hypot(v[0], v[1], v[2]);
+			if (ang < 1e-9) return Q_ID;
+			var k = Math.sin(ang / 2) / ang;
+			return [Math.cos(ang / 2), v[0] * k, v[1] * k, v[2] * k];
+		}
+		function qRotate(q, v) {
+			var w = q[0], x = q[1], y = q[2], z = q[3];
+			var cx = y * v[2] - z * v[1], cy = z * v[0] - x * v[2], cz = x * v[1] - y * v[0];
+			return [v[0] + 2 * (w * cx + y * cz - z * cy), v[1] + 2 * (w * cy + z * cx - x * cz), v[2] + 2 * (w * cz + x * cy - y * cx)];
+		}
+		function norm3(v) { var l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; }
+		function dot3(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
+		function cross3(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
+		// 12 pentagons from an icosahedron, one turned face-up to the viewer
+		var PANELS = (function () {
+			var ph = (1 + Math.sqrt(5)) / 2, raw = [];
+			[-1, 1].forEach(function (a) { [-ph, ph].forEach(function (b) { raw.push([0, a, b], [a, b, 0], [b, 0, a]); }); });
+			var centres = raw.map(norm3);
+			var from = centres[0], to = [0, 0, -1];
+			var axis = norm3(cross3(from, to)), ang = Math.acos(Math.max(-1, Math.min(1, dot3(from, to))));
+			var q0 = qFromRotVec(axis.map(function (c) { return c * ang; }));
+			centres = centres.map(function (c) { return qRotate(q0, c); });
+			var edge = Math.max.apply(null, centres.slice(1).map(function (c) { return dot3(centres[0], c); }));
+			return centres.map(function (c) {
+				var corners = centres.filter(function (o) { return o !== c && dot3(o, c) > edge - 1e-6; })
+					.map(function (nb) { return norm3(c.map(function (ci, i) { return ci + (nb[i] - ci) / 3; })); });
+				var e1 = norm3(cross3(c, Math.abs(c[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0])), e2 = cross3(c, e1);
+				corners.sort(function (a, b) { return Math.atan2(dot3(a, e2), dot3(a, e1)) - Math.atan2(dot3(b, e2), dot3(b, e1)); });
+				var pts = [];
+				corners.forEach(function (a, i) {
+					var b = corners[(i + 1) % corners.length];
+					pts.push(a, norm3([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2]));
+				});
+				return pts;
+			});
+		})();
+		// Draw the panels facing the viewer; points round the back are pinned to the edge of the disc
+		function draw(g, q) {
+			var html = '';
+			PANELS.forEach(function (pts) {
+				var rot = pts.map(function (v) { return qRotate(q, v); });
+				if (rot.every(function (r) { return r[2] > 0; })) return;
+				html += '<polygon points="' + rot.map(function (r) {
+					if (r[2] <= 0) return r[0].toFixed(3) + ',' + r[1].toFixed(3);
+					var l = Math.hypot(r[0], r[1]) || 1;
+					return (r[0] / l).toFixed(3) + ',' + (r[1] / l).toFixed(3);
+				}).join(' ') + '"/>';
+			});
+			g.innerHTML = html;
+		}
+		// Rolling to the right, with a touch of sidespin (as SuperCoach's logo ball)
+		var AXIS = norm3([0, -1, 0.3]);
+		var turn = function (angle) { return qFromRotVec(AXIS.map(function (c) { return c * angle; })); };
+		// SpinningBall: rolls as if just played, then friction brings it to rest with a pentagon facing up
+		function spin(svg) {
+			var g = svg.querySelector('.sv-panels');
+			if (svg._raf) cancelAnimationFrame(svg._raf);
+			if (reduced) { draw(g, Q_ID); return; }
+			var SPIN = 2.6, TURNS = 2.4, start = null;
+			function step(now) {
+				if (start === null) start = now;
+				var u = Math.min(1, (now - start) / 1000 / SPIN);
+				draw(g, turn(-TURNS * 2 * Math.PI * Math.pow(1 - u, 3)));
+				if (u < 1) svg._raf = requestAnimationFrame(step);
+			}
+			svg._raf = requestAnimationFrame(step);
+		}
+		return { Q_ID: Q_ID, qMul: qMul, draw: draw, turn: turn, spin: spin };
+	})();
+
+	// The progress ball rolls along the track: it turns by exactly the distance it travels, then friction stops it
+	var roll = { p: 0, q: Ball.Q_ID, raf: 0 };
+	function rollTo(target) {
+		var fill = $('#sv-fill'), holder = $('#sv-ball'), g = $('#sv-ball .sv-panels');
+		var radius = 13, width = $('#sv-track').clientWidth || 300;
+		var from = roll.p, q0 = roll.q, start = null;
+		cancelAnimationFrame(roll.raf);
+		function place(p) { fill.style.width = (p * 100) + '%'; holder.style.left = (p * 100) + '%'; }
+		if (reduced) { roll.p = target; place(target); Ball.draw(g, roll.q); return; }
+		function step(now) {
+			if (start === null) start = now;
+			var u = Math.min(1, (now - start) / 700);
+			var p = from + (target - from) * (1 - Math.pow(1 - u, 3));
+			roll.p = p;
+			roll.q = Ball.qMul(Ball.turn(((p - from) * width) / radius), q0);
+			place(p);
+			Ball.draw(g, roll.q);
+			if (u < 1) roll.raf = requestAnimationFrame(step);
+		}
+		roll.raf = requestAnimationFrame(step);
+	}
+
+	// ---------- Progress ----------
+	function setProgress(id) {
+		var p;
+		if (id === 'done') p = 1;
+		else {
+			var walked = pathFrom('you');
+			var i = walked.indexOf(id);
+			p = i < 0 ? 0 : i / walked.length;
+		}
+		var pct = Math.round(p * 100);
+		rollTo(p);
+		$('#sv-track').setAttribute('aria-valuenow', String(pct));
+	}
+
+	// ---------- Rendering ----------
+	function fillText(el) {
+		var tpl = forSelf() ? (el.getAttribute('data-self') || el.getAttribute('data-text')) : (el.getAttribute('data-other') || el.getAttribute('data-text'));
+		if (tpl) el.textContent = tpl.replace('[first]', a.sub_first || 'there').replace('[name]', pName() || 'they');
+	}
+
+	function show(id, dir) {
+		$$('.sv-screen', form).forEach(function (s) {
+			s.hidden = true;
+			s.classList.remove('is-active', 'is-in', 'is-back');
+		});
+		var el = screen(id);
+		$$('[data-self],[data-text]', el).forEach(fillText);
+		prepare(id, el);
+		el.hidden = false;
+		el.classList.add('is-active');
+		if (dir) el.classList.add(dir > 0 ? 'is-in' : 'is-back');
+		$$('[data-error]', el).forEach(function (e) { e.classList.remove('is-shown'); });
+		backBtn.hidden = stack.length < 2 || id === 'done';
+		root.setAttribute('data-state', id);
+		setProgress(id);
+		var h = $('h1, h2', el);
+		if (h && dir) h.focus({ preventScroll: true });
+		var top = root.getBoundingClientRect().top + window.scrollY;
+		if (window.scrollY > top) window.scrollTo({ top: top, behavior: reduced ? 'auto' : 'smooth' });
+	}
+
+	function prepare(id, el) {
+		// Reflect stored answers on tiles and inputs
+		$$('[data-q]', el).forEach(function (n) {
+			var q = n.getAttribute('data-q');
+			if (n.classList.contains('sv-tile')) n.setAttribute('aria-pressed', String(a[q] === n.getAttribute('data-v')));
+			else n.value = a[q] || '';
+		});
+		if (id === 'junior') {
+			$$('[data-ages-for]', el).forEach(function (g) { g.hidden = g.getAttribute('data-ages-for') !== a.age_group; });
+		}
+		if (id === 'days') {
+			$$('[data-days-for]', el).forEach(function (g) { g.hidden = g.getAttribute('data-days-for') !== a.comp; });
+			renderRanks();
+		}
+		if (id === 'child') $('#sv-child-name').hidden = a.has_child !== 'Yes';
+		if (id === 'review') renderSummary();
+		if (id === 'you' || id === 'done') Ball.spin($('.sv-spin', el));
+	}
+
+	// ---------- Navigation (with phone back button support) ----------
+	try { history.replaceState({ sv: 0 }, ''); } catch (e) {}
+	function go(id) {
+		depth++;
+		try { history.pushState({ sv: depth }, ''); } catch (e) {}
+		stack.push({ id: id, d: depth });
+		show(id, 1);
+	}
+	window.addEventListener('popstate', function (e) {
+		var d = e.state && typeof e.state.sv === 'number' ? e.state.sv : 0;
+		if (locked || d >= depth) { depth = d; return; }
+		depth = d;
+		var popped = false;
+		while (stack.length > 1 && stack[stack.length - 1].d > d) { stack.pop(); popped = true; }
+		if (popped) show(stack[stack.length - 1].id, -1);
+	});
+	backBtn.addEventListener('click', function () { history.back(); });
+
+	function current() { return stack[stack.length - 1].id; }
+
+	function readInputs(el) {
+		$$('input[data-q], textarea[data-q]', el).forEach(function (n) { a[n.getAttribute('data-q')] = n.value.trim(); });
+	}
+
+	function valid(id, el) {
+		var ok = true;
+		function need(q, test) {
+			var good = test ? test(a[q] || '') : !!a[q];
+			var input = $('[data-q="' + q + '"]', el);
+			if (input && input.tagName === 'INPUT') input.classList.toggle('is-bad', !good);
+			if (!good) ok = false;
+		}
+		if (id === 'you') { need('sub_first'); need('sub_last'); need('sub_email', function (v) { return EMAIL.test(v); }); }
+		if (id === 'other') { need('p_first'); need('p_last'); }
+		if (id === 'junior') { need('age'); need('gender'); }
+		if (id === 'days') { if (!a.days || !a.days.length) ok = false; }
+		if (id === 'child') { need('has_child'); if (a.has_child === 'Yes') need('child_name'); }
+		return ok;
+	}
+
+	function advance() {
+		var id = current();
+		var el = screen(id);
+		readInputs(el);
+		if (!valid(id, el)) {
+			var err = $('[data-error]', el);
+			if (err) { err.classList.remove('is-shown'); void err.offsetWidth; err.classList.add('is-shown'); }
+			var bad = $('.is-bad', el);
+			if (bad) bad.focus();
+			return;
+		}
+		go(next(id));
+	}
+
+	// ---------- Days ranking ----------
+	function renderRanks() {
+		var days = a.days || [];
+		$$('.sv-rank', form).forEach(function (t) {
+			var i = days.indexOf(t.getAttribute('data-day'));
+			t.setAttribute('aria-pressed', String(i !== -1));
+			$('.sv-rank-badge', t).textContent = i === -1 ? '' : String(i + 1);
+			t.setAttribute('aria-label', t.getAttribute('data-day') + (i === -1 ? ', not ranked' : ', choice ' + (i + 1)));
+		});
+	}
+
+	// ---------- Clicks ----------
+	form.addEventListener('click', function (e) {
+		var btn = e.target.closest('button');
+		if (!btn || !form.contains(btn)) return;
+		var action = btn.getAttribute('data-action');
+		if (btn.classList.contains('sv-rank')) {
+			var day = btn.getAttribute('data-day');
+			a.days = (a.days || []).slice();
+			var i = a.days.indexOf(day);
+			if (i === -1) a.days.push(day); else a.days.splice(i, 1);
+			renderRanks();
+			return;
+		}
+		if (btn.hasAttribute('data-q')) {
+			var q = btn.getAttribute('data-q');
+			var v = btn.getAttribute('data-v');
+			var changed = a[q] !== v;
+			a[q] = v;
+			if (q === 'comp' && changed) a.days = [];
+			if (q === 'age_group' && changed) a.age = '';
+			$$('[data-q="' + q + '"]', screen(current())).forEach(function (t) {
+				t.setAttribute('aria-pressed', String(t === btn));
+			});
+			if (q === 'has_child') {
+				var box = $('#sv-child-name');
+				box.hidden = v !== 'Yes';
+				if (v === 'Yes') $('input', box).focus();
+			}
+			if (!btn.hasAttribute('data-stay')) {
+				var from = current();
+				setTimeout(function () { if (current() === from) advance(); }, reduced ? 60 : 280);
+			}
+			return;
+		}
+		if (action === 'next') advance();
+		if (action === 'skip') { a.grouping = ''; go(next(current())); }
+		if (action === 'clear-days') { a.days = []; renderRanks(); }
+		if (action === 'submit') submit();
+		if (action === 'another') another();
+	});
+
+	form.addEventListener('keydown', function (e) {
+		if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); advance(); }
+	});
+	form.addEventListener('submit', function (e) { e.preventDefault(); });
+
+	// ---------- Review + submit ----------
+	function label(q) {
+		var t = $('[data-q="' + q + '"][data-v="' + (a[q] || '').replace(/"/g, '') + '"]', form);
+		return t ? t.getAttribute('data-label') : (a[q] || '');
+	}
+	function rows() {
+		var visited = pathFrom('you');
+		var r = [];
+		function add(k, v) { if (v) r.push([k, v]); }
+		add('Filled in by', a.sub_first + ' ' + a.sub_last);
+		add('Email', a.sub_email);
+		if (!forSelf()) add('Signing up', a.p_first + ' ' + a.p_last);
+		add('Role', label('role'));
+		if (visited.indexOf('status') !== -1) add('Player', label('status'));
+		if (visited.indexOf('source') !== -1) add('Chose the Cobras', label('found_us'));
+		if (visited.indexOf('agegroup') !== -1) add('Age group', label('age_group'));
+		if (visited.indexOf('junior') !== -1) { add('Age', a.age); add('Gender', a.gender); }
+		if (visited.indexOf('comp') !== -1) add('Competition', label('comp'));
+		if (visited.indexOf('days') !== -1) add('Days', (a.days || []).map(function (d, i) { return (i + 1) + '. ' + d; }).join('  '));
+		if (visited.indexOf('jersey') !== -1) add('Jersey size', a.jersey);
+		if (visited.indexOf('grouping') !== -1) add('Play with', a.grouping);
+		if (visited.indexOf('team') !== -1) add('Team', label('team'));
+		if (visited.indexOf('orole') !== -1) add('Role in team', a.orole);
+		if (visited.indexOf('child') !== -1) add('Child in team', a.has_child === 'Yes' ? (a.child_name || 'Yes') : 'No');
+		return r;
+	}
+	function renderSummary() {
+		var dl = $('#sv-summary');
+		dl.textContent = '';
+		rows().forEach(function (row) {
+			var div = document.createElement('div');
+			var dt = document.createElement('dt'); dt.textContent = row[0];
+			var dd = document.createElement('dd'); dd.textContent = row[1];
+			div.appendChild(dt); div.appendChild(dd); dl.appendChild(div);
+		});
+		$('#sv-send-error').classList.remove('is-shown');
+	}
+
+	function payload() {
+		var visited = pathFrom('you');
+		var has = function (s) { return visited.indexOf(s) !== -1; };
+		var days = has('days') ? (a.days || []) : [];
+		var player = a.role !== 'official';
+		return {
+			website: $('#sv-website').value,
+			group_id: groupId,
+			submitted_by_first_name: a.sub_first,
+			submitted_by_last_name: a.sub_last,
+			submitted_by_email: a.sub_email,
+			for_self: forSelf() ? 'Yes' : 'No',
+			first_name: forSelf() ? a.sub_first : a.p_first,
+			last_name: forSelf() ? a.sub_last : a.p_last,
+			role: player ? 'Player' : 'Team official',
+			player_status: player ? a.status : '',
+			chose_cobras_because: has('source') ? (a.found_us || '') : '',
+			age_group: player ? label('age_group') : '',
+			player_age: has('junior') ? a.age : '',
+			player_gender: has('junior') ? a.gender : '',
+			competition: has('comp') ? label('comp') : '',
+			day_preference_1: days[0] || '',
+			day_preference_2: days[1] || '',
+			day_preference_3: days[2] || '',
+			day_preference_4: days[3] || '',
+			jersey_size: has('jersey') ? a.jersey : '',
+			grouping_request: has('grouping') ? (a.grouping || '') : '',
+			official_team: player ? '' : label('team'),
+			official_role: player ? '' : a.orole,
+			has_child_in_team: has('child') ? a.has_child : '',
+			child_name: has('child') && a.has_child === 'Yes' ? a.child_name : ''
+		};
+	}
+
+	function submit() {
+		var btn = $('#sv-submit');
+		var err = $('#sv-send-error');
+		btn.disabled = true;
+		btn.textContent = 'Sending…';
+		err.classList.remove('is-shown');
+		var body = payload();
+		var send = cfg.apiUrl
+			? fetch(cfg.apiUrl, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); })
+			: new Promise(function (res) { setTimeout(function () { res({ ok: true, preview: true }); }, 700); });
+		send.then(function (json) {
+			if (!json || !json.ok) throw new Error('not ok');
+			squad.push(body.first_name + ' (' + (body.role === 'Player' ? 'player' : body.official_role.toLowerCase()) + ')');
+			locked = true;
+			stack = [{ id: 'done', d: depth }];
+			show('done', 1);
+			renderSquad();
+			celebrate();
+		}).catch(function () {
+			void err.offsetWidth;
+			err.classList.add('is-shown');
+		}).then(function () {
+			btn.disabled = false;
+			btn.textContent = 'Send it';
+		});
+	}
+
+	function renderSquad() {
+		var ul = $('#sv-squad');
+		ul.textContent = '';
+		squad.forEach(function (s) { var li = document.createElement('li'); li.textContent = s; ul.appendChild(li); });
+		$('#sv-squad-wrap').hidden = squad.length < 2;
+	}
+
+	function another() {
+		var keep = { sub_first: a.sub_first, sub_last: a.sub_last, sub_email: a.sub_email };
+		a = keep;
+		locked = false;
+		stack = [{ id: 'who', d: depth }];
+		show('who', 1);
+		backBtn.hidden = true;
+	}
+
+	function celebrate() {
+		if (reduced) return;
+		var box = $('#sv-confetti');
+		var colours = ['#253d97', '#ecdd14', '#ecdd14', '#ffffff', '#5b74d6'];
+		for (var i = 0; i < 70; i++) {
+			var p = document.createElement('i');
+			p.style.left = Math.random() * 100 + 'vw';
+			p.style.background = colours[i % colours.length];
+			p.style.setProperty('--x', (Math.random() * 160 - 80) + 'px');
+			p.style.setProperty('--r', (Math.random() * 900 - 450) + 'deg');
+			p.style.setProperty('--d', (1.8 + Math.random() * 1.6) + 's');
+			p.style.setProperty('--delay', (Math.random() * 0.4) + 's');
+			if (i % 3 === 0) p.style.borderRadius = '50%';
+			box.appendChild(p);
+		}
+		setTimeout(function () { box.textContent = ''; }, 4200);
+	}
+
+	setProgress('you');
+	Ball.spin($('.sv-spin', screen('you')));
+})();
+</script>

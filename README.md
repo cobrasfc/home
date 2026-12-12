@@ -62,6 +62,27 @@ Event details, entry fees, and max players per age group are configured in the `
 `src/site.config.ts`. The searchable club list (Hunter Valley Football + Macquarie Football members) lives in
 `src/data/gala-day-clubs.ts` — update it if zone membership changes.
 
+## 2027 player survey
+
+`/survey-2027` is the 2027 expression of interest for players and team officials: one question per screen,
+mobile first, no account. It asks for the person filling it in, who they're signing up, player or team official,
+then age group, competition, preferred days and jersey size (players) or team and coach/manager (officials). At the
+end people can add another player or official without retyping their name and email. Every question, age group,
+competition day list and jersey size lives in the `PLAYER_SURVEY_2027` block of `src/site.config.ts`.
+
+Answers are saved to a Google Sheet the club owns, one row per person, the same way Gala Day registrations work.
+Everyone added in one sitting shares a `group_id`, so a parent and their kids can be matched up. Before launch:
+
+1. Create a new Google Sheet (e.g. "2027 Player Survey") in the club's Google account.
+2. **Extensions → Apps Script**, delete the placeholder code and paste in
+   [`google-apps-script/player-survey-2027.gs`](google-apps-script/player-survey-2027.gs).
+3. **Deploy → New deployment → Web app**, "Execute as" **Me**, "Who has access" **Anyone**, authorise it, and copy
+   the `/exec` URL into `apiUrl` in `PLAYER_SURVEY_2027`.
+4. Set `live: true` to let search engines index the page, then build and push.
+
+Until `apiUrl` is set the page runs in preview mode: a banner says answers aren't saved, and Send just shows the
+thank-you screen. The script has no read endpoint, so answers can only be read in the Sheet itself.
+
 ## Summer Soccer schedule tracker
 
 `/summer-soccer/schedule` shows each player/parent their next game (when, where, who, opponent colour, field map),
@@ -151,4 +172,5 @@ Replace the logo at `public/assets/logo-shield.svg` with your real club logo SVG
 - `/contact-us`
 - `/committee`
 - `/agm` (+ `/agm/roles/<id>` position descriptions)
+- `/survey-2027` 2027 player and team official survey (not linked or indexed until `PLAYER_SURVEY_2027.live`)
 - `/committee/rego-planner/` (committee only: not linked, not indexed) registration pricing planner, a static page in `public/committee/rego-planner/index.html`
