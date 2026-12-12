@@ -373,7 +373,7 @@ const fill = (t: string) =>
 
 			<dialog class="sv-faq" id="sv-faq" aria-labelledby="sv-faq-title">
 				<div class="sv-faq-head">
-					<h2 class="sv-faq-title" id="sv-faq-title">Before you sign up</h2>
+					<h2 class="sv-faq-title" id="sv-faq-title" tabindex="-1" autofocus>Before you sign up</h2>
 					<button type="button" class="sv-faq-x" data-faq-close aria-label="Close">&times;</button>
 				</div>
 				<p class="sv-faq-intro">A few things people usually ask about the winter season and the Cobras.</p>
@@ -562,7 +562,7 @@ const fill = (t: string) =>
 	@keyframes sv-faq-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 	@media (prefers-reduced-motion: reduce) { .sv-faq[open] { animation: none; } }
 	.sv-faq-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-	.sv-faq-title { font-size: 1.35rem; font-weight: 600; color: var(--sv-blue); }
+	.sv-faq-title { font-size: 1.35rem; font-weight: 600; color: var(--sv-blue); outline: none; }
 	.sv-faq-x { width: 2.5rem; height: 2.5rem; flex: none; border-radius: 999px; font-size: 1.5rem; line-height: 1; color: #475569; }
 	.sv-faq-x:hover { background: #f1f5f9; }
 	.sv-faq-intro { margin-top: 0.25rem; font-size: 0.92rem; color: #64748b; }
@@ -588,6 +588,7 @@ const fill = (t: string) =>
 				opener = open;
 				if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
 				dlg.scrollTop = 0;
+				var t = document.getElementById('sv-faq-title'); if (t) t.focus();
 				return;
 			}
 			if (e.target.closest('[data-faq-close]') || e.target === dlg) {
