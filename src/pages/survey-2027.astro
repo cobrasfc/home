@@ -310,7 +310,7 @@ const fill = (t: string) =>
 
 				<section class="sv-screen" data-screen="orole" hidden>
 					<h2 class="sv-h2" tabindex="-1" data-self="Coach or manager?" data-other="Will [name] coach or manage?"></h2>
-					<p class="sv-hint sv-note">Note: all coaches and managers need a NSW Working With Children Check (WWCC). It's free for volunteers: you apply online, then show your ID at a Service NSW centre.</p>
+					<p class="sv-hint sv-note" data-wwcc>Note: coaches and managers of teams with players under 18 need a NSW Working With Children Check (WWCC). It's free for volunteers: you apply online, then show your ID at a Service NSW centre.</p>
 					<div class="sv-tiles">
 						<button type="button" class="sv-tile" data-q="orole" data-v="Coach" data-label="Coach">
 							<span class="sv-tile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9h7v4h-4a6 6 0 1 1-6-6h3z"/><circle cx="11" cy="13" r="2"/><path d="M14 7V5"/></svg></span>
@@ -818,6 +818,7 @@ const fill = (t: string) =>
 			$$('[data-days-for]', el).forEach(function (g) { g.hidden = g.getAttribute('data-days-for') !== a.comp; });
 			renderRanks();
 		}
+		if (id === 'orole') $('[data-wwcc]', el).hidden = /^over-35s/.test(a.team || '');
 		if (id === 'child') $('#sv-child-name').hidden = a.has_child !== 'Yes';
 		if (id === 'review') renderSummary();
 		if (id === 'you' || id === 'done') Ball.spin($('.sv-spin', el));
