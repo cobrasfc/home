@@ -310,6 +310,7 @@ const fill = (t: string) =>
 
 				<section class="sv-screen" data-screen="orole" hidden>
 					<h2 class="sv-h2" tabindex="-1" data-self="Coach or manager?" data-other="Will [name] coach or manage?"></h2>
+					<p class="sv-hint sv-note">Note: all coaches and managers need a NSW Working With Children Check (WWCC). It's free for volunteers: you apply online, then show your ID at a Service NSW centre.</p>
 					<div class="sv-tiles">
 						<button type="button" class="sv-tile" data-q="orole" data-v="Coach" data-label="Coach">
 							<span class="sv-tile-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9h7v4h-4a6 6 0 1 1-6-6h3z"/><circle cx="11" cy="13" r="2"/><path d="M14 7V5"/></svg></span>
@@ -440,6 +441,7 @@ const fill = (t: string) =>
 	.sv-h2 { font-size: 1.5rem; line-height: 1.2; font-weight: 500; color: var(--sv-blue); outline: none; }
 	.sv-lead { margin-top: 0.75rem; font-size: 1rem; color: #334155; }
 	.sv-hint { margin-top: 0.5rem; font-size: 0.9rem; color: #64748b; }
+	.sv-note { font-style: italic; }
 	.sv-note { margin-top: 0.75rem; border-left: 3px solid var(--sv-yellow); padding-left: 0.75rem; font-size: 0.85rem; color: #475569; }
 	.sv-sublabel { margin-top: 1.25rem; font-size: 0.8rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #64748b; }
 	.sv-hero-ball { position: relative; width: 72px; height: 72px; margin-bottom: 1rem; }
