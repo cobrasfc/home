@@ -19,7 +19,7 @@ const v = makeView(data);
 /** One short line under a game in the social image: catch-up / moved, then bibs */
 const imageNote = (g: any) => {
 	const bibs = g.note.match(/Colour clash: (.+?) to wear bibs/)?.[1];
-	return [g.tag === 'Catch-up' ? `Catch-up for ${g.label}` : g.tag === 'Moved' ? 'Moved — new time' : '', bibs ? `Bibs: ${bibs}` : '']
+	return [g.tag === 'Catch-up' ? `Catch-up for ${g.label}` : g.tag === 'Moved' ? (/^Moved from Field/.test(g.note) ? 'Moved — new field' : 'Moved — new time') : '', bibs ? `Bibs: ${bibs}` : '']
 		.filter(Boolean)
 		.join(' · ');
 };

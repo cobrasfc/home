@@ -129,7 +129,7 @@ export function parseTime(raw: string): { minutes: number; assumedPm: boolean } 
 function parseStatus(raw: string): { status: FixtureStatus; unknown: boolean } {
 	const value = tidy(raw).toLowerCase();
 	if (!value || /^(scheduled|sched|on|confirmed|go|going ahead|active|ok|yes)$/.test(value)) return { status: 'scheduled', unknown: false };
-	if (/cancel|washed out|abandon|called off/.test(value)) return { status: 'cancelled', unknown: false };
+	if (/cancel|washed out|abandon|called off|forfeit/.test(value)) return { status: 'cancelled', unknown: false };
 	if (/postpone|^ppd$|delayed|resched|tba|tbc/.test(value)) return { status: 'postponed', unknown: false };
 	return { status: 'scheduled', unknown: true };
 }

@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-14T12:49",
+ "generatedAt": "2026-12-14T12:57",
  "weeks": 10,
  "unrefereedComps": [],
  "comps": [
@@ -3711,12 +3711,12 @@
      "comp": "aaw",
      "start": "6:30 PM",
      "end": "7:10 PM",
-     "field": "field-5",
+     "field": "field-6",
      "team1": "Pitch Please",
      "team2": "The Young and the Breathless",
-     "note": "",
+     "note": "Moved from Field 5 to Field 6",
      "status": "",
-     "tag": "",
+     "tag": "Moved",
      "label": ""
     },
     {
@@ -3727,11 +3727,11 @@
      "comp": "mixed",
      "start": "6:30 PM",
      "end": "7:10 PM",
-     "field": "field-6",
+     "field": "field-5",
      "team1": "Team Gene",
      "team2": "Sandbar FC",
-     "note": "",
-     "status": "",
+     "note": "Team Gene forfeited this game",
+     "status": "Forfeit (game cancelled)",
      "tag": "",
      "label": ""
     },
@@ -3794,8 +3794,8 @@
      "field": "field-5",
      "team1": "Cleats & Chaos",
      "team2": "Country",
-     "note": "",
-     "status": "",
+     "note": "Cleats & Chaos forfeited this game",
+     "status": "Forfeit (game cancelled)",
      "tag": "",
      "label": ""
     },
@@ -4191,12 +4191,12 @@
      ],
      "games": [
       [
-       "Chaos FC",
-       "Grass Goblins"
-      ],
-      [
        "8/3 Thornton Devils",
        "Rutherford Reds"
+      ],
+      [
+       "Chaos FC",
+       "Grass Goblins"
       ]
      ]
     },
@@ -4210,12 +4210,12 @@
      ],
      "games": [
       [
-       "Grass Goblins",
-       "Mayhem FC"
-      ],
-      [
        "Chaos FC",
        "Tough Cookies FC"
+      ],
+      [
+       "Grass Goblins",
+       "Mayhem FC"
       ]
      ]
     },
@@ -4288,12 +4288,12 @@
      ],
      "games": [
       [
-       "Chaos FC",
-       "Grass Goblins"
-      ],
-      [
        "8/3 Thornton Devils",
        "Rutherford Reds"
+      ],
+      [
+       "Chaos FC",
+       "Grass Goblins"
       ]
      ]
     },
@@ -4307,12 +4307,12 @@
      ],
      "games": [
       [
-       "Grass Goblins",
-       "Mayhem FC"
-      ],
-      [
        "Chaos FC",
        "Tough Cookies FC"
+      ],
+      [
+       "Grass Goblins",
+       "Mayhem FC"
       ]
      ]
     },
@@ -4366,12 +4366,12 @@
      ],
      "games": [
       [
-       "U8s Metford",
-       "Wild Warriors"
-      ],
-      [
        "Cobras Gold",
        "Golden Ballers"
+      ],
+      [
+       "U8s Metford",
+       "Wild Warriors"
       ]
      ]
     }
@@ -4388,6 +4388,10 @@
     }
    ],
    "waveSplit": {
+    "aaw": {
+     "earlyMin": 1,
+     "earlyMax": 6
+    },
     "mixed": {
      "earlyMin": 5,
      "earlyMax": 9
@@ -4396,16 +4400,12 @@
      "earlyMin": 1,
      "earlyMax": 6
     },
-    "aaw": {
-     "earlyMin": 1,
-     "earlyMax": 6
+    "u1215": {
+     "earlyMin": 3,
+     "earlyMax": 10
     },
     "u67": {
      "earlyMin": 4,
-     "earlyMax": 10
-    },
-    "u1215": {
-     "earlyMin": 3,
      "earlyMax": 10
     }
    },

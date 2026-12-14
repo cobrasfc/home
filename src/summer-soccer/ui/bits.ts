@@ -20,7 +20,7 @@ export function colourName(colour: Colour): string {
 export function statusBadge(fixture: Fixture): string {
 	if (fixture.isBye) return '<span class="ss-badge ss-badge--bye">Bye</span>';
 	if (fixture.status === 'cancelled') {
-		const label = /wash/i.test(fixture.statusText) ? 'Washed out' : 'Cancelled';
+		const label = /wash/i.test(fixture.statusText) ? 'Washed out' : /forfeit/i.test(fixture.statusText) ? 'Forfeit' : 'Cancelled';
 		return `<span class="ss-badge ss-badge--cancelled"><span aria-hidden="true">✕</span> ${label}</span>`;
 	}
 	if (fixture.status === 'postponed') return '<span class="ss-badge ss-badge--postponed"><span aria-hidden="true">⏸</span> Postponed</span>';
