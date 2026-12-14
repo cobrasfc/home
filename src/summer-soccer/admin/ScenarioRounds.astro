@@ -124,7 +124,8 @@ const santaCard = (iso: string, games: any[]) => {
 								return (
 									<figure class="ad-map">
 										<figcaption class="ad-map__cap">
-											<strong>{w.extra ? 'Extra wave' : `Wave ${w.wave}`}</strong> · {w.start}–{w.end}
+											{/* The round's own times: a night moved later (TIME_SHIFTS) differs from the usual wave times */}
+											<strong>{w.extra ? 'Extra wave' : `Wave ${w.wave}`}</strong> · {wg[0]?.start ?? w.start}–{wg[0]?.end ?? w.end}
 											<span class="ad-muted"> · {plural(wg.length, 'game')}</span>
 										</figcaption>
 										<Fragment set:html={GroundPlan(groundFor(s), v.roundAssignments(s, n.night, w.wave, wk), `${s.name} round ${wk} ${n.night} wave ${w.wave}`, `${key}-r${wk}-${n.night}-${w.wave}`)} />

@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-08T14:03",
+ "generatedAt": "2026-12-14T12:49",
  "weeks": 10,
  "unrefereedComps": [],
  "comps": [
@@ -3821,14 +3821,14 @@
      "night": "Tuesday",
      "wave": 1,
      "comp": "u1215",
-     "start": "5:30 PM",
-     "end": "6:00 PM",
+     "start": "6:30 PM",
+     "end": "7:00 PM",
      "field": "field-1",
      "team1": "Chaos FC",
      "team2": "Mayhem FC",
-     "note": "Colour clash: Chaos FC to wear bibs (supplied by Cobras)",
+     "note": "Moved from 5:30 pm: all Tuesday games are 1 hour later · Colour clash: Chaos FC to wear bibs (supplied by Cobras)",
      "status": "",
-     "tag": "",
+     "tag": "Moved",
      "label": ""
     },
     {
@@ -3837,14 +3837,14 @@
      "night": "Tuesday",
      "wave": 1,
      "comp": "u811",
-     "start": "5:30 PM",
-     "end": "6:00 PM",
+     "start": "6:30 PM",
+     "end": "7:00 PM",
      "field": "field-4",
      "team1": "Rutherford Reds",
      "team2": "8/3 Thornton Devils",
-     "note": "Colour clash: 8/3 Thornton Devils to wear bibs (supplied by Cobras)",
+     "note": "Moved from 5:30 pm: all Tuesday games are 1 hour later · Colour clash: 8/3 Thornton Devils to wear bibs (supplied by Cobras)",
      "status": "",
-     "tag": "",
+     "tag": "Moved",
      "label": ""
     },
     {
@@ -3853,12 +3853,12 @@
      "night": "Tuesday",
      "wave": 1,
      "comp": "u1213",
-     "start": "5:30 PM",
-     "end": "6:00 PM",
+     "start": "6:30 PM",
+     "end": "7:00 PM",
      "field": "field-6",
      "team1": "Messi Business",
      "team2": "Magpies",
-     "note": "Moved from 6:15 pm",
+     "note": "Moved from 5:30 pm: all Tuesday games are 1 hour later",
      "status": "",
      "tag": "Moved",
      "label": ""
@@ -3869,14 +3869,14 @@
      "night": "Tuesday",
      "wave": 1,
      "comp": "u67",
-     "start": "5:30 PM",
-     "end": "6:00 PM",
+     "start": "6:30 PM",
+     "end": "7:00 PM",
      "field": "minis-2",
      "team1": "U7 Goal Diggers",
      "team2": "Sssstrikers",
-     "note": "",
+     "note": "Moved from 5:30 pm: all Tuesday games are 1 hour later",
      "status": "",
-     "tag": "",
+     "tag": "Moved",
      "label": ""
     },
     {
@@ -3885,14 +3885,14 @@
      "night": "Tuesday",
      "wave": 2,
      "comp": "u1215",
-     "start": "6:15 PM",
-     "end": "6:45 PM",
+     "start": "7:15 PM",
+     "end": "7:45 PM",
      "field": "field-1",
      "team1": "Grass Goblins",
      "team2": "Tough Cookies FC",
-     "note": "",
+     "note": "Moved from 6:15 pm: all Tuesday games are 1 hour later",
      "status": "",
-     "tag": "",
+     "tag": "Moved",
      "label": ""
     },
     {
@@ -3901,14 +3901,14 @@
      "night": "Tuesday",
      "wave": 2,
      "comp": "u1213",
-     "start": "6:15 PM",
-     "end": "6:45 PM",
+     "start": "7:15 PM",
+     "end": "7:45 PM",
      "field": "field-4",
      "team1": "Metford U10s",
      "team2": "Metford U12s",
-     "note": "",
+     "note": "Moved from 6:15 pm: all Tuesday games are 1 hour later",
      "status": "",
-     "tag": "",
+     "tag": "Moved",
      "label": ""
     },
     {
@@ -3917,12 +3917,12 @@
      "night": "Tuesday",
      "wave": 2,
      "comp": "u811",
-     "start": "6:15 PM",
-     "end": "6:45 PM",
+     "start": "7:15 PM",
+     "end": "7:45 PM",
      "field": "field-6",
      "team1": "U8s Metford",
      "team2": "Wild Warriors",
-     "note": "Moved from 5:30 pm",
+     "note": "Moved from 6:15 pm: all Tuesday games are 1 hour later",
      "status": "",
      "tag": "Moved",
      "label": ""
@@ -3933,14 +3933,14 @@
      "night": "Tuesday",
      "wave": 2,
      "comp": "u67",
-     "start": "6:15 PM",
-     "end": "6:45 PM",
+     "start": "7:15 PM",
+     "end": "7:45 PM",
      "field": "minis-2",
      "team1": "Cobras Gold",
      "team2": "Golden Ballers",
-     "note": "",
+     "note": "Moved from 6:15 pm: all Tuesday games are 1 hour later",
      "status": "",
-     "tag": "",
+     "tag": "Moved",
      "label": ""
     }
    ],
@@ -4191,12 +4191,12 @@
      ],
      "games": [
       [
-       "8/3 Thornton Devils",
-       "Rutherford Reds"
-      ],
-      [
        "Chaos FC",
        "Grass Goblins"
+      ],
+      [
+       "8/3 Thornton Devils",
+       "Rutherford Reds"
       ]
      ]
     },
@@ -4249,12 +4249,12 @@
      ],
      "games": [
       [
-       "Grass Goblins",
-       "Mayhem FC"
-      ],
-      [
        "Rutherford Reds",
        "U8s Metford"
+      ],
+      [
+       "Grass Goblins",
+       "Mayhem FC"
       ]
      ]
     },
@@ -4288,12 +4288,12 @@
      ],
      "games": [
       [
-       "8/3 Thornton Devils",
-       "Rutherford Reds"
-      ],
-      [
        "Chaos FC",
        "Grass Goblins"
+      ],
+      [
+       "8/3 Thornton Devils",
+       "Rutherford Reds"
       ]
      ]
     },
@@ -4346,12 +4346,12 @@
      ],
      "games": [
       [
-       "Grass Goblins",
-       "Mayhem FC"
-      ],
-      [
        "Rutherford Reds",
        "U8s Metford"
+      ],
+      [
+       "Grass Goblins",
+       "Mayhem FC"
       ]
      ]
     },
@@ -4400,16 +4400,16 @@
      "earlyMin": 1,
      "earlyMax": 6
     },
-    "u1215": {
-     "earlyMin": 3,
-     "earlyMax": 10
-    },
     "u67": {
      "earlyMin": 4,
      "earlyMax": 10
+    },
+    "u1215": {
+     "earlyMin": 3,
+     "earlyMax": 10
     }
    },
-   "bibGames": 99
+   "bibGames": 33
   }
  ]
 }

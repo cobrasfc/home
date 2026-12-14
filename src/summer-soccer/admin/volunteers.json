@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-08T14:03",
+ "generatedAt": "2026-12-14T12:49",
  "jobs": {
   "Monday": [
    {
@@ -1552,52 +1552,60 @@
       "Brock",
       "Toni"
      ],
-     "amount": 2
+     "amount": 2,
+     "time": "5:30–6:30"
     },
     "canteenSetup": {
      "who": [],
-     "amount": 0
+     "amount": 0,
+     "time": "6:00–6:30"
     },
     "duty1": {
      "who": [
       "Mitch",
       "Chad"
      ],
-     "amount": 2
+     "amount": 2,
+     "time": "6:30–7:10"
     },
     "canteen1": {
      "who": [
       "Toni"
      ],
-     "amount": 1
+     "amount": 1,
+     "time": "6:30–7:10"
     },
     "duty2": {
      "who": [
       "Jaz",
       "Chad"
      ],
-     "amount": 2
+     "amount": 2,
+     "time": "7:15–7:45"
     },
     "canteen2": {
      "who": [
       "Harley + Cass",
       "Candice"
      ],
-     "amount": 2
+     "amount": 2,
+     "time": "7:15–7:45"
     },
     "fieldPack": {
      "who": [
       "Jaz",
       "Brock"
      ],
-     "amount": 2
+     "amount": 2,
+     "time": "7:45–8:00"
     },
     "canteenPack": {
      "who": [
       "Harley + Cass",
       "Candice"
      ],
-     "amount": 2
+     "amount": 2,
+     "time": "7:45–8:00"
     }
    },
    "issues": [
@@ -1607,7 +1615,8 @@
      "text": "Set up — canteen: vacant — Toni on field set up.",
      "fix": "Field jobs come first; the canteen opens once Candice or Toni is free."
     }
-   ]
+   ],
+   "timeNote": "1 hour later"
   }
  ],
  "issues": [
