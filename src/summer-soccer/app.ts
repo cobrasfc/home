@@ -167,8 +167,9 @@ function scheduleView(schedule: Schedule, teams: Team[]): string {
 		const lastOnField = [timeline.next, ...later].reverse().find((f) => f.fieldLabel && isLastOnField(schedule, f));
 		if (lastOnField) main += PackDownCard(lastOnField.fieldLabel!, /\bbibs?\b/i.test(lastOnField.note));
 	} else if (timeline.upcoming.length || waiting.length) {
-		main += timeline.upcoming.filter((f) => f.date && f.status !== 'scheduled').map((f) => AlertCard(f, teams, at)).join('');
-		main += NoNextGame();
+		main += timeline.upcoming.filter((f) => f.date && (f.status !== 'scheduled' || f.isBye)).map((f) => AlertCard(f, teams, at)).join('');
+		// Only postponed games are still to be played; a season ending in a bye or a forfeit is a wrap
+		main += waiting.length || timeline.upcoming.some((f) => f.status === 'postponed') ? NoNextGame() : WrapCard();
 	} else {
 		main += WrapCard();
 	}

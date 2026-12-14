@@ -124,7 +124,7 @@ export function AlertCard(fixture: Fixture, teams: Team[], now: Date): string {
 	const whose = relative ? `${relative}'s game` : 'Game';
 	const title = fixture.isBye
 		? `No game ${relative ? relative.toLowerCase() : 'this round'} — ${esc(mine.name)} has a bye`
-		: `${esc(whose)} is ${fixture.status === 'cancelled' ? 'cancelled' : 'postponed'}`;
+		: `${esc(whose)} is ${fixture.status === 'cancelled' ? (/forfeit/i.test(fixture.statusText) ? 'off — forfeit' : 'cancelled') : 'postponed'}`;
 	const division = teams.length > 1 ? ` (${esc(fixture.division.name)})` : '';
 	return `<section class="ss-alert ss-alert--${kind}" role="status">
 		<p class="ss-alert__title"><span aria-hidden="true">${fixture.isBye ? '☕' : fixture.status === 'cancelled' ? '✕' : '⏸'}</span> ${title}</p>
