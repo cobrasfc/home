@@ -178,6 +178,9 @@ export const SUMMER_SCHEDULE = {
 export const AGM = {
 	// Committee review: while true the page shows a draft banner, is hidden from search engines and isn't linked
 	draft: false,
+	// After the meeting: the page stays up as a record, but its form and nomination links close, it drops out of the
+	// menu, the homepage and search engines, and it says the meeting has been held
+	archived: true,
 	year: 2026,
 	// e.g. 'Wednesday 9 December 2026'
 	dateLabel: 'Thursday 3 December 2026',

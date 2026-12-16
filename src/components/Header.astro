@@ -1,5 +1,5 @@
 ---
-import { SITE, SUMMER_COMP } from '../site.config';
+import { AGM, SITE, SUMMER_COMP } from '../site.config';
 import { withBase } from '../utils/withBase';
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -53,7 +53,7 @@ const dropdownLinkClass = (href: string) =>
 					class={
 						[
 							'list-none cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-slate-800 transition-colors hover:bg-cobra-blue/10 focus-visible:bg-cobra-blue/10',
-							isActive('/club') || isActive('/agm') ? 'bg-cobra-blue/10 text-slate-900' : ''
+							isActive('/club') || (!AGM.archived && isActive('/agm')) ? 'bg-cobra-blue/10 text-slate-900' : ''
 						].join(' ')
 					}
 				>
@@ -67,7 +67,7 @@ const dropdownLinkClass = (href: string) =>
 						<a class={dropdownLinkClass('/club/history')} href={withBase('/club/history')}>History</a>
 						<a class={dropdownLinkClass('/club/values')} href={withBase('/club/values')}>Values</a>
 						<a class={dropdownLinkClass('/committee')} href={withBase('/committee')}>Committee</a>
-						<a class={dropdownLinkClass('/agm')} href={withBase('/agm')}>AGM 2026</a>
+						{!AGM.archived && <a class={dropdownLinkClass('/agm')} href={withBase('/agm')}>AGM {AGM.year}</a>}
 					</div>
 				</div>
 			</details>
@@ -116,7 +116,7 @@ const dropdownLinkClass = (href: string) =>
 								<a class={linkClass('/club/history')} href={withBase('/club/history')}>History</a>
 								<a class={linkClass('/club/values')} href={withBase('/club/values')}>Values</a>
 								<a class={linkClass('/committee')} href={withBase('/committee')}>Committee</a>
-								<a class={linkClass('/agm')} href={withBase('/agm')}>AGM 2026</a>
+								{!AGM.archived && <a class={linkClass('/agm')} href={withBase('/agm')}>AGM {AGM.year}</a>}
 							</div>
 						</details>
 
