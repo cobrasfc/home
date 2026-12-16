@@ -363,7 +363,7 @@ export const PLAYER_SURVEY_2027 = {
 	live: false,
 	// The Apps Script web app's /exec URL. While this is empty the page runs in preview mode: a banner says
 	// answers aren't saved, and Submit just shows the thank-you screen.
-	apiUrl: '',
+	apiUrl: 'https://script.google.com/macros/s/AKfycbwKqO_tR7wXT0Ri_IJ5iIACzcQBq3GnChVcmZWRGTpZ-2D_MAsw4rt4NuqfsKIf_5EZxg/exec',
 	seasonStartLabel: 'April 2027',
 	// Thank-you screen. The survey stays open before and after registrations open, so don't mention dates here.
 	thanks: [
