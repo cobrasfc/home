@@ -15,7 +15,7 @@ import { withBase } from '../utils/withBase';
 			We are a growing club with a passionate committee, but we are always looking for more people to get involved &#8212; even in small ways. Whether you have football experience or not, there&#8217;s a place for you here.
 		</p>
 
-		{!AGM.draft && (
+		{!AGM.draft && !AGM.archived && (
 			<div class="mt-6 max-w-2xl rounded-2xl bg-cobra-yellow p-5">
 				<p class="kicker">AGM {AGM.year}</p>
 				<p class="mt-1 text-base font-medium text-cobra-blue">

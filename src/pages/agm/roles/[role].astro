@@ -24,7 +24,7 @@ const nominateHref = `${withBase('/agm')}?role=${role.id}#respond`;
 <BaseLayout
 	title={`${role.title} — position description`}
 	description={`What the ${role.title} role at Metford Cobras FC involves. ${role.summary}`}
-	noindex={AGM.draft}
+	noindex={AGM.draft || AGM.archived}
 >
 	<section class="container-page max-w-3xl py-10 md:py-14">
 		{AGM.draft && (
@@ -50,12 +50,12 @@ const nominateHref = `${withBase('/agm')}?role=${role.id}#respond`;
 			))}
 		</ul>
 
-		<div class="mt-10 card bg-cobra-blue/5 ring-0">
+		{!AGM.archived && (<div class="mt-10 card bg-cobra-blue/5 ring-0">
 			<h2 class="text-base font-medium text-slate-900">Interested in this role?</h2>
 			<p class="mt-2 text-sm text-slate-700">
 				Nominations must be submitted in writing {closeBy}. No nominations will be accepted on the night.
 			</p>
 			<a class="mt-4 btn-primary" href={nominateHref}>Nominate for {role.title} &#8594;</a>
-		</div>
+		</div>)}
 	</section>
 </BaseLayout>

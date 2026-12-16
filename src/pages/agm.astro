@@ -7,6 +7,8 @@ const whenLabel = AGM.dateLabel || `${AGM.monthLabel} (date TBA)`;
 const timeLabel = AGM.timeLabel || 'Time TBA';
 const closesLabel = AGM.nominationsClose || 'Before the meeting (date TBA)';
 const closeBy = AGM.nominationsClose ? `by ${AGM.nominationsClose}` : 'before the AGM';
+// Once the meeting has been held, the page stays as a record with the form and nomination links closed
+const open = !AGM.archived;
 const inputClass =
 	'mt-1 w-full rounded-lg border border-black/10 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-cobra-blue';
 ---
@@ -14,7 +16,7 @@ const inputClass =
 <BaseLayout
 	title={`Annual General Meeting ${AGM.year}`}
 	description={`Metford Cobras FC Annual General Meeting — ${whenLabel} at ${AGM.venueName}. Nominate for the committee or RSVP to attend.`}
-	noindex={AGM.draft}
+	noindex={AGM.draft || AGM.archived}
 >
 	<section class="bg-cobra-blue">
 		<div class="container-page py-14 md:py-20">
@@ -25,8 +27,15 @@ const inputClass =
 			)}
 			<p class="text-xs font-medium uppercase tracking-wider text-cobra-yellow">Annual General Meeting {AGM.year} &#8226; {SITE.name}</p>
 			<h1 class="mt-3 max-w-2xl text-4xl font-medium leading-tight text-white md:text-5xl">
-				Help shape the next season of the Cobras.
+				{open ? 'Help shape the next season of the Cobras.' : `Thanks to everyone who came to our ${AGM.year} AGM.`}
 			</h1>
+			{!open && (
+				<p class="mt-4 max-w-xl text-base text-white/85">
+					The meeting was held on {whenLabel} at {AGM.venueName}. Nominations and RSVPs are now closed. If you'd like
+					to help the club, please get in touch.
+				</p>
+			)}
+			{open && (<>
 			<p class="mt-4 max-w-xl text-base text-white/85">
 				Our AGM is {AGM.dateLabel ? `on ${AGM.dateLabel}${AGM.timeLabel ? ` at ${AGM.timeLabel}` : ''}` : `in ${AGM.monthLabel}`} at {AGM.venueName}. We'll look back on the year, report on the club's
 				finances and elect the committee for next season. Every member is welcome.
@@ -37,10 +46,11 @@ const inputClass =
 					RSVP to attend
 				</a>
 			</div>
+			</>)}
 		</div>
 	</section>
 
-	<section class="container-page py-10 md:py-14">
+	{open && (<section class="container-page py-10 md:py-14">
 		<div class="grid gap-4 md:grid-cols-3">
 			<div class="card">
 				<p class="kicker">When</p>
@@ -60,10 +70,10 @@ const inputClass =
 				</p>
 			</div>
 		</div>
-	</section>
+	</section>)}
 
 	<!-- RSVP / membership / nomination form -->
-	<section id="respond" class="scroll-mt-6 bg-cobra-blue/5">
+	{open && (<section id="respond" class="scroll-mt-6 bg-cobra-blue/5">
 		<div class="container-page max-w-3xl py-10 md:py-14">
 			<p class="kicker">RSVP, membership and nominations</p>
 			<h2 class="mt-2 text-2xl font-medium text-slate-900">Let us know you're coming</h2>
@@ -245,12 +255,12 @@ const inputClass =
 				<button id="again-btn" type="button" class="mt-4 btn-secondary">Submit another response</button>
 			</div>
 		</div>
-	</section>
+	</section>)}
 
 	<!-- Agenda -->
 	<section class="container-page py-10 md:py-14">
 		<h2 class="text-xl font-medium text-slate-900">Agenda for the night</h2>
-		<p class="mt-2 max-w-2xl text-sm text-slate-700">A rough guide. The final agenda will be shared before the meeting.</p>
+		<p class="mt-2 max-w-2xl text-sm text-slate-700">{open ? 'A rough guide. The final agenda will be shared before the meeting.' : 'What was covered on the night.'}</p>
 		<ol class="mt-6 grid gap-3 md:grid-cols-2">
 			{AGM.agenda.map((item, i) => (
 				<li class="card flex gap-4">
@@ -267,12 +277,18 @@ const inputClass =
 	<!-- Committee roles -->
 	<section id="roles" class="container-page scroll-mt-6 pb-10 md:pb-14">
 		<h2 class="text-xl font-medium text-slate-900">Committee roles</h2>
-		<p class="mt-2 max-w-2xl text-sm text-slate-700">
+		{!open && (
+			<p class="mt-2 max-w-2xl text-sm text-slate-700">
+				What each committee role involves. You don't need committee experience &#8212; just reliability, good communication
+				and a willingness to help.
+			</p>
+		)}
+		{open && (<p class="mt-2 max-w-2xl text-sm text-slate-700">
 			Every position is up for election at the AGM. You don't need committee experience &#8212; just reliability, good
 			communication and a willingness to help. Current committee members are welcome to nominate again. To stand for a
 			role, you must <a class="text-cobra-blue underline hover:no-underline" href="#respond">nominate in writing</a> {closeBy}
 			&#8212; nominations can't be taken on the night.
-		</p>
+		</p>)}
 
 		{AGM.roleGroups.map((group) => (
 			<div class="mt-10">
@@ -294,9 +310,11 @@ const inputClass =
 										Read the position description
 									</a>
 								)}
-								<a class="text-cobra-blue hover:underline" href="#respond" data-preset="nominate" data-role={role.id}>
-									Nominate for {role.title} &#8594;
-								</a>
+								{open && (
+									<a class="text-cobra-blue hover:underline" href="#respond" data-preset="nominate" data-role={role.id}>
+										Nominate for {role.title} &#8594;
+									</a>
+								)}
 							</div>
 						</div>
 					))}
@@ -332,6 +350,7 @@ const inputClass =
 <script is:inline define:vars={{ formUrl: AGM.formspreeUrl, agmLabel: `AGM ${AGM.year}` }}>
 (function () {
 	var form = document.getElementById('agm-form');
+	if (!form) return; // meeting archived: no form on the page
 	var membershipFields = document.getElementById('membership-fields');
 	var nominationFields = document.getElementById('nomination-fields');
 	var attendeeFields = document.getElementById('attendee-fields');
