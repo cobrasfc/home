@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { AGM } from '../site.config';
+import { AGM, PLAYER_SURVEY_2027 } from '../site.config';
 import { withBase } from '../utils/withBase';
 ---
 
@@ -57,6 +57,22 @@ import { withBase } from '../utils/withBase';
 			</div>
 		</div>
 	</section>
+
+	<!-- 2027 player survey: shows while PLAYER_SURVEY_2027.live is true -->
+	{PLAYER_SURVEY_2027.live && (
+		<section class="bg-cobra-yellow">
+			<div class="container-page flex flex-col gap-3 py-5 md:flex-row md:items-center md:justify-between md:gap-6">
+				<div>
+					<p class="kicker">Season {PLAYER_SURVEY_2027.year}</p>
+					<p class="mt-1 text-base font-medium text-cobra-blue">The Snake Pit is calling in {PLAYER_SURVEY_2027.year}.</p>
+					<p class="mt-1 text-sm text-cobra-blue/80">
+						Playing, coaching or managing next season? Tell us your team, preferred days and jersey size. It only takes a minute.
+					</p>
+				</div>
+				<a class="btn-primary shrink-0 self-start md:self-auto" href={withBase('/survey-2027')}>Take the survey &#8594;</a>
+			</div>
+		</section>
+	)}
 
 	<!-- AGM announcement — remove after the meeting -->
 	{!AGM.draft && (
