@@ -360,7 +360,7 @@ export const AGM = {
 export const PLAYER_SURVEY_2027 = {
 	year: 2027,
 	// false = not linked from the homepage and hidden from search engines. Flip to true to launch.
-	live: false,
+	live: true,
 	// The Apps Script web app's /exec URL. While this is empty the page runs in preview mode: a banner says
 	// answers aren't saved, and Submit just shows the thank-you screen.
 	apiUrl: 'https://script.google.com/macros/s/AKfycbwKqO_tR7wXT0Ri_IJ5iIACzcQBq3GnChVcmZWRGTpZ-2D_MAsw4rt4NuqfsKIf_5EZxg/exec',
