@@ -475,15 +475,19 @@ export const REGISTRATION_2027 = {
 	live: false,
 	// e.g. 'Friday 27 February 2027'. Empty = not shown.
 	closesLabel: '',
-	// Correct prices families pay at checkout. null = shows "TBC".
-	// Pre-filled from the committee rego planner's "2027 plan" (public/committee/rego-planner): confirm before launch.
+	// Early bird prices apply up to and including this day (Sydney time). After it, the page shows full prices only:
+	// it switches by itself in the visitor's browser, so no rebuild is needed on the day.
+	earlyBird: { lastDay: '2027-02-12', label: '12 February' },
+	// NSW Government Active Kids voucher amount, taken off the early bird price for eligible players
+	activeKidsVoucher: 50,
+	// Correct prices families pay at checkout (club, 21 Dec 2026). activeKids: null = not eligible.
 	players: [
 		{
 			id: 'minis',
 			label: 'Minis',
-			ages: '4 to 7',
+			ages: '5 to 7',
 			blurb: 'Small-sided games focused on fun and first skills.',
-			fee: 133,
+			prices: { earlyBird: 100, activeKids: 50, full: 145 },
 			// PlayFootball shows the wrong price for this product until checkout
 			playFootballPriceDiffers: true,
 			url: 'https://registration.playfootball.com.au/participant/product-details/66212846'
@@ -493,7 +497,7 @@ export const REGISTRATION_2027 = {
 			label: 'Juniors',
 			ages: '8 to 11',
 			blurb: 'More structure, still fun-first. Boys and girls.',
-			fee: 203,
+			prices: { earlyBird: 200, activeKids: 150, full: 215 },
 			playFootballPriceDiffers: true,
 			url: 'https://registration.playfootball.com.au/participant/product-details/66212848'
 		},
@@ -502,16 +506,16 @@ export const REGISTRATION_2027 = {
 			label: 'Youth',
 			ages: '12 to 18',
 			blurb: 'A pathway for older players, for every ability.',
-			fee: 245,
+			prices: { earlyBird: 245, activeKids: 195, full: 265 },
 			playFootballPriceDiffers: true,
 			url: 'https://registration.playfootball.com.au/participant/product-details/66212849'
 		},
 		{
 			id: 'seniors',
 			label: 'Seniors',
-			ages: 'All age & Over 35s',
+			ages: 'All age 15+',
 			blurb: "Social men's and women's teams. Beginners welcome.",
-			fee: 370,
+			prices: { earlyBird: 365, activeKids: null, full: 385 },
 			playFootballPriceDiffers: false,
 			url: 'https://registration.playfootball.com.au/participant/product-details/66212808'
 		}
