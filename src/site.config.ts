@@ -483,7 +483,7 @@ export const REGISTRATION_2027 = {
 	// format = the pictures on each card (FormatPictographs.astro). Sizes in metres (length × width, width × height).
 	// Sources: MiniRoos ages, joint zone Regulation F (2024); Under 12 and up, HVF/Macquarie Competition Regulations 2026,
 	// section 18. All Age A Grade plays 2 × 45. Full-size field is our approximate winter pitch.
-	// Correct prices families pay at checkout (club, 21 Dec 2026). activeKids: null = not eligible.
+	// Correct prices families pay at checkout (club, corrected 22 Dec 2026). activeKids: null = not eligible.
 	players: [
 		{
 			id: 'minis',
@@ -499,7 +499,7 @@ export const REGISTRATION_2027 = {
 					goal: { value: '2 × 1 m', note: 'Mini goals' }
 				}
 			},
-			prices: { earlyBird: 100, activeKids: 50, full: 145 },
+			prices: { earlyBird: 125, activeKids: 75, full: 145 },
 			// PlayFootball shows the wrong price for this product until checkout
 			playFootballPriceDiffers: true,
 			url: 'https://registration.playfootball.com.au/participant/product-details/66212846'
@@ -520,7 +520,7 @@ export const REGISTRATION_2027 = {
 					goal: { value: '3 × 2 m', note: 'Then 5 × 2 m' }
 				}
 			},
-			prices: { earlyBird: 200, activeKids: 150, full: 215 },
+			prices: { earlyBird: 195, activeKids: 145, full: 215 },
 			playFootballPriceDiffers: true,
 			url: 'https://registration.playfootball.com.au/participant/product-details/66212848'
 		},
