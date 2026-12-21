@@ -496,7 +496,7 @@ export const REGISTRATION_2027 = {
 			id: 'juniors',
 			label: 'Juniors',
 			ages: '8 to 11',
-			blurb: 'More structure, still fun-first. Boys and girls.',
+			blurb: 'More structure, still fun-first.',
 			prices: { earlyBird: 200, activeKids: 150, full: 215 },
 			playFootballPriceDiffers: true,
 			url: 'https://registration.playfootball.com.au/participant/product-details/66212848'
@@ -513,8 +513,8 @@ export const REGISTRATION_2027 = {
 		{
 			id: 'seniors',
 			label: 'Seniors',
-			ages: 'All age 15+',
-			blurb: "Social men's and women's teams. Beginners welcome.",
+			ages: 'All age',
+			blurb: "Social men's and women's teams. O35s men and women welcome.",
 			prices: { earlyBird: 365, activeKids: null, full: 385 },
 			playFootballPriceDiffers: false,
 			url: 'https://registration.playfootball.com.au/participant/product-details/66212808'
