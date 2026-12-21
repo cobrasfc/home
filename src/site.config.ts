@@ -577,11 +577,19 @@ export const REGISTRATION_2027 = {
 	],
 	seasonNote: "Hunter Valley Football hasn't published the 2027 dates yet. We'll share them as soon as they're confirmed.",
 	included: [
-		'A full winter season of games in the Hunter Valley Football competition',
+		'Approx. 14 games of football',
 		'Weekly training with a club coach',
-		'Player insurance through Football Australia',
+		'Match fees / Referee fees',
+		'Insurance',
 		'A club jersey to wear for the season',
-		'New players under 7 get free shin pads and a ball'
+		'Shin pads and a ball for players 7 and under (compulsory for games and training)',
+		'End of year presentation day and awards',
+		'Affiliation fees for Football Australia, Northern NSW Football and Hunter Valley Football'
 	],
-	bring: ['Football boots', 'Shin pads (compulsory for games and training)', 'Socks and shorts', 'A water bottle']
+	additional: [
+		'Football boots',
+		'Shin pads for players over 7 (compulsory for games and training)',
+		'Playing socks and shorts (available for purchase from Metford Cobras FC)',
+		'A range of club merch you may wish to purchase, such as club polos, hoodies and all weather jackets'
+	]
 } as const;
