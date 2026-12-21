@@ -137,7 +137,7 @@ const faq = [
 						{p.playFootballPriceDiffers && (
 							<p class="mt-2 rounded-lg bg-cobra-yellow/25 px-3 py-2 text-xs text-slate-800">
 								PlayFootball shows a different price at first. It updates to the price shown here at checkout.
-								<a class="font-medium text-cobra-blue underline" href="#price">Why?</a>
+								<button type="button" class="font-medium text-cobra-blue underline" data-open-price aria-haspopup="dialog" aria-label="Why does PlayFootball show a different price?">Why?</button>
 							</p>
 						)}
 						<div class="mt-auto pt-4"><FormatPictographs format={p.format} /></div>
@@ -171,27 +171,8 @@ const faq = [
 	</section>
 
 	<section class="container-page py-10">
-		<!-- Price reassurance -->
-		<div id="price" class="scroll-mt-4 rounded-2xl bg-cobra-yellow/20 p-6 ring-1 ring-cobra-yellow">
-			<h2 class="text-xl font-medium text-cobra-blue">Why does PlayFootball show a different price?</h2>
-			<p class="mt-3 max-w-3xl text-sm text-slate-700">
-				When you open a {juniors.map((p) => p.label).join(', ').replace(/, ([^,]*)$/, ' or $1')} registration,
-				PlayFootball’s first page shows a price that <strong class="font-medium">doesn’t match what you’ll actually pay</strong>.
-				That’s normal.
-			</p>
-			<p class="mt-3 max-w-3xl text-sm text-slate-700">
-				PlayFootball only adds the correct <strong class="font-medium">affiliation fees</strong> and the
-				<strong class="font-medium">Metford Cobras club discount</strong> once you’ve entered all the player’s details.
-				At checkout the total updates to the price on this page.
-			</p>
-			<p class="mt-3 max-w-3xl text-sm text-slate-700">
-				If the checkout total still doesn’t match, <strong class="font-medium">don’t pay yet</strong>.
-				<a class="font-medium text-cobra-blue underline" href={withBase('/contact-us')}>Contact us</a> and we’ll sort it out.
-			</p>
-		</div>
-
 		<!-- Fees, included, season, location -->
-		<div class="mt-12 grid gap-4 md:grid-cols-2">
+		<div class="grid gap-4 md:grid-cols-2">
 			<div class="card">
 				<h2 class="text-lg font-medium text-slate-900">{Y} fees</h2>
 				<table class="mt-3 w-full text-left text-sm">
@@ -323,6 +304,29 @@ const faq = [
 			<a class="btn-accent mt-4 shrink-0 md:mt-0" href="#register">Choose my registration &#8593;</a>
 		</div>
 	</section>
+	<!-- Price explanation: opened by the "Why?" buttons on the cards, or a link to /register#price -->
+	<dialog id="price" aria-labelledby="price-title" class="m-auto w-[calc(100%-2rem)] max-w-xl rounded-2xl bg-white p-0 text-slate-900 shadow-xl backdrop:bg-black/60">
+		<div class="p-6">
+			<h2 id="price-title" class="text-xl font-medium text-cobra-blue">Why does PlayFootball show a different price?</h2>
+			<p class="mt-3 text-sm text-slate-700">
+				When you open a {juniors.map((p) => p.label).join(', ').replace(/, ([^,]*)$/, ' or $1')} registration,
+				PlayFootball’s first page shows a price that <strong class="font-medium">doesn’t match what you’ll actually pay</strong>.
+				That’s normal.
+			</p>
+			<p class="mt-3 text-sm text-slate-700">
+				PlayFootball only adds the correct <strong class="font-medium">affiliation fees</strong> and the
+				<strong class="font-medium">Metford Cobras club discount</strong> once you’ve entered all the player’s details.
+				At checkout the total updates to the price on this page.
+			</p>
+			<p class="mt-3 text-sm text-slate-700">
+				If the checkout total still doesn’t match, <strong class="font-medium">don’t pay yet</strong>.
+				<a class="font-medium text-cobra-blue underline" href={withBase('/contact-us')}>Contact us</a> and we’ll sort it out.
+			</p>
+			<form method="dialog" class="mt-6 flex justify-end">
+				<button class="btn-primary">Got it</button>
+			</form>
+		</div>
+	</dialog>
 	<script is:inline define:vars={{ endsAt: earlyBirdEndsAt.getTime() }}>
 		// Once the early bird ends, show full prices even if the site hasn't been rebuilt since.
 		if (Date.now() > endsAt) {
@@ -330,5 +334,12 @@ const faq = [
 				el.hidden = el.getAttribute('data-phase') !== 'full';
 			});
 		}
+
+		const priceDialog = document.getElementById('price');
+		const openPrice = () => { if (!priceDialog.open) priceDialog.showModal(); };
+		document.querySelectorAll('[data-open-price]').forEach((el) => el.addEventListener('click', openPrice));
+		// A click on the backdrop lands on the dialog itself, not its contents
+		priceDialog.addEventListener('click', (e) => { if (e.target === priceDialog) priceDialog.close(); });
+		if (location.hash === '#price') openPrice();
 	</script>
 </BaseLayout>
