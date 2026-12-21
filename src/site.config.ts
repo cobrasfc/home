@@ -415,8 +415,8 @@ export const PLAYER_SURVEY_2027 = {
 		{
 			q: 'What do I need to bring?',
 			a: [
-				"Jerseys are provided. You'll need boots, shin pads, socks and shorts.",
-				'New players under 7 get free shin pads and a ball.'
+				"Jerseys are provided. You'll need boots, socks and shorts, plus shin pads for players over 7.",
+				'Registration includes shin pads and a ball for players 7 and under.'
 			]
 		},
 		{
