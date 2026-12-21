@@ -472,7 +472,7 @@ export const REGISTRATION_2027 = {
 	year: 2027,
 	// false = draft: a banner says so, the page is hidden from search engines and isn't linked from the menu or
 	// homepage (it still works for anyone with the link). Flip to true to launch.
-	live: false,
+	live: true,
 	// e.g. 'Friday 27 February 2027'. Empty = not shown.
 	closesLabel: '',
 	// Early bird prices apply up to and including this day (Sydney time). After it, the page shows full prices only:
