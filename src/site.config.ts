@@ -480,6 +480,9 @@ export const REGISTRATION_2027 = {
 	earlyBird: { lastDay: '2027-02-12', label: '12 February' },
 	// NSW Government Active Kids voucher amount, taken off the early bird price for eligible players
 	activeKidsVoucher: 50,
+	// format = the pictures on each card (FormatPictographs.astro). Sizes in metres (length × width, width × height).
+	// Sources: MiniRoos ages, joint zone Regulation F (2024); Under 12 and up, HVF/Macquarie Competition Regulations 2026,
+	// section 18. All Age A Grade plays 2 × 45. Full-size field is our approximate winter pitch.
 	// Correct prices families pay at checkout (club, 21 Dec 2026). activeKids: null = not eligible.
 	players: [
 		{
@@ -487,6 +490,15 @@ export const REGISTRATION_2027 = {
 			label: 'Minis',
 			ages: '5 to 7',
 			blurb: 'Small-sided games focused on fun and first skills.',
+			format: {
+				from: { players: 4, halfMinutes: 20, field: [30, 20], goal: [2, 1] },
+				labels: {
+					players: { value: '4', note: 'No goalkeeper' },
+					duration: { value: '40 min', note: '2 × 20 min halves' },
+					field: { value: '30 × 20 m', note: 'Up to 8 fit on a full field' },
+					goal: { value: '2 × 1 m', note: 'Mini goals' }
+				}
+			},
 			prices: { earlyBird: 100, activeKids: 50, full: 145 },
 			// PlayFootball shows the wrong price for this product until checkout
 			playFootballPriceDiffers: true,
@@ -497,6 +509,17 @@ export const REGISTRATION_2027 = {
 			label: 'Juniors',
 			ages: '8 to 11',
 			blurb: 'More structure, still fun-first.',
+			format: {
+				from: { players: 7, halfMinutes: 20, field: [45, 35], goal: [3, 2] },
+				to: { players: 9, halfMinutes: 20, field: [65, 45], goal: [5, 2] },
+				key: 'Dark: ages 8 to 9. Light: ages 10 to 11.',
+				labels: {
+					players: { value: '7, then 9', note: 'Including a goalkeeper' },
+					duration: { value: '40 min', note: '2 × 20 min halves' },
+					field: { value: '45 × 35 m', note: 'Then 65 × 45 m' },
+					goal: { value: '3 × 2 m', note: 'Then 5 × 2 m' }
+				}
+			},
 			prices: { earlyBird: 200, activeKids: 150, full: 215 },
 			playFootballPriceDiffers: true,
 			url: 'https://registration.playfootball.com.au/participant/product-details/66212848'
@@ -506,6 +529,17 @@ export const REGISTRATION_2027 = {
 			label: 'Youth',
 			ages: '12 to 18',
 			blurb: 'A pathway for older players, for every ability.',
+			format: {
+				from: { players: 11, halfMinutes: 25, field: [100, 64], goal: [7.32, 2.44] },
+				to: { players: 11, halfMinutes: 40, field: [100, 64], goal: [7.32, 2.44] },
+				key: 'Dark: Under 12. Light: up to Under 18.',
+				labels: {
+					players: { value: '11', note: 'Including a goalkeeper' },
+					duration: { value: '50 to 80 min', note: 'Longer as they get older' },
+					field: { value: 'Full size', note: 'About 100 × 64 m' },
+					goal: { value: 'Full size', note: '7.3 × 2.4 m' }
+				}
+			},
 			prices: { earlyBird: 245, activeKids: 195, full: 265 },
 			playFootballPriceDiffers: true,
 			url: 'https://registration.playfootball.com.au/participant/product-details/66212849'
@@ -515,6 +549,15 @@ export const REGISTRATION_2027 = {
 			label: 'Seniors',
 			ages: 'All age',
 			blurb: "Social men's and women's teams. O35s men and women welcome.",
+			format: {
+				from: { players: 11, halfMinutes: 40, field: [100, 64], goal: [7.32, 2.44] },
+				labels: {
+					players: { value: '11', note: 'Including a goalkeeper' },
+					duration: { value: '80 min', note: '2 × 40 min halves' },
+					field: { value: 'Full size', note: 'About 100 × 64 m' },
+					goal: { value: 'Full size', note: '7.3 × 2.4 m' }
+				}
+			},
 			prices: { earlyBird: 365, activeKids: null, full: 385 },
 			playFootballPriceDiffers: false,
 			url: 'https://registration.playfootball.com.au/participant/product-details/66212808'

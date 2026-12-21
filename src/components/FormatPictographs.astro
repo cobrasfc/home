@@ -1,0 +1,130 @@
+---
+// 2 × 2 grid of small pictures comparing the playing format of each age group: players, game length, field, goal.
+// Everything is drawn to the same scale on every card, so the cards can be compared at a glance.
+// Dark = the format (or the youngest group's). Light = how far it grows for the older group on the same card.
+interface Step { players: number; halfMinutes: number; field: readonly [number, number]; goal: readonly [number, number] }
+interface Props {
+	format: {
+		from: Step;
+		to?: Step;
+		key?: string;
+		labels: Record<'players' | 'duration' | 'field' | 'goal', { value: string; note: string }>;
+	};
+}
+const { format } = Astro.props;
+const { from, labels } = format;
+const to = format.to ?? from;
+
+const W = 96;
+const H = 60;
+const FULL_FIELD = [100, 64];
+const FULL_GOAL = [7.32, 2.44];
+const MAX_HALF = 40;
+
+// Players: rows of up to 6 figures, centred
+const perRow = to.players > 5 ? Math.ceil(to.players / 2) : to.players;
+const people = Array.from({ length: to.players }, (_, i) => {
+	const row = Math.floor(i / perRow);
+	const rows = Math.ceil(to.players / perRow);
+	const inRow = row === rows - 1 ? to.players - row * perRow : perRow;
+	return {
+		x: W / 2 + ((i % perRow) - (inRow - 1) / 2) * 15,
+		y: H / 2 + (row - (rows - 1) / 2) * 28,
+		extra: i >= from.players
+	};
+});
+
+// Stopwatch: the right side is the first half, the left side the second. A full side is 40 minutes.
+const C = { x: W / 2, y: 34, r: 19 };
+const arc = (minutes: number, side: 1 | -1) => {
+	const a = Math.min(minutes / MAX_HALF, 1) * Math.PI * 0.94 + 0.09;
+	const at = (t: number) => `${(C.x + side * C.r * Math.sin(t)).toFixed(2)} ${(C.y - C.r * Math.cos(t)).toFixed(2)}`;
+	return `M ${at(0.09)} A ${C.r} ${C.r} 0 0 ${side === 1 ? 1 : 0} ${at(a)}`;
+};
+
+const fieldScale = 88 / FULL_FIELD[0];
+const box = ([l, w]: readonly number[]) => ({
+	x: W / 2 - (l * fieldScale) / 2, y: H / 2 - (w * fieldScale) / 2, width: l * fieldScale, height: w * fieldScale
+});
+const f = box(from.field);
+
+const goalScale = 84 / FULL_GOAL[0];
+const GROUND = 46;
+const goalPath = ([w, h]: readonly number[]) => {
+	const half = (w * goalScale) / 2;
+	return `M ${W / 2 - half} ${GROUND} V ${GROUND - h * goalScale} H ${W / 2 + half} V ${GROUND}`;
+};
+const gw = from.goal[0] * goalScale;
+const gh = from.goal[1] * goalScale;
+// Evenly spaced net lines, about 5 units apart
+const lines = (size: number) => {
+	const gaps = Math.max(Math.round(size / 5), 2);
+	return Array.from({ length: gaps - 1 }, (_, i) => ((i + 1) * size) / gaps);
+};
+const grew = format.to != null;
+
+const cells = [
+	{ id: 'players', name: 'Players a side' },
+	{ id: 'duration', name: 'Game time' },
+	{ id: 'field', name: 'Field size' },
+	{ id: 'goal', name: 'Goal size' }
+] as const;
+---
+
+<dl class="grid grid-cols-2 gap-2">
+	{cells.map((c) => (
+		<div class="flex flex-col rounded-xl bg-cobra-blue/5 px-2 py-3 text-center">
+			<dt class="text-xs text-slate-600">
+				{c.name}
+				<svg viewBox={`0 0 ${W} ${H}`} class="mx-auto mt-2 block w-full max-w-[7.5rem] text-cobra-blue" fill="none" aria-hidden="true">
+					{c.id === 'players' && people.map((p) => (
+						<g transform={`translate(${p.x} ${p.y})`} fill="currentColor" opacity={p.extra ? 0.35 : 1}>
+							<circle cy="-7.5" r="3.6" />
+							<path d="M -5 10 V 1.5 A 5 5 0 0 1 5 1.5 V 10 Z" />
+						</g>
+					))}
+					{c.id === 'duration' && (
+						<g stroke="currentColor" stroke-width="6">
+							<path d={`M ${C.x} 11 V 5 M ${C.x - 5} 4 H ${C.x + 5}`} stroke-width="3" stroke-linecap="round" />
+							<circle cx={C.x} cy={C.y} r={C.r} opacity="0.12" />
+							{([1, -1] as const).map((side) => (
+								<>
+									{grew && <path d={arc(to.halfMinutes, side)} opacity="0.35" />}
+									<path d={arc(from.halfMinutes, side)} />
+								</>
+							))}
+						</g>
+					)}
+					{c.id === 'field' && (
+						<g stroke="currentColor">
+							<rect {...box(FULL_FIELD)} rx="1.5" stroke-dasharray="3 3" opacity="0.45" />
+							{grew && <rect {...box(to.field)} rx="1.5" fill="currentColor" stroke="none" opacity="0.35" />}
+							<rect {...f} rx="1.5" fill="currentColor" stroke="none" />
+							<g stroke="#fff" stroke-width="1">
+								<path d={`M ${W / 2} ${f.y} V ${f.y + f.height}`} />
+								<circle cx={W / 2} cy={H / 2} r={f.height * 0.17} />
+							</g>
+						</g>
+					)}
+					{c.id === 'goal' && (
+						<g stroke="currentColor" stroke-linejoin="round">
+							<path d={`M 2 ${GROUND + 1.5} H ${W - 2}`} stroke-width="1" opacity="0.45" />
+							<path d={goalPath(FULL_GOAL)} stroke-dasharray="3 3" opacity="0.45" />
+							{grew && <path d={goalPath(to.goal)} stroke-width="3" opacity="0.35" />}
+							<g stroke-width="0.6" opacity="0.6">
+								{lines(gw).map((x) => <path d={`M ${W / 2 - gw / 2 + x} ${GROUND} v ${-gh}`} />)}
+								{lines(gh).map((y) => <path d={`M ${W / 2 - gw / 2} ${GROUND - y} h ${gw}`} />)}
+							</g>
+							<path d={goalPath(from.goal)} stroke-width="3" />
+						</g>
+					)}
+				</svg>
+			</dt>
+			<dd class="mt-2">
+				<span class="block text-sm font-medium leading-tight text-cobra-blue">{labels[c.id].value}</span>
+				<span class="mt-0.5 block text-xs leading-4 text-slate-600 lg:min-h-8">{labels[c.id].note}</span>
+			</dd>
+		</div>
+	))}
+</dl>
+<p class:list={['mt-2 text-xs text-slate-600 lg:min-h-4', !format.key && 'hidden lg:block']}>{format.key}</p>

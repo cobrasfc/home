@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import FormatPictographs from '../components/FormatPictographs.astro';
 import { REGISTRATION_2027 as R, SITE } from '../site.config';
 import { withBase } from '../utils/withBase';
 
@@ -139,7 +140,8 @@ const faq = [
 								<a class="font-medium text-cobra-blue underline" href="#price">Why?</a>
 							</p>
 						)}
-						<div class="mt-auto pt-4">
+						<div class="mt-auto pt-4"><FormatPictographs format={p.format} /></div>
+						<div class="pt-4">
 							<a class="btn-primary w-full justify-between" href={p.url} target="_blank" rel="noopener">
 								<span>Register {p.label.toLowerCase()}</span>
 								<span aria-hidden="true">&#8594;</span>
