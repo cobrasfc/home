@@ -1,5 +1,5 @@
 ---
-import { AGM, SITE, SUMMER_COMP } from '../site.config';
+import { AGM, REGISTRATION_2027, SITE, SUMMER_COMP } from '../site.config';
 import { withBase } from '../utils/withBase';
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -90,6 +90,7 @@ const dropdownLinkClass = (href: string) =>
 				</summary>
 				<div class="absolute left-0 top-full z-10 mt-2 w-56 rounded-xl bg-white p-2 shadow-lg ring-1 ring-black/5">
 					<div class="flex flex-col">
+						{REGISTRATION_2027.live && <a class={dropdownLinkClass('/register')} href={withBase('/register')}>{REGISTRATION_2027.year} Registrations</a>}
 						<a class={dropdownLinkClass('/play-football/junior')} href={withBase('/play-football/junior')}>Junior</a>
 						<a class={dropdownLinkClass('/play-football/senior')} href={withBase('/play-football/senior')}>Senior</a>
 						<a class={dropdownLinkClass('/play-football/summer')} href={withBase('/play-football/summer')}>Summer</a>
@@ -123,7 +124,8 @@ const dropdownLinkClass = (href: string) =>
 						<details class="rounded-lg bg-slate-50 p-2">
 							<summary class="cursor-pointer text-sm font-medium text-slate-900">Play Football</summary>
 							<div class="mt-2 flex flex-col gap-1 pl-2">
-								<a class={linkClass('/play-football/junior')} href={withBase('/play-football/junior')}>Junior</a>
+								{REGISTRATION_2027.live && <a class={linkClass('/register')} href={withBase('/register')}>{REGISTRATION_2027.year} Registrations</a>}
+						<a class={linkClass('/play-football/junior')} href={withBase('/play-football/junior')}>Junior</a>
 								<a class={linkClass('/play-football/senior')} href={withBase('/play-football/senior')}>Senior</a>
 								<a class={linkClass('/play-football/summer')} href={withBase('/play-football/summer')}>Summer</a>
 								{SUMMER_COMP.registrationsOpen && <a class={linkClass('/play-football/summer-dual-registration')} href={withBase('/play-football/summer-dual-registration')}>Summer Dual Registration</a>}

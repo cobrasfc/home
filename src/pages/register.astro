@@ -1,0 +1,268 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { REGISTRATION_2027 as R, SITE } from '../site.config';
+import { withBase } from '../utils/withBase';
+
+const Y = R.year;
+const fee = (n: number | null) => (n == null ? 'TBC' : `$${n}`);
+const juniors = R.players.filter((p) => p.playFootballPriceDiffers);
+
+const steps = [
+	{ title: 'Pick your link', text: 'Choose the age group (or volunteer role) at the top of this page. It opens PlayFootball in a new tab.' },
+	{ title: 'Log in or sign up', text: "The link opens on a PlayFootball login screen with no Cobras branding. That's expected. Log in, or create a free account. Parents use their own email and add the child as a participant." },
+	{ title: 'Enter the details', text: 'Have an emergency contact and a photo of the player ready. It should be an ordinary photo, not an ID document.' },
+	{ title: 'Check the total', text: 'At checkout the price updates to include affiliation fees and the Cobras club discount. It should match this page.' },
+	{ title: 'Pay and you’re in', text: "You'll get a confirmation email. We'll be in touch about teams and training." }
+];
+
+const faq = [
+	{
+		q: 'PlayFootball shows a different price. Which one is right?',
+		a: [
+			'The price on this page. PlayFootball only adds the correct affiliation fees and the Cobras club discount once all the player’s details are entered, so the total updates at checkout.',
+			'If the checkout total still doesn’t match, don’t pay. Contact us and we’ll sort it out.'
+		]
+	},
+	{
+		q: 'The link goes straight to a login page. Is that right?',
+		a: ['Yes. PlayFootball asks you to log in or create a free account first, then takes you to the Metford Cobras registration you picked.']
+	},
+	{
+		q: 'I played last year. Do I need to register again?',
+		a: ['Yes, everyone registers each season. Log in with your existing PlayFootball account and most of your details will already be there.']
+	},
+	{
+		q: 'I’m registering more than one child.',
+		a: ['Do one registration per child, using the link for their age group. You can use the same PlayFootball account for all of them.']
+	},
+	{
+		q: 'Which age group is my child in?',
+		a: ['Minis are 4 to 7, Juniors 8 to 11 and Youth 12 to 18. If you’re not sure which link to use, contact us before you register.']
+	},
+	{
+		q: 'Do I need any experience?',
+		a: ['No. Every age group, seniors included, welcomes people trying football for the first time. We play in community competitions where the focus is on fun and sportsmanship.']
+	},
+	{
+		q: 'Where do we play?',
+		a: [
+			`Our home ground is ${SITE.location.groundName} on Schanck Drive, Metford, right next to Metford train station.`,
+			'All our teams are travelling teams. They play about half the season at home and half away: juniors around the Hunter, seniors around the Hunter and Lake Macquarie.'
+		]
+	}
+];
+---
+
+<BaseLayout
+	title={`${Y} Registrations`}
+	description={`Register for the ${Y} Metford Cobras winter season. Find your PlayFootball link, the correct ${Y} fees, and what to expect when you sign up.`}
+	noindex={!R.live}
+>
+	{!R.live && (
+		<div class="bg-cobra-yellow">
+			<p class="container-page py-2 text-sm font-medium text-cobra-blue">
+				Draft for committee review. This page isn’t linked from the site yet and prices still need confirming.
+			</p>
+		</div>
+	)}
+
+	<!-- Registration links: above the fold -->
+	<section id="register" class="scroll-mt-4 bg-cobra-blue text-white">
+		<div class="container-page py-8 md:py-10">
+			<p class="text-xs font-medium uppercase tracking-wider text-cobra-yellow">Season {Y} • Registrations open</p>
+			<h1 class="mt-2 text-3xl font-medium leading-tight md:text-4xl">Join the Cobras for {Y}</h1>
+			<p class="mt-3 max-w-3xl text-sm text-white/85">
+				You’ll register on <strong class="font-medium text-white">PlayFootball</strong>, Football Australia’s sign-up
+				system. Pick your link below. The prices here are the <strong class="font-medium text-white">correct prices</strong>
+				you’ll pay at checkout.
+				{R.closesLabel && <> Registrations close <strong class="font-medium text-white">{R.closesLabel}</strong>.</>}
+			</p>
+
+			<nav class="mt-5 flex flex-wrap gap-2 sm:hidden" aria-label="Jump to a registration">
+				{R.players.map((p) => (
+					<a class="rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-white ring-1 ring-inset ring-white/30" href={`#rego-${p.id}`}>{p.label}</a>
+				))}
+				<a class="rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-white ring-1 ring-inset ring-white/30" href="#rego-officials">Volunteers</a>
+			</nav>
+
+			<div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+				{R.players.map((p) => (
+					<div id={`rego-${p.id}`} class="scroll-mt-4 flex flex-col rounded-2xl bg-white p-5 text-slate-900 ring-1 ring-black/5">
+						<p class="kicker">{p.ages}{/^\d/.test(p.ages) ? ' years' : ''}</p>
+						<h2 class="mt-1 text-lg font-medium text-slate-900">{p.label}</h2>
+						<p class="mt-1 text-sm text-slate-600">{p.blurb}</p>
+						<p class="mt-3 text-3xl font-medium text-cobra-blue">
+							{fee(p.fee)} <span class="text-xs font-normal text-slate-500">for the season</span>
+						</p>
+						{p.playFootballPriceDiffers && (
+							<p class="mt-2 rounded-lg bg-cobra-yellow/25 px-3 py-2 text-xs text-slate-800">
+								PlayFootball shows a different price at first. It updates to {fee(p.fee)} at checkout.
+								<a class="font-medium text-cobra-blue underline" href="#price">Why?</a>
+							</p>
+						)}
+						<div class="mt-auto pt-4">
+							<a class="btn-primary w-full justify-between" href={p.url} target="_blank" rel="noopener">
+								<span>Register {p.label.toLowerCase()}</span>
+								<span aria-hidden="true">&#8594;</span>
+							</a>
+						</div>
+					</div>
+				))}
+			</div>
+
+			<div id="rego-officials" class="scroll-mt-4 mt-5 flex flex-wrap items-center gap-2">
+				<span class="mr-1 text-sm font-medium">Coaching, managing or on the committee?</span>
+				{R.officials.map((o) => (
+					<a
+						class="btn ring-1 ring-inset ring-white/40 text-white hover:bg-white/10"
+						href={o.url}
+						target="_blank"
+						rel="noopener"
+					>
+						{o.label} <span aria-hidden="true">&#8594;</span>
+					</a>
+				))}
+			</div>
+			<p class="mt-4 text-xs text-white/70">
+				First time on PlayFootball? <a class="font-medium text-white underline" href="#steps">Read what to expect</a> before you start.
+			</p>
+		</div>
+	</section>
+
+	<section class="container-page py-10">
+		<!-- Price reassurance -->
+		<div id="price" class="scroll-mt-4 rounded-2xl bg-cobra-yellow/20 p-6 ring-1 ring-cobra-yellow">
+			<h2 class="text-xl font-medium text-cobra-blue">Why does PlayFootball show a different price?</h2>
+			<p class="mt-3 max-w-3xl text-sm text-slate-700">
+				When you open a {juniors.map((p) => p.label).join(', ').replace(/, ([^,]*)$/, ' or $1')} registration,
+				PlayFootball’s first page shows a price that <strong class="font-medium">doesn’t match what you’ll actually pay</strong>.
+				That’s normal.
+			</p>
+			<p class="mt-3 max-w-3xl text-sm text-slate-700">
+				PlayFootball only adds the correct <strong class="font-medium">affiliation fees</strong> and the
+				<strong class="font-medium">Metford Cobras club discount</strong> once you’ve entered all the player’s details.
+				At checkout the total updates to the price on this page.
+			</p>
+			<p class="mt-3 max-w-3xl text-sm text-slate-700">
+				If the checkout total still doesn’t match, <strong class="font-medium">don’t pay yet</strong>.
+				<a class="font-medium text-cobra-blue underline" href={withBase('/contact-us')}>Contact us</a> and we’ll sort it out.
+			</p>
+		</div>
+
+		<!-- Steps -->
+		<div id="steps" class="mt-12 scroll-mt-4">
+			<p class="kicker">Step by step</p>
+			<h2 class="mt-1 text-2xl font-medium text-cobra-blue">What to expect on PlayFootball</h2>
+			<ol class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+				{steps.map((s, i) => (
+					<li class="rounded-2xl bg-cobra-blue/5 p-5">
+						<span class="inline-grid h-8 w-8 place-items-center rounded-full bg-cobra-blue text-sm font-medium text-white">{i + 1}</span>
+						<h3 class="mt-3 text-base font-medium text-slate-900">{s.title}</h3>
+						<p class="mt-1 text-sm text-slate-700">{s.text}</p>
+					</li>
+				))}
+			</ol>
+		</div>
+
+		<!-- Fees, included, season, location -->
+		<div class="mt-12 grid gap-4 md:grid-cols-2">
+			<div class="card">
+				<h2 class="text-lg font-medium text-slate-900">{Y} fees</h2>
+				<ul class="mt-3 divide-y divide-black/5">
+					{R.players.map((p) => (
+						<li class="flex items-center justify-between gap-4 py-2 text-sm">
+							<span class="text-slate-700">{p.label} <span class="text-slate-500">· {p.ages}</span></span>
+							<span class="font-medium text-cobra-blue">{fee(p.fee)}</span>
+						</li>
+					))}
+				</ul>
+				<p class="mt-3 text-xs text-slate-500">
+					Includes Football Australia, Northern NSW Football and Hunter Valley Football affiliation fees, and the Cobras club discount.
+				</p>
+			</div>
+
+			<div class="card">
+				<h2 class="text-lg font-medium text-slate-900">What’s included</h2>
+				<ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-slate-700">
+					{R.included.map((item) => <li>{item}</li>)}
+				</ul>
+				<h3 class="mt-5 text-base font-medium text-slate-900">What to bring</h3>
+				<ul class="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">
+					{R.bring.map((item) => <li>{item}</li>)}
+				</ul>
+			</div>
+
+			<div class="card">
+				<h2 class="text-lg font-medium text-slate-900">Season &amp; training</h2>
+				<dl class="mt-3 divide-y divide-black/5 text-sm">
+					{R.season.map((s) => (
+						<div class="grid gap-1 py-2 sm:grid-cols-[9rem_1fr] sm:gap-4">
+							<dt class="font-medium text-slate-900">{s.label}</dt>
+							<dd class="text-slate-700">{s.value}</dd>
+						</div>
+					))}
+				</dl>
+				<p class="mt-3 text-xs text-slate-500">{R.seasonNote}</p>
+			</div>
+
+			<div class="card">
+				<h2 class="text-lg font-medium text-slate-900">Where we play</h2>
+				<p class="mt-3 text-sm font-medium text-slate-900">{SITE.location.groundName}</p>
+				<p class="text-sm text-slate-700">{SITE.location.addressLine}</p>
+				<p class="mt-2 text-sm text-slate-700">Right next to Metford train station.</p>
+				<a
+					class="mt-4 inline-block text-sm font-medium text-cobra-blue"
+					href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${SITE.location.groundName}, ${SITE.location.addressLine}`)}`}
+					target="_blank"
+					rel="noopener"
+				>Open in Google Maps &#8594;</a>
+			</div>
+		</div>
+
+		<!-- About -->
+		<div class="mt-4 card">
+			<h2 class="text-lg font-medium text-slate-900">About the Cobras</h2>
+			<p class="mt-2 max-w-3xl text-sm text-slate-700">
+				Metford Cobras is a club for players and families of all ages and skill levels. We’re not just about football,
+				we’re about fun, friendship, community and personal growth. The club is run by volunteers, so every coach,
+				manager and committee member is a parent or local giving their time.
+			</p>
+			<div class="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm font-medium">
+				<a class="text-cobra-blue" href={withBase('/play-football/junior')}>Junior football &#8594;</a>
+				<a class="text-cobra-blue" href={withBase('/play-football/senior')}>Senior football &#8594;</a>
+				<a class="text-cobra-blue" href={withBase('/club/values')}>Our values &#8594;</a>
+			</div>
+		</div>
+
+		<!-- FAQ -->
+		<div class="mt-12">
+			<p class="kicker">FAQ</p>
+			<h2 class="mt-1 text-2xl font-medium text-cobra-blue">Common questions</h2>
+			<div class="mt-5 space-y-2">
+				{faq.map((f) => (
+					<details class="group rounded-2xl bg-white px-5 ring-1 ring-black/5">
+						<summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-sm font-medium text-slate-900">
+							{f.q}
+							<span aria-hidden="true" class="text-cobra-blue transition group-open:rotate-45">+</span>
+						</summary>
+						<div class="space-y-2 pb-4 text-sm text-slate-700">
+							{f.a.map((para) => <p>{para}</p>)}
+						</div>
+					</details>
+				))}
+			</div>
+		</div>
+
+		<!-- Help + back to top -->
+		<div class="mt-12 rounded-2xl bg-cobra-blue p-6 text-white md:flex md:items-center md:justify-between md:gap-6">
+			<div>
+				<h2 class="text-xl font-medium">Ready to register?</h2>
+				<p class="mt-1 text-sm text-white/85">
+					Questions first? Email <a class="font-medium text-white underline" href={`mailto:${SITE.contact.email}`}>{SITE.contact.email}</a>
+					or call {SITE.contact.phone}.
+				</p>
+			</div>
+			<a class="btn-accent mt-4 shrink-0 md:mt-0" href="#register">Choose my registration &#8593;</a>
+		</div>
+	</section>
+</BaseLayout>

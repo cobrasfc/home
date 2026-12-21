@@ -464,3 +464,77 @@ export const PLAYER_SURVEY_2027 = {
 		{ id: 'over-35s-women', label: 'Over 35s women', range: '35 and over', junior: false }
 	]
 } as const;
+
+// 2027 winter registrations — /register (a briefing page families see before they go to PlayFootball).
+// PlayFootball's first page shows the wrong price for junior products, because it only adds the affiliation fees and
+// the Cobras club discount once every detail is entered. This page shows the correct price and says so.
+export const REGISTRATION_2027 = {
+	year: 2027,
+	// false = draft: a banner says so, the page is hidden from search engines and isn't linked from the menu or
+	// homepage (it still works for anyone with the link). Flip to true to launch.
+	live: false,
+	// e.g. 'Friday 27 February 2027'. Empty = not shown.
+	closesLabel: '',
+	// Correct prices families pay at checkout. null = shows "TBC".
+	// Pre-filled from the committee rego planner's "2027 plan" (public/committee/rego-planner): confirm before launch.
+	players: [
+		{
+			id: 'minis',
+			label: 'Minis',
+			ages: '4 to 7',
+			blurb: 'Small-sided games focused on fun and first skills.',
+			fee: 133,
+			// PlayFootball shows the wrong price for this product until checkout
+			playFootballPriceDiffers: true,
+			url: 'https://registration.playfootball.com.au/participant/product-details/66212846'
+		},
+		{
+			id: 'juniors',
+			label: 'Juniors',
+			ages: '8 to 11',
+			blurb: 'More structure, still fun-first. Boys and girls.',
+			fee: 203,
+			playFootballPriceDiffers: true,
+			url: 'https://registration.playfootball.com.au/participant/product-details/66212848'
+		},
+		{
+			id: 'youth',
+			label: 'Youth',
+			ages: '12 to 18',
+			blurb: 'A pathway for older players, for every ability.',
+			fee: 245,
+			playFootballPriceDiffers: true,
+			url: 'https://registration.playfootball.com.au/participant/product-details/66212849'
+		},
+		{
+			id: 'seniors',
+			label: 'Seniors',
+			ages: 'All age & Over 35s',
+			blurb: "Social men's and women's teams. Beginners welcome.",
+			fee: 370,
+			playFootballPriceDiffers: false,
+			url: 'https://registration.playfootball.com.au/participant/product-details/66212808'
+		}
+	],
+	officials: [
+		{ id: 'coach', label: 'Coach', url: 'https://registration.playfootball.com.au/participant/product-details/66212814' },
+		{ id: 'team-manager', label: 'Team Manager', url: 'https://registration.playfootball.com.au/participant/product-details/66212812' },
+		{ id: 'committee', label: 'Committee Member', url: 'https://registration.playfootball.com.au/participant/product-details/66212813' }
+	],
+	// Season facts. Keep in step with the 2027 survey FAQ (PLAYER_SURVEY_2027.faq) until HVF publishes dates.
+	season: [
+		{ label: 'Season', value: 'Generally April to September' },
+		{ label: 'Junior games', value: 'Saturdays' },
+		{ label: 'Senior games', value: 'Depends on the competition (Friday night to Monday night)' },
+		{ label: 'Training', value: 'Usually once a week, on a Wednesday or Thursday. Times are set in February and March.' }
+	],
+	seasonNote: "Hunter Valley Football hasn't published the 2027 dates yet. We'll share them as soon as they're confirmed.",
+	included: [
+		'A full winter season of games in the Hunter Valley Football competition',
+		'Weekly training with a club coach',
+		'Player insurance through Football Australia',
+		'A club jersey to wear for the season',
+		'New players under 7 get free shin pads and a ball'
+	],
+	bring: ['Football boots', 'Shin pads (compulsory for games and training)', 'Socks and shorts', 'A water bottle']
+} as const;

@@ -1,11 +1,18 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { PLAYER_SURVEY_2027 } from '../site.config';
+import { PLAYER_SURVEY_2027, REGISTRATION_2027 } from '../site.config';
 import { withBase } from '../utils/withBase';
 
-// While the 2027 player survey is live it takes over the hero; otherwise the usual welcome shows.
+// While 2027 registrations (or else the 2027 player survey) are live they take over the hero; otherwise the usual welcome shows.
 const Y = PLAYER_SURVEY_2027.year;
-const hero = PLAYER_SURVEY_2027.live
+const hero = REGISTRATION_2027.live
+	? {
+			kicker: `Season ${REGISTRATION_2027.year} • Metford`,
+			title: `${REGISTRATION_2027.year} registrations are open!`,
+			body: 'Find your PlayFootball link, the correct fees and what to expect when you sign up.',
+			primary: { href: '/register', label: 'Register now →' },
+		}
+	: PLAYER_SURVEY_2027.live
 	? {
 			kicker: `Season ${Y} • Metford`,
 			title: `The Snake Pit is calling in ${Y}.`,
