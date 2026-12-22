@@ -1,7 +1,7 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import RegisterPage from '../src/pages/register.astro';
-import { REGISTRATION_2027 as R } from '../src/site.config';
+import { REGISTRATION_2027 as R, SITE } from '../src/site.config';
 
 // Render /register as it would be built at a given moment.
 async function renderAt(isoTime: string) {
@@ -217,7 +217,7 @@ describe('Active Kids voucher', () => {
 		const faq = section(html, 'Can I use an Active Kids voucher?', '</details>');
 		expect(faq).toContain(comesOff);
 		expect(faq).toContain('All age players aren’t eligible.');
-		expect(section(html, '$50 off with an Active Kids voucher', '</div>')).toContain(comesOff);
+		expect(text(html).split(comesOff)).toHaveLength(2); // said once on the page
 	});
 
 	it.each([lastMinute, dayAfter])('has no later price on a card whose full price is TBC, at %s', async (time) => {
@@ -229,5 +229,116 @@ describe('Active Kids voucher', () => {
 		expect(text(fullPart(minis))).toContain('TBC for the season');
 		expect(html).not.toContain('NaN');
 		expect(voucherPrices(fullPart(card(html, 'juniors')))).toEqual(['$165']);
+	});
+});
+
+describe('short page with details behind a tap', () => {
+	const duringEarlyBird = '2027-01-10T12:00:00+11:00';
+	const afterEarlyBird = '2027-02-13T12:00:00+11:00';
+
+	const decode = (s: string) => s.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&#38;|&amp;/g, '&');
+	// The page's own content, without the shared header and footer (their menus use <details> too)
+	const content = (html: string) => html.slice(html.indexOf('<section id="register"'), html.indexOf('<dialog id="price"'));
+	const closedParts = (html: string) => [...html.matchAll(/<details[^>]*>[\s\S]*?<\/details>/g)].map((m) => m[0]);
+	const count = (haystack: string, needle: string) => haystack.split(needle).length - 1;
+	// One whole card, including what comes after its register button
+	const wholeCard = (html: string, id: string) => {
+		const start = html.indexOf(`<div id="rego-${id}"`);
+		expect(start, `card for ${id}`).toBeGreaterThan(-1);
+		return html.slice(start, html.indexOf('<div id="rego-', start + 1));
+	};
+	// What shows before anything is opened: no closed parts, and only the price block for the current phase
+	const visible = (cardHtml: string, phase: 'early' | 'full') => {
+		expect(isHidden(cardHtml, phase)).toBe(false);
+		const other = phase === 'early'
+			? cardHtml.slice(cardHtml.indexOf('<div class="mt-3" data-phase="full"'), cardHtml.indexOf('</div>', cardHtml.indexOf('data-phase="full"')))
+			: cardHtml.slice(cardHtml.indexOf('<div class="mt-3" data-phase="early"'), cardHtml.indexOf('<div class="mt-3" data-phase="full"'));
+		expect(other).not.toBe('');
+		return cardHtml.replace(other, '').replace(/<details[^>]*>[\s\S]*?<\/details>/g, '');
+	};
+
+	it.each([
+		{ time: duringEarlyBird, phase: 'early' as const },
+		{ time: afterEarlyBird, phase: 'full' as const }
+	])('cards show what people need to choose without opening anything, at $time', async ({ time, phase }) => {
+		const html = content(await renderAt(time));
+		for (const p of R.players) {
+			const shown = visible(wholeCard(html, p.id), phase);
+			const words = decode(text(shown));
+			const price = phase === 'early' ? p.prices.earlyBird : p.prices.full;
+			expect(words).toContain(p.ages);
+			expect(words).toContain(p.blurb);
+			expect(words).toContain(`$${price}`);
+			expect(voucherPrices(shown)[0]).toBe(p.activeKids ? `$${price - R.activeKidsVoucher}` : undefined);
+			expect(words.includes('PlayFootball shows a different price at first')).toBe(p.playFootballPriceDiffers);
+			expect(shown).toContain(`href="${p.url}"`);
+			if (phase === 'early') {
+				expect(savings(shown)).toEqual([`$${p.prices.full - p.prices.earlyBird}`]);
+				expect(words).toContain(`Then $${p.prices.full} after ${R.earlyBird.label}`);
+			}
+		}
+	});
+
+	it('shows volunteer links and contact details without opening anything', async () => {
+		const shown = content(await renderAt(duringEarlyBird)).replace(/<details[^>]*>[\s\S]*?<\/details>/g, '');
+		for (const o of R.officials) expect(shown).toContain(`href="${o.url}"`);
+		expect(shown).toContain(`href="mailto:${SITE.contact.email}"`);
+		expect(shown).toContain(SITE.contact.phone);
+	});
+
+	it('keeps every detail', async () => {
+		const html = content(await renderAt(duringEarlyBird));
+		const words = decode(text(html));
+		for (const p of R.players) {
+			const c = decode(text(closedParts(wholeCard(html, p.id)).join('')));
+			for (const { value, note } of Object.values(p.format.labels)) {
+				expect(c).toContain(text(value)); // text() also evens out non-breaking spaces
+				expect(c).toContain(text(note));
+			}
+			if ('key' in p.format) expect(c).toContain(p.format.key);
+		}
+		for (const item of [...R.included, ...R.additional]) expect(words).toContain(item);
+		for (const s of R.season) {
+			expect(words).toContain(s.label);
+			expect(words).toContain(s.value);
+		}
+		expect(words).toContain(R.seasonNote);
+		expect(html).toContain('https://www.google.com/maps/search/');
+		// Moved here from copy that was cut
+		expect(words).toContain('Cobras club discount taken off');
+		expect(words).toContain('it takes you to the Cobras registration you picked');
+		expect(words).toContain('All our teams are travelling teams');
+	});
+
+	it('explains each thing once', async () => {
+		const html = content(await renderAt(duringEarlyBird));
+		const words = decode(text(html));
+		expect(html).not.toContain('<table');
+		expect(count(words, 'NSW Government Active Kids voucher')).toBe(1);
+		expect(count(words, SITE.location.groundName)).toBe(1);
+		expect(count(words, SITE.location.addressLine)).toBe(1);
+		expect(count(words, 'Log in or sign up')).toBe(1);
+		expect(count(words, 'login screen')).toBe(1);
+	});
+
+	it('uses native controls that start closed and have a label', async () => {
+		const parts = closedParts(content(await renderAt(duringEarlyBird)));
+		expect(parts.length).toBeGreaterThan(R.players.length);
+		for (const part of parts) {
+			expect(part).not.toMatch(/^<details[^>]*\sopen/);
+			const label = part.match(/^<details[^>]*>\s*<summary[^>]*>([\s\S]*?)<\/summary>/)?.[1] ?? '';
+			expect(text(label.replace(/<span aria-hidden[\s\S]*?<\/span>/, ''))).not.toBe('');
+			expect(part).not.toMatch(/\son\w+=/);
+		}
+	});
+
+	it('keeps the targets of existing links', async () => {
+		const html = await renderAt(duringEarlyBird);
+		expect(html).toContain('href="#steps"');
+		// The id is on the closed part itself, so the label is reached with JavaScript off
+		const steps = closedParts(html).find((d) => /^<details[^>]*\sid="steps"/.test(d));
+		expect(steps).toContain('Pick your link');
+		expect(html).toContain('<dialog id="price"');
+		for (const p of [...R.players, { id: 'officials' }]) expect(count(html, `id="rego-${p.id}"`)).toBe(1);
 	});
 });

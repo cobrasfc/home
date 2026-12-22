@@ -1,0 +1,18 @@
+---
+// One tucked-away part of a page: a label that opens and closes its content. Native <details>, so it works by tap,
+// by keyboard and with JavaScript off. The label is at least 44px high (min-h-11) so it's easy to tap.
+interface Props {
+	label: string;
+	id?: string;
+	class?: string;
+}
+const { label, id, class: className } = Astro.props;
+---
+
+<details id={id} class:list={['group scroll-mt-4', className]}>
+	<summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-3 text-sm font-medium text-slate-900 [&::-webkit-details-marker]:hidden">
+		{label}
+		<span aria-hidden="true" class="text-cobra-blue transition group-open:rotate-45">+</span>
+	</summary>
+	<div class="pb-4 text-sm text-slate-700"><slot /></div>
+</details>
