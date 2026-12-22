@@ -37,7 +37,17 @@ function savings(html: string) {
 	return [...html.replace(/<[^>]*>/g, ' ').matchAll(/\bSave\s+(\S+)/g)].map((m) => m[1]);
 }
 
-const originalPrices = R.players.map((p) => ({ ...p.prices }));
+// What a reader sees: tags dropped, whitespace collapsed.
+function text(html: string) {
+	return html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').replace(/ ([,.])/g, '$1').trim();
+}
+
+// The price in each "$X with a(n Active Kids) voucher".
+function voucherPrices(html: string) {
+	return [...text(html).matchAll(/(\S+) with an? (?:Active Kids )?voucher/g)].map((m) => m[1]);
+}
+
+const originalPrices =R.players.map((p) => ({ ...p.prices }));
 
 // Change one group's prices for a single test (afterEach puts them back).
 function setPrices(id: string, prices: { earlyBird?: number | null; full?: number | null }) {
@@ -52,6 +62,12 @@ afterEach(() => {
 describe('registration prices', () => {
 	it.each([...R.players])('$label: early bird is cheaper than full price', ({ prices }) => {
 		expect(prices.earlyBird).toBeLessThan(prices.full);
+	});
+
+	it.each([...R.players])('$label: Active Kids price is the early bird price less the voucher', async ({ id, prices, activeKids }) => {
+		// The config only says who is eligible, so read the price from the card. The first one listed is the early bird's.
+		const c = card(await renderAt('2027-01-10T12:00:00+11:00'), id);
+		expect(voucherPrices(earlyPart(c))[0]).toBe(activeKids ? `$${prices.earlyBird - R.activeKidsVoucher}` : undefined);
 	});
 });
 
@@ -156,12 +172,7 @@ describe('Active Kids voucher', () => {
 		{ id: 'youth', early: '$195', full: '$265', fullWithVoucher: '$215' }
 	];
 
-	// What a reader sees: tags dropped, whitespace collapsed.
-	const text = (html: string) => html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').replace(/ ([,.])/g, '$1').trim();
 	const fullPart = (cardHtml: string) => cardHtml.slice(cardHtml.indexOf('data-phase="full"'));
-	// The price in each "$X with a(n Active Kids) voucher".
-	const voucherPrices = (html: string) =>
-		[...text(html).matchAll(/(\S+) with an? (?:Active Kids )?voucher/g)].map((m) => m[1]);
 	const section = (html: string, from: string, to: string) => {
 		const start = html.indexOf(from);
 		expect(start, from).toBeGreaterThan(-1);
