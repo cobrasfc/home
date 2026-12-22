@@ -25,9 +25,16 @@ const increaseNote = increases.size === 1 && increase != null
 	? `All prices go up by ${fee(increase)} after ${EB.label}.`
 	: `Early bird prices end on ${EB.label}. Full prices apply from the next day.`;
 const activeKidsAges = R.players.filter((p) => p.activeKids).map((p) => p.label);
-const juniors = R.players.filter((p) => p.playFootballPriceDiffers);
+// e.g. 'Minis, Juniors and Youth'
+const higherFirstGroups = new Intl.ListFormat('en-AU').format(R.players.filter((p) => p.playFootballPriceDiffers).map((p) => p.label));
 
-// Used in step 4 and the price pop-up. "Than the price without it" keeps it right whether or not the voucher switch is on,
+// Why PlayFootball's first price is different. Shared by the price pop-up and the first FAQ answer, so they always agree.
+// It names the groups because seniors can read both, and their price isn't different.
+const higherFirst = `For ${higherFirstGroups}, the first price you see will be higher than ours, and it will come down at checkout.`;
+const higherReason = 'This is because PlayFootball does not apply the correct affiliation fees or discounts until all of your details have been entered.';
+const checkoutMatches = 'At checkout, the fees will adjust to match what you have been quoted by Metford Cobras.';
+
+// Used in step 4, the price pop-up and the first FAQ answer. "Than the price without it" keeps it right whether or not the voucher switch is on,
 // because with it on the cards already have the voucher taken off.
 const voucherTotal = `With an Active Kids voucher, the total is $${R.activeKidsVoucher} less than the price without it.`;
 const continueLabel = 'Continue to PlayFootball';
@@ -44,7 +51,9 @@ const faq = [
 	{
 		q: 'PlayFootball shows a different price. Which one is right?',
 		a: [
-			'The price on this page. PlayFootball only adds the correct affiliation fees and the Cobras club discount once all the player’s details are entered, so the total updates at checkout.',
+			`The price on this page. ${higherFirst}`,
+			`${higherReason} ${checkoutMatches}`,
+			voucherTotal,
 			'If the checkout total still doesn’t match, don’t pay. Contact us and we’ll sort it out.'
 		]
 	},
@@ -298,19 +307,15 @@ const rowClass = 'rounded-2xl bg-white px-5 ring-1 ring-black/5';
 		<div class="p-6">
 			<h2 id="price-title" tabindex="-1" autofocus class="text-xl font-medium text-cobra-blue outline-none">PlayFootball shows a different price at first</h2>
 			<p class="mt-3 text-sm text-slate-700">
-				When you open a {juniors.map((p) => p.label).join(', ').replace(/, ([^,]*)$/, ' or $1')} registration,
-				PlayFootball’s first page shows a price that <strong class="font-medium">doesn’t match what you’ll actually pay</strong>.
-				That’s normal.
+				As you continue your registration on PlayFootball, the quoted fees will not match what is advertised by Metford
+				Cobras. {higherFirst}
 			</p>
+			<p class="mt-3 text-sm text-slate-700">{higherReason} {checkoutMatches}</p>
 			<p class="mt-3 text-sm text-slate-700">
-				PlayFootball only adds the correct <strong class="font-medium">affiliation fees</strong> and the
-				<strong class="font-medium">Metford Cobras club discount</strong> once you’ve entered all the player’s details.
-				At checkout the total updates to the price on this page. {voucherTotal}
+				<a class="font-medium text-cobra-blue underline" href={withBase('/contact-us')}>Contact us</a> if you need additional
+				support with registration.
 			</p>
-			<p class="mt-3 text-sm text-slate-700">
-				If the checkout total still doesn’t match, <strong class="font-medium">don’t pay yet</strong>.
-				<a class="font-medium text-cobra-blue underline" href={withBase('/contact-us')}>Contact us</a> and we’ll sort it out.
-			</p>
+			<p class="mt-3 text-sm text-slate-700">{voucherTotal}</p>
 			<form method="dialog" class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
 				<button class="btn-secondary min-h-11">Close</button>
 				<a class="btn-primary min-h-11" target="_blank" rel="noopener" data-continue hidden>{continueLabel}</a>
