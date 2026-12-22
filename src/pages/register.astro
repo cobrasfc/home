@@ -111,9 +111,13 @@ const faq = [
 			<script is:inline>
 				// Runs here rather than at the bottom so the cards don't jump down after they've been drawn.
 				(() => {
-					const group = (new URLSearchParams(location.search).get('group') ?? '').trim().toLowerCase();
+					const params = new URLSearchParams(location.search);
+					const group = (params.get('group') ?? '').trim().toLowerCase();
+					// Coaches and schools can add their name to the link, e.g. ?group=juniors&from=Coach%20Sam
+					const from = params.get('from');
 					document.querySelectorAll('[data-group-notice]').forEach((el) => {
 						el.hidden = el.getAttribute('data-group-notice') !== group;
+						if (from && !el.hidden) el.firstElementChild.insertAdjacentHTML('afterbegin', `${from} sent you this link. `);
 					});
 				})();
 			</script>
