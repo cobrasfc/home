@@ -70,6 +70,7 @@ function pricesShown(html: string) {
 	return text(shown(html)).replace(/Save \$\d+|Includes \$\d+/g, '').match(/\$\d+|TBC/g) ?? [];
 }
 
+const originalVoucher = R.activeKidsVoucher;
 const originalPrices =R.players.map((p) => ({ ...p.prices }));
 
 // Change one group's prices for a single test (afterEach puts them back).
@@ -80,6 +81,7 @@ function setPrices(id: string, prices: { earlyBird?: number | null; full?: numbe
 afterEach(() => {
 	vi.useRealTimers();
 	R.players.forEach((p, i) => Object.assign(p.prices, originalPrices[i]));
+	Object.assign(R, { activeKidsVoucher: originalVoucher });
 });
 
 describe('registration prices', () => {
@@ -339,10 +341,41 @@ describe('PlayFootball price pop-up', () => {
 		expect(text(popUp)).toContain('PlayFootball shows a different price at first');
 		expect(text(popUp)).toContain('At checkout the total updates to the price on this page.');
 		const button = popUp.match(/<a [^>]*data-continue[^>]*>([^<]*)/);
-		expect(button?.[1].trim()).toBe('Continue to Playfootball');
+		expect(button?.[1].trim()).toBe('Continue to PlayFootball');
 		expect(button?.[0]).toMatch(/\shidden[\s=>]/);
 		expect(button?.[0]).toContain('target="_blank"');
 		expect(button?.[0]).not.toContain('href');
+	});
+});
+
+describe('checkout wording', () => {
+	const during = '2027-01-10T12:00:00+11:00';
+	const popUp = (html: string) => text(html.slice(html.indexOf('<dialog id="price"'), html.indexOf('</dialog>')));
+	// The text of one PlayFootball step, from its title to the end of its list item
+	const step = (html: string, title: string) => {
+		const start = html.indexOf(title);
+		expect(start, title).toBeGreaterThan(-1);
+		return text(html.slice(start, html.indexOf('</li>', start)));
+	};
+
+	it.each([50, 40])('gives the voucher exception in the pop-up and step 4, for a $%i voucher', async (amount) => {
+		Object.assign(R, { activeKidsVoucher: amount });
+		const html = await renderAt(during);
+		// "Than the price without it", so it's right when the cards already have the voucher taken off
+		const exception = `With an Active Kids voucher, the total is $${amount} less than the price without it.`;
+		expect(step(html, 'Check the total')).toContain(exception);
+		expect(popUp(html)).toContain(exception);
+		expect(popUp(html).indexOf(exception)).toBeLessThan(popUp(html).indexOf('don’t pay yet'));
+	});
+
+	it('mentions the pop-up in step 1 only as something that may appear', async () => {
+		const first = step(await renderAt(during), 'Pick your link');
+		expect(first).toContain('If a note about prices pops up, read it, then choose “Continue to PlayFootball”.');
+		expect(first).toContain('PlayFootball opens in a new tab.');
+	});
+
+	it('spells PlayFootball the same way everywhere', async () => {
+		expect(text(await renderAt(during))).not.toContain('Playfootball');
 	});
 });
 

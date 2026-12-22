@@ -27,11 +27,16 @@ const increaseNote = increases.size === 1 && increase != null
 const activeKidsAges = R.players.filter((p) => p.activeKids).map((p) => p.label);
 const juniors = R.players.filter((p) => p.playFootballPriceDiffers);
 
+// Used in step 4 and the price pop-up. "Than the price without it" keeps it right whether or not the voucher switch is on,
+// because with it on the cards already have the voucher taken off.
+const voucherTotal = `With an Active Kids voucher, the total is $${R.activeKidsVoucher} less than the price without it.`;
+const continueLabel = 'Continue to PlayFootball';
+
 const steps = [
-	{ title: 'Pick your link', text: 'Choose the age group (or volunteer role) at the top of this page. It opens PlayFootball in a new tab.' },
+	{ title: 'Pick your link', text: `Choose the age group (or volunteer role) at the top of this page. If a note about prices pops up, read it, then choose “${continueLabel}”. PlayFootball opens in a new tab.` },
 	{ title: 'Log in or sign up', text: "The link opens on a PlayFootball login screen with no Cobras branding. That's expected. Log in, or create a free account, and it takes you to the Cobras registration you picked. Parents use their own email and add the child as a participant." },
 	{ title: 'Enter the details', text: 'Have an emergency contact and a photo of the player ready (an ordinary photo, not an ID document), plus your Active Kids voucher if you have one.' },
-	{ title: 'Check the total', text: 'PlayFootball updates the price at checkout. The total should match the price on this page.' },
+	{ title: 'Check the total', text: `PlayFootball updates the price at checkout. The total should match the price on this page. ${voucherTotal}` },
 	{ title: 'Pay and you’re in', text: "You'll get a confirmation email. We'll be in touch about teams and training." }
 ];
 
@@ -300,7 +305,7 @@ const rowClass = 'rounded-2xl bg-white px-5 ring-1 ring-black/5';
 			<p class="mt-3 text-sm text-slate-700">
 				PlayFootball only adds the correct <strong class="font-medium">affiliation fees</strong> and the
 				<strong class="font-medium">Metford Cobras club discount</strong> once you’ve entered all the player’s details.
-				At checkout the total updates to the price on this page.
+				At checkout the total updates to the price on this page. {voucherTotal}
 			</p>
 			<p class="mt-3 text-sm text-slate-700">
 				If the checkout total still doesn’t match, <strong class="font-medium">don’t pay yet</strong>.
@@ -308,7 +313,7 @@ const rowClass = 'rounded-2xl bg-white px-5 ring-1 ring-black/5';
 			</p>
 			<form method="dialog" class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
 				<button class="btn-secondary min-h-11">Close</button>
-				<a class="btn-primary min-h-11" target="_blank" rel="noopener" data-continue hidden>Continue to Playfootball</a>
+				<a class="btn-primary min-h-11" target="_blank" rel="noopener" data-continue hidden>{continueLabel}</a>
 			</form>
 		</div>
 	</dialog>
