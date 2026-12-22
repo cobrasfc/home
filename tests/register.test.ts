@@ -23,8 +23,30 @@ function isHidden(cardHtml: string, phase: 'early' | 'full') {
 	return /\shidden(?=[\s=>])/.test(tag);
 }
 
+// The early bird part of a card: from its opening tag to where the full price part starts.
+function earlyPart(cardHtml: string) {
+	const start = cardHtml.indexOf('data-phase="early"');
+	const end = cardHtml.indexOf('data-phase="full"');
+	expect(start, 'early bird part').toBeGreaterThan(-1);
+	expect(end, 'full price part').toBeGreaterThan(start);
+	return cardHtml.slice(start, end);
+}
+
+// Every "Save ..." amount in some HTML, e.g. ['$20']. Tags are dropped so the markup around it doesn't matter.
+function savings(html: string) {
+	return [...html.replace(/<[^>]*>/g, ' ').matchAll(/\bSave\s+(\S+)/g)].map((m) => m[1]);
+}
+
+const originalPrices = R.players.map((p) => ({ ...p.prices }));
+
+// Change one group's prices for a single test (afterEach puts them back).
+function setPrices(id: string, prices: { earlyBird?: number | null; full?: number | null }) {
+	Object.assign(R.players.find((p) => p.id === id)!.prices, prices);
+}
+
 afterEach(() => {
 	vi.useRealTimers();
+	R.players.forEach((p, i) => Object.assign(p.prices, originalPrices[i]));
 });
 
 describe('registration prices', () => {
@@ -77,5 +99,54 @@ describe('/register page', () => {
 			expect(isHidden(card(html, p.id), 'early')).toBe(true);
 			expect(isHidden(card(html, p.id), 'full')).toBe(false);
 		}
+	});
+});
+
+describe('early bird saving', () => {
+	const duringEarlyBird = '2027-01-10T12:00:00+11:00';
+
+	it('shows on every card, in the visible early bird part', async () => {
+		const html = await renderAt(duringEarlyBird);
+		for (const p of R.players) {
+			const c = card(html, p.id);
+			expect(isHidden(c, 'early')).toBe(false);
+			expect(savings(earlyPart(c))).toEqual([`$${p.prices.full - p.prices.earlyBird}`]);
+		}
+	});
+
+	it('follows the configured prices', async () => {
+		setPrices('minis', { earlyBird: 125, full: 155 });
+		const html = await renderAt(duringEarlyBird);
+		expect(savings(card(html, 'minis'))).toEqual(['$30']);
+		for (const p of R.players.filter((p) => p.id !== 'minis')) {
+			expect(savings(card(html, p.id))).toEqual([`$${p.prices.full - p.prices.earlyBird}`]);
+		}
+	});
+
+	it.each([
+		{ time: '2027-02-12T23:59:00+11:00', hidden: false },
+		{ time: '2027-02-13T00:00:00+11:00', hidden: true }
+	])('is in the early bird part of the card at $time (hidden: $hidden)', async ({ time, hidden }) => {
+		const html = await renderAt(time);
+		for (const p of R.players) {
+			const c = card(html, p.id);
+			expect(isHidden(c, 'early')).toBe(hidden);
+			// Once, and only in the early bird part, so it always hides along with the early bird price
+			expect(savings(earlyPart(c))).toHaveLength(1);
+			expect(savings(c)).toHaveLength(1);
+		}
+	});
+
+	it.each([
+		{ problem: 'the early bird price is TBC', prices: { earlyBird: null } },
+		{ problem: 'the full price is TBC', prices: { full: null } },
+		{ problem: 'both prices are the same', prices: { earlyBird: 145, full: 145 } },
+		{ problem: 'the full price is lower', prices: { earlyBird: 145, full: 125 } }
+	])('is left off when $problem', async ({ prices }) => {
+		setPrices('minis', prices);
+		const html = await renderAt(duringEarlyBird);
+		expect(savings(card(html, 'minis'))).toEqual([]);
+		expect(card(html, 'minis')).not.toContain('NaN');
+		expect(savings(card(html, 'juniors'))).toHaveLength(1);
 	});
 });

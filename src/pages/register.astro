@@ -6,6 +6,9 @@ import { withBase } from '../utils/withBase';
 
 const Y = R.year;
 const fee = (n: number | null) => (n == null ? 'TBC' : `$${n}`);
+// What registering during the early bird saves. null (nothing shown) if a price is TBC or there is no saving.
+const earlyBirdSaving = ({ earlyBird, full }: { earlyBird: number | null; full: number | null }) =>
+	earlyBird != null && full != null && full > earlyBird ? full - earlyBird : null;
 const EB = R.earlyBird;
 // Early bird runs to the end of its last day, Sydney time (AEDT in February). The build picks the starting view;
 // a small script below switches it in the browser once the early bird ends, so no rebuild is needed.
@@ -123,7 +126,12 @@ const faq = [
 						<p class="mt-1 text-sm text-slate-600">{p.blurb}</p>
 						<div class="mt-3" data-phase="early" hidden={!early}>
 							<p class="text-xs font-medium text-slate-600">Early bird until {EB.label}</p>
-							<p class="text-3xl font-medium text-cobra-blue">{fee(p.prices.earlyBird)}</p>
+							<div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+								<p class="text-3xl font-medium text-cobra-blue">{fee(p.prices.earlyBird)}</p>
+								{earlyBirdSaving(p.prices) != null && (
+									<p class="whitespace-nowrap rounded-full bg-cobra-yellow px-3 py-1 text-sm font-medium text-cobra-blue">Save {fee(earlyBirdSaving(p.prices))}</p>
+								)}
+							</div>
 							{p.prices.activeKids != null && (
 								<p class="mt-1 text-sm text-slate-700">
 									<strong class="font-medium text-cobra-blue">{fee(p.prices.activeKids)}</strong> with an Active Kids voucher
