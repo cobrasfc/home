@@ -1,0 +1,4 @@
+src/data/gala-day-clubs.ts error ts(2322): Type '{ name: string; association: string; }[]' is not assignable to type 'GalaDayClub[]'.
+src/summer-soccer/admin/TeamsData.astro error ts(2339): Property 'schedulePath' does not exist on type 'Props'.
+src/summer-soccer/pages/AdminPage.astro error ts(2322): Type '{ data: any; schedulePath: string; }' is not assignable to type 'IntrinsicAttributes & Props'.
+src/summer-soccer/pages/AdminPage.astro error ts(7006): Parameter 't' implicitly has an 'any' type.

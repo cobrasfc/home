@@ -6,7 +6,9 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "test": "vitest run",
+    "lint": "node scripts/lint.mjs"
   },
   "dependencies": {
     "@fontsource/baskervville": "^5.2.9",
@@ -14,5 +16,11 @@
     "@tailwindcss/vite": "^4.1.18",
     "astro": "^5.16.5",
     "tailwindcss": "^4.1.18"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.6",
+    "@astrojs/language-server": "^2.16.2",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
   }
 }
