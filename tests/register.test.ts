@@ -79,3 +79,67 @@ describe('/register page', () => {
 		}
 	});
 });
+
+describe('shared links that name an age group', () => {
+	const duringEarlyBird = '2027-01-10T12:00:00+11:00';
+
+	// Every notice in the built page: which group it's for, where it goes, whether it starts hidden, and its words.
+	function notices(html: string) {
+		return [...html.matchAll(/<a\b([^>]*\sdata-group-notice="([^"]*)"[^>]*)>([\s\S]*?)<\/a>/g)].map(([, attrs, id, body]) => ({
+			id,
+			href: attrs.match(/\shref="([^"]*)"/)?.[1],
+			hidden: /\shidden(?=[\s=]|$)/.test(attrs),
+			text: body.replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim()
+		}));
+	}
+
+	// Run the page's own notice script against a given address, and return the ids of the notices left showing.
+	function shownAt(html: string, search: string) {
+		const script = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]).find((s) => s.includes('data-group-notice'));
+		expect(script, 'notice script').toBeDefined();
+		const elements = notices(html).map((n) => ({ id: n.id, hidden: n.hidden, getAttribute: () => n.id }));
+		new Function('location', 'document', script ?? '')({ search }, { querySelectorAll: () => elements });
+		return elements.filter((el) => !el.hidden).map((el) => el.id);
+	}
+
+	it('has one notice per player group, naming its label and ages and going to its card', async () => {
+		const html = await renderAt(duringEarlyBird);
+		const all = notices(html);
+		expect(all.map((n) => n.id)).toEqual(R.players.map((p) => p.id));
+		R.players.forEach((p, i) => {
+			expect(all[i].text).toContain(`Looking for ${p.label} (${p.ages}`);
+			expect(all[i].text).toContain(`Go to the ${p.label} card`);
+			expect(all[i].text).not.toContain('$');
+			for (const other of R.players) if (other !== p) expect(all[i].text).not.toContain(other.label);
+			expect(all[i].href).toBe(`#rego-${p.id}`);
+			expect(html.split(`id="rego-${p.id}"`)).toHaveLength(2);
+			expect(html.indexOf(`data-group-notice="${p.id}"`)).toBeLessThan(html.indexOf('<h1'));
+		});
+	});
+
+	it('keeps every notice hidden in the built page, for visitors without JavaScript', async () => {
+		const all = notices(await renderAt(duringEarlyBird));
+		expect(all).toHaveLength(R.players.length);
+		expect(all.every((n) => n.hidden)).toBe(true);
+	});
+
+	it.each([...R.players])('?group=$id shows only that notice, in both price states', async ({ id }) => {
+		for (const time of [duringEarlyBird, '2027-02-13T00:01:00+11:00']) {
+			expect(shownAt(await renderAt(time), `?group=${id}`)).toEqual([id]);
+		}
+	});
+
+	it.each(['?group=Juniors', '?group=%20juniors%20', '?fbclid=abc&group=juniors', '?group=juniors&group=minis'])(
+		'%s shows the Juniors notice',
+		async (search) => {
+			expect(shownAt(await renderAt(duringEarlyBird), search)).toEqual(['juniors']);
+		}
+	);
+
+	it.each(['', '?group=', '?group=u9', '?group=junior', '?group=coach', '?group=<b>hi</b>', '?group=&group=juniors'])(
+		'"%s" shows no notice',
+		async (search) => {
+			expect(shownAt(await renderAt(duringEarlyBird), search)).toEqual([]);
+		}
+	);
+});

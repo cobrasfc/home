@@ -6,6 +6,7 @@ import { withBase } from '../utils/withBase';
 
 const Y = R.year;
 const fee = (n: number | null) => (n == null ? 'TBC' : `$${n}`);
+const agesLabel = (ages: string) => (/^\d/.test(ages) ? `${ages} years` : ages);
 const EB = R.earlyBird;
 // Early bird runs to the end of its last day, Sydney time (AEDT in February). The build picks the starting view;
 // a small script below switches it in the browser once the early bird ends, so no rebuild is needed.
@@ -99,6 +100,23 @@ const faq = [
 	<!-- Registration links: above the fold -->
 	<section id="register" class="scroll-mt-4 bg-cobra-blue text-white">
 		<div class="container-page py-8 md:py-10">
+			<!-- Shared links such as /register?group=juniors (any player id) show that group's notice. All start hidden, so
+			     the page is unchanged without JavaScript. -->
+			{R.players.map((p) => (
+				<a class="btn-accent mb-5 flex min-h-11 justify-between sm:w-fit" href={`#rego-${p.id}`} data-group-notice={p.id} hidden>
+					<span>Looking for {p.label} ({agesLabel(p.ages)})? <span class="underline">Go to the {p.label} card</span></span>
+					<span aria-hidden="true">&#8595;</span>
+				</a>
+			))}
+			<script is:inline>
+				// Runs here rather than at the bottom so the cards don't jump down after they've been drawn.
+				(() => {
+					const group = (new URLSearchParams(location.search).get('group') ?? '').trim().toLowerCase();
+					document.querySelectorAll('[data-group-notice]').forEach((el) => {
+						el.hidden = el.getAttribute('data-group-notice') !== group;
+					});
+				})();
+			</script>
 			<p class="text-xs font-medium uppercase tracking-wider text-cobra-yellow">Season {Y} • Registrations open 1 January {Y}</p>
 			<h1 class="mt-2 text-3xl font-medium leading-tight md:text-4xl">Join the Cobras for {Y}</h1>
 			<p class="mt-3 max-w-3xl text-sm text-white/85">
@@ -118,7 +136,7 @@ const faq = [
 			<div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
 				{R.players.map((p) => (
 					<div id={`rego-${p.id}`} class="scroll-mt-4 flex flex-col rounded-2xl bg-white p-5 text-slate-900 ring-1 ring-black/5">
-						<p class="kicker">{p.ages}{/^\d/.test(p.ages) ? ' years' : ''}</p>
+						<p class="kicker">{agesLabel(p.ages)}</p>
 						<h2 class="mt-1 text-lg font-medium text-slate-900">{p.label}</h2>
 						<p class="mt-1 text-sm text-slate-600">{p.blurb}</p>
 						<div class="mt-3" data-phase="early" hidden={!early}>
