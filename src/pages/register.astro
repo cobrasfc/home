@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Disclosure from '../components/Disclosure.astro';
 import FormatPictographs from '../components/FormatPictographs.astro';
 import { REGISTRATION_2027 as R, SITE } from '../site.config';
 import { withBase } from '../utils/withBase';
@@ -17,19 +18,25 @@ const EB = R.earlyBird;
 // a small script below switches it in the browser once the early bird ends, so no rebuild is needed.
 const earlyBirdEndsAt = new Date(`${EB.lastDay}T23:59:59+11:00`);
 const early = Date.now() <= earlyBirdEndsAt.getTime();
-const fullFrom = new Date(`${EB.lastDay}T12:00:00Z`);
-fullFrom.setUTCDate(fullFrom.getUTCDate() + 1);
-const fullFromLabel = fullFrom.toLocaleDateString('en-AU', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+// The note under the cards. It only names an amount when every group's price goes up by that same amount.
+const increases = new Set(R.players.map((p) => earlyBirdSaving(p.prices)));
+const [increase] = increases;
+const increaseNote = increases.size === 1 && increase != null
+	? `All prices go up by ${fee(increase)} after ${EB.label}.`
+	: `Early bird prices end on ${EB.label}. Full prices apply from the next day.`;
 const activeKidsAges = R.players.filter((p) => p.activeKids).map((p) => p.label);
-// Used in the voucher box and the FAQ. True before and after the early bird ends, so it never needs switching.
-const voucherComesOff = `The $${R.activeKidsVoucher} comes off the early bird price or, after ${EB.label}, the full price.`;
 const juniors = R.players.filter((p) => p.playFootballPriceDiffers);
 
+// Used in step 4 and the price pop-up. "Than the price without it" keeps it right whether or not the voucher switch is on,
+// because with it on the cards already have the voucher taken off.
+const voucherTotal = `With an Active Kids voucher, the total is $${R.activeKidsVoucher} less than the price without it.`;
+const continueLabel = 'Continue to PlayFootball';
+
 const steps = [
-	{ title: 'Pick your link', text: 'Choose the age group (or volunteer role) at the top of this page. It opens PlayFootball in a new tab.' },
-	{ title: 'Log in or sign up', text: "The link opens on a PlayFootball login screen with no Cobras branding. That's expected. Log in, or create a free account. Parents use their own email and add the child as a participant." },
+	{ title: 'Pick your link', text: `Choose the age group (or volunteer role) at the top of this page. If a note about prices pops up, read it, then choose “${continueLabel}”. PlayFootball opens in a new tab.` },
+	{ title: 'Log in or sign up', text: "The link opens on a PlayFootball login screen with no Cobras branding. That's expected. Log in, or create a free account, and it takes you to the Cobras registration you picked. Parents use their own email and add the child as a participant." },
 	{ title: 'Enter the details', text: 'Have an emergency contact and a photo of the player ready (an ordinary photo, not an ID document), plus your Active Kids voucher if you have one.' },
-	{ title: 'Check the total', text: 'At checkout the price updates to include affiliation fees and the Cobras club discount. It should match this page.' },
+	{ title: 'Check the total', text: `PlayFootball updates the price at checkout. The total should match the price on this page. ${voucherTotal}` },
 	{ title: 'Pay and you’re in', text: "You'll get a confirmation email. We'll be in touch about teams and training." }
 ];
 
@@ -42,10 +49,6 @@ const faq = [
 		]
 	},
 	{
-		q: 'The link goes straight to a login page. Is that right?',
-		a: ['Yes. PlayFootball asks you to log in or create a free account first, then takes you to the Metford Cobras registration you picked.']
-	},
-	{
 		q: 'I played last year. Do I need to register again?',
 		a: ['Yes, everyone registers each season. Log in with your existing PlayFootball account and most of your details will already be there.']
 	},
@@ -56,19 +59,15 @@ const faq = [
 	{
 		q: 'What is the early bird price?',
 		a: [
-			`Register by ${EB.label} to pay the early bird price, which is lower than the full price for every age group. From the next day, the full price applies.`
+			`The early bird price is for registrations up to ${EB.label}, and is lower than the full price for every age group. From the next day, the full price applies.`
 		]
 	},
 	{
 		q: 'Can I use an Active Kids voucher?',
 		a: [
-			`Yes. ${activeKidsAges.join(', ').replace(/, ([^,]*)$/, ' and $1')} players can use a $${R.activeKidsVoucher} NSW Government Active Kids voucher. ${voucherComesOff} All age players aren’t eligible.`,
+			`Yes. ${activeKidsAges.join(', ').replace(/, ([^,]*)$/, ' and $1')} players can use a $${R.activeKidsVoucher} NSW Government Active Kids voucher. The $${R.activeKidsVoucher} comes off the early bird price or, after ${EB.label}, the full price. All age players aren’t eligible.`,
 			'Have your voucher details ready when you register on PlayFootball.'
 		]
-	},
-	{
-		q: 'Which age group is my child in?',
-		a: ['Minis are 5 to 7, Juniors 8 to 11 and Youth 12 to 18. If you’re not sure which link to use, contact us before you register.']
 	},
 	{
 		q: 'Can my child play with their friends?',
@@ -80,15 +79,10 @@ const faq = [
 	{
 		q: 'Do I need any experience?',
 		a: ['No. Every age group, seniors included, welcomes people trying football for the first time. We play in community competitions where the focus is on fun and sportsmanship.']
-	},
-	{
-		q: 'Where do we play?',
-		a: [
-			`Our home ground is ${SITE.location.groundName} on Schanck Drive, Metford, right next to Metford train station.`,
-			'All our teams are travelling teams. They play about half the season at home and half away: juniors around the Hunter, seniors around the Hunter and Lake Macquarie.'
-		]
 	}
 ];
+
+const rowClass = 'rounded-2xl bg-white px-5 ring-1 ring-black/5';
 ---
 
 <BaseLayout
@@ -123,46 +117,54 @@ const faq = [
 				<a class="rounded-full bg-white/10 px-3 py-1.5 text-xs font-medium text-white ring-1 ring-inset ring-white/30" href="#rego-officials">Volunteers</a>
 			</nav>
 
-			<div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+			<!-- Hidden until the script below runs, because it does nothing without JavaScript. autocomplete="off" stops browsers
+			     turning it back on after a reload, when the cards are back to normal prices. -->
+			<label class="mt-5 flex min-h-11 w-fit cursor-pointer items-center gap-3 text-sm font-medium" data-voucher-switch hidden>
+				<input
+					type="checkbox"
+					role="switch"
+					autocomplete="off"
+					class="relative h-6 w-11 shrink-0 cursor-pointer appearance-none rounded-full bg-white/30 ring-1 ring-inset ring-white/60 transition before:absolute before:left-1 before:top-1 before:h-4 before:w-4 before:rounded-full before:bg-white before:transition checked:bg-cobra-yellow checked:before:translate-x-5 checked:before:bg-cobra-blue forced-colors:appearance-auto"
+				/>
+				Show pricing with Active Kids Voucher applied
+			</label>
+
+			<div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
 				{R.players.map((p) => (
 					<div id={`rego-${p.id}`} class="scroll-mt-4 flex flex-col rounded-2xl bg-white p-5 text-slate-900 ring-1 ring-black/5">
 						<p class="kicker">{p.ages}{/^\d/.test(p.ages) ? ' years' : ''}</p>
 						<h2 class="mt-1 text-lg font-medium text-slate-900">{p.label}</h2>
 						<p class="mt-1 text-sm text-slate-600">{p.blurb}</p>
-						<div class="mt-3" data-phase="early" hidden={!early}>
-							<p class="text-xs font-medium text-slate-600">Early bird until {EB.label}</p>
-							<div class="flex flex-wrap items-center gap-x-3 gap-y-1">
-								<p class="text-3xl font-medium text-cobra-blue">{fee(p.prices.earlyBird)}</p>
-								{earlyBirdSaving(p.prices) != null && (
-									<p class="whitespace-nowrap rounded-full bg-cobra-yellow px-3 py-1 text-sm font-medium text-cobra-blue">Save {fee(earlyBirdSaving(p.prices))}</p>
+						{/* data-voucher parts swap when the voucher switch is used */}
+						{([
+							{ phase: 'early', price: p.prices.earlyBird, shown: early },
+							{ phase: 'full', price: p.prices.full, shown: !early }
+						] as const).map(({ phase, price, shown }) => (
+							<div class="mt-3" data-phase={phase} hidden={!shown}>
+								{phase === 'early' && <p class="text-xs font-medium text-slate-600">Early bird until {EB.label}</p>}
+								<div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+									<p class="text-3xl font-medium text-cobra-blue">
+										{withVoucher(p, price) == null ? fee(price) : (
+											<><span data-voucher="off">{fee(price)}</span><span data-voucher="on" hidden>{fee(withVoucher(p, price))}</span></>
+										)}
+										{phase === 'full' && <span class="text-xs font-normal text-slate-500">for the season</span>}
+									</p>
+									{phase === 'early' && earlyBirdSaving(p.prices) != null && (
+										<p class="whitespace-nowrap rounded-full bg-cobra-yellow px-3 py-1 text-sm font-medium text-cobra-blue">Save {fee(earlyBirdSaving(p.prices))}</p>
+									)}
+								</div>
+								{withVoucher(p, price) != null && (
+									<p class="mt-1 text-xs text-slate-600" data-voucher="on" hidden>Includes ${R.activeKidsVoucher} Active Kids voucher</p>
+								)}
+								{!p.activeKids && (
+									<p class="mt-1 text-xs text-slate-600" data-voucher="on" hidden>Active Kids voucher doesn’t apply</p>
 								)}
 							</div>
-							{withVoucher(p, p.prices.earlyBird) != null && (
-								<p class="mt-1 text-sm text-slate-700">
-									<strong class="font-medium text-cobra-blue">{fee(withVoucher(p, p.prices.earlyBird))}</strong> with an Active Kids voucher
-								</p>
-							)}
-							<p class="mt-1 text-xs text-slate-500">Then {fee(p.prices.full)} after {EB.label}{withVoucher(p, p.prices.full) != null && <>, or {fee(withVoucher(p, p.prices.full))} with a voucher</>}</p>
-						</div>
-						<div class="mt-3" data-phase="full" hidden={early}>
-							<p class="text-3xl font-medium text-cobra-blue">
-								{fee(p.prices.full)} <span class="text-xs font-normal text-slate-500">for the season</span>
-							</p>
-							{withVoucher(p, p.prices.full) != null && (
-								<p class="mt-1 text-sm text-slate-700">
-									<strong class="font-medium text-cobra-blue">{fee(withVoucher(p, p.prices.full))}</strong> with an Active Kids voucher
-								</p>
-							)}
-						</div>
-						{p.playFootballPriceDiffers && (
-							<p class="mt-2 rounded-lg bg-cobra-yellow/25 px-3 py-2 text-xs text-slate-800">
-								PlayFootball shows a different price at first. It updates to the price shown here at checkout.
-								<button type="button" class="font-medium text-cobra-blue underline" data-open-price aria-haspopup="dialog" aria-label="Why does PlayFootball show a different price?">Why?</button>
-							</p>
-						)}
+						))}
 						<div class="mt-auto pt-4"><FormatPictographs format={p.format} /></div>
 						<div class="pt-4">
-							<a class="btn-primary w-full justify-between" href={p.url} target="_blank" rel="noopener">
+							{/* A plain link, so it still works without JavaScript. The script shows the price pop-up first. */}
+							<a class="btn-primary w-full justify-between" href={p.url} target="_blank" rel="noopener" data-price-first={p.playFootballPriceDiffers || undefined}>
 								<span>Register {p.label.toLowerCase()}</span>
 								<span aria-hidden="true">&#8594;</span>
 							</a>
@@ -170,6 +172,7 @@ const faq = [
 					</div>
 				))}
 			</div>
+			<p class="mt-4 text-sm font-medium text-cobra-yellow" data-phase="early" hidden={!early}>{increaseNote}</p>
 
 			<div id="rego-officials" class="scroll-mt-4 mt-5 flex flex-wrap items-center gap-2">
 				<span class="mr-1 text-sm font-medium">Coaching, managing or on the committee?</span>
@@ -191,143 +194,109 @@ const faq = [
 	</section>
 
 	<section class="container-page py-10">
-		<!-- Fees, included, season, location -->
-		<div class="grid gap-4 md:grid-cols-2">
-			<div class="card">
-				<h2 class="text-lg font-medium text-slate-900">{Y} fees</h2>
-				<table class="mt-3 w-full text-left text-sm">
-					<thead>
-						<tr class="text-xs text-slate-500">
-							<th class="py-2 pr-2 font-medium">Age group</th>
-							<th class="py-2 pr-2 font-medium">Early bird to {EB.label}</th>
-							<th class="py-2 font-medium">Price from {fullFromLabel}</th>
-						</tr>
-					</thead>
-					<tbody class="divide-y divide-black/5 border-t border-black/5">
-						{R.players.map((p) => (
-							<tr>
-								<td class="py-2 pr-2 text-slate-700">{p.label}<span class="block text-xs text-slate-500">{p.ages}</span></td>
-								<td class="py-2 pr-2 font-medium text-cobra-blue">{fee(p.prices.earlyBird)}</td>
-								<td class="py-2 font-medium text-cobra-blue">{fee(p.prices.full)}</td>
-							</tr>
-						))}
-					</tbody>
-				</table>
-				<p class="mt-3 text-xs text-slate-500">
-					Includes Football Australia, Northern NSW Football and Hunter Valley Football affiliation fees, and the Cobras club discount.
-				</p>
-				<div class="mt-4 rounded-xl bg-cobra-yellow p-4">
-					<p class="text-base font-medium text-cobra-blue">${R.activeKidsVoucher} off with an Active Kids voucher</p>
-					<p class="mt-1 text-sm text-cobra-blue/80">
-						{activeKidsAges.join(', ').replace(/, ([^,]*)$/, ' and $1')} players can use a NSW Government Active Kids voucher. {voucherComesOff}
-						Have your voucher details ready when you register on PlayFootball.
-					</p>
+		<div class="grid gap-8 md:grid-cols-2 md:gap-6">
+			<div>
+				<h2 class="text-xl font-medium text-cobra-blue">Good to know</h2>
+				<div class="mt-4 space-y-2">
+					<!-- Links to #steps land on this label; the script below also opens it -->
+					<Disclosure id="steps" label="What to expect on PlayFootball: logging in, step by step" class={rowClass}>
+						<ol class="space-y-4">
+							{steps.map((s, i) => (
+								<li class="flex gap-3">
+									<span class="inline-grid h-7 w-7 shrink-0 place-items-center rounded-full bg-cobra-blue text-sm font-medium text-white">{i + 1}</span>
+									<div>
+										<h3 class="pt-1 font-medium text-slate-900">{s.title}</h3>
+										<p class="mt-1">{s.text}</p>
+									</div>
+								</li>
+							))}
+						</ol>
+					</Disclosure>
+
+					<Disclosure label="What registration covers, and what costs extra" class={rowClass}>
+						<h3 class="font-medium text-slate-900">Included</h3>
+						<ul class="mt-2 list-disc space-y-1 pl-5">
+							{R.included.map((item) => <li>{item}</li>)}
+						</ul>
+						<p class="mt-2">The prices on this page already have the Cobras club discount taken off.</p>
+						<h3 class="mt-4 font-medium text-slate-900">Costs extra</h3>
+						<ul class="mt-2 list-disc space-y-1 pl-5">
+							{R.additional.map((item) => <li>{item}</li>)}
+						</ul>
+					</Disclosure>
+
+					<Disclosure label="Season dates, game days and training" class={rowClass}>
+						<dl class="divide-y divide-black/5">
+							{R.season.map((s) => (
+								<div class="grid gap-1 py-2 sm:grid-cols-[8rem_1fr] sm:gap-4">
+									<dt class="font-medium text-slate-900">{s.label}</dt>
+									<dd>{s.value}</dd>
+								</div>
+							))}
+						</dl>
+						<p class="mt-2 text-xs text-slate-500">{R.seasonNote}</p>
+					</Disclosure>
+
+					<Disclosure label="Where we play: home ground and away games" class={rowClass}>
+						<p class="font-medium text-slate-900">{SITE.location.groundName}</p>
+						<p>{SITE.location.addressLine}</p>
+						<p class="mt-2">Right next to Metford train station.</p>
+						<a
+							class="mt-2 inline-block font-medium text-cobra-blue"
+							href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${SITE.location.groundName}, ${SITE.location.addressLine}`)}`}
+							target="_blank"
+							rel="noopener"
+						>Open in Google Maps &#8594;</a>
+						<p class="mt-2">
+							All our teams are travelling teams. They play about half the season at home and half away: juniors around
+							the Hunter, seniors around the Hunter and Lake Macquarie.
+						</p>
+					</Disclosure>
+
+					<Disclosure label="About the Cobras" class={rowClass}>
+						<p>
+							Metford Cobras is a club for players and families of all ages and skill levels. We’re not just about football,
+							we’re about fun, friendship, community and personal growth. The club is run by volunteers, so every coach,
+							manager and committee member is a parent or local giving their time.
+						</p>
+						<div class="mt-3 flex flex-wrap gap-x-4 gap-y-2 font-medium">
+							<a class="text-cobra-blue" href={withBase('/play-football/junior')}>Junior football &#8594;</a>
+							<a class="text-cobra-blue" href={withBase('/play-football/senior')}>Senior football &#8594;</a>
+							<a class="text-cobra-blue" href={withBase('/club/values')}>Our values &#8594;</a>
+						</div>
+					</Disclosure>
 				</div>
 			</div>
 
-			<div class="card">
-				<h2 class="text-lg font-medium text-slate-900">What your registration covers</h2>
-				<ul class="mt-3 list-disc space-y-2 pl-5 text-sm text-slate-700">
-					{R.included.map((item) => <li>{item}</li>)}
-				</ul>
-				<h3 class="mt-5 text-base font-medium text-slate-900">Additional to registration</h3>
-				<ul class="mt-2 list-disc space-y-1 pl-5 text-sm text-slate-700">
-					{R.additional.map((item) => <li>{item}</li>)}
-				</ul>
-			</div>
-
-			<div class="card">
-				<h2 class="text-lg font-medium text-slate-900">Season &amp; training</h2>
-				<dl class="mt-3 divide-y divide-black/5 text-sm">
-					{R.season.map((s) => (
-						<div class="grid gap-1 py-2 sm:grid-cols-[9rem_1fr] sm:gap-4">
-							<dt class="font-medium text-slate-900">{s.label}</dt>
-							<dd class="text-slate-700">{s.value}</dd>
-						</div>
-					))}
-				</dl>
-				<p class="mt-3 text-xs text-slate-500">{R.seasonNote}</p>
-			</div>
-
-			<div class="card">
-				<h2 class="text-lg font-medium text-slate-900">Where we play</h2>
-				<p class="mt-3 text-sm font-medium text-slate-900">{SITE.location.groundName}</p>
-				<p class="text-sm text-slate-700">{SITE.location.addressLine}</p>
-				<p class="mt-2 text-sm text-slate-700">Right next to Metford train station.</p>
-				<a
-					class="mt-4 inline-block text-sm font-medium text-cobra-blue"
-					href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${SITE.location.groundName}, ${SITE.location.addressLine}`)}`}
-					target="_blank"
-					rel="noopener"
-				>Open in Google Maps &#8594;</a>
-			</div>
-		</div>
-
-		<!-- About -->
-		<div class="mt-4 card">
-			<h2 class="text-lg font-medium text-slate-900">About the Cobras</h2>
-			<p class="mt-2 max-w-3xl text-sm text-slate-700">
-				Metford Cobras is a club for players and families of all ages and skill levels. We’re not just about football,
-				we’re about fun, friendship, community and personal growth. The club is run by volunteers, so every coach,
-				manager and committee member is a parent or local giving their time.
-			</p>
-			<div class="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm font-medium">
-				<a class="text-cobra-blue" href={withBase('/play-football/junior')}>Junior football &#8594;</a>
-				<a class="text-cobra-blue" href={withBase('/play-football/senior')}>Senior football &#8594;</a>
-				<a class="text-cobra-blue" href={withBase('/club/values')}>Our values &#8594;</a>
-			</div>
-		</div>
-
-		<!-- Steps -->
-		<div id="steps" class="mt-12 scroll-mt-4">
-			<p class="kicker">Step by step</p>
-			<h2 class="mt-1 text-2xl font-medium text-cobra-blue">What to expect on PlayFootball</h2>
-			<ol class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-				{steps.map((s, i) => (
-					<li class="rounded-2xl bg-cobra-blue/5 p-5">
-						<span class="inline-grid h-8 w-8 place-items-center rounded-full bg-cobra-blue text-sm font-medium text-white">{i + 1}</span>
-						<h3 class="mt-3 text-base font-medium text-slate-900">{s.title}</h3>
-						<p class="mt-1 text-sm text-slate-700">{s.text}</p>
-					</li>
-				))}
-			</ol>
-		</div>
-
-		<!-- FAQ -->
-		<div class="mt-12">
-			<p class="kicker">FAQ</p>
-			<h2 class="mt-1 text-2xl font-medium text-cobra-blue">Common questions</h2>
-			<div class="mt-5 space-y-2">
-				{faq.map((f) => (
-					<details class="group rounded-2xl bg-white px-5 ring-1 ring-black/5">
-						<summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-sm font-medium text-slate-900">
-							{f.q}
-							<span aria-hidden="true" class="text-cobra-blue transition group-open:rotate-45">+</span>
-						</summary>
-						<div class="space-y-2 pb-4 text-sm text-slate-700">
-							{f.a.map((para) => <p>{para}</p>)}
-						</div>
-					</details>
-				))}
-			</div>
-		</div>
-
-		<!-- Help + back to top -->
-		<div class="mt-12 rounded-2xl bg-cobra-blue p-6 text-white md:flex md:items-center md:justify-between md:gap-6">
 			<div>
-				<h2 class="text-xl font-medium">Ready to register?</h2>
-				<p class="mt-1 text-sm text-white/85">
-					Questions first? Email <a class="font-medium text-white underline" href={`mailto:${SITE.contact.email}`}>{SITE.contact.email}</a>
-					or call {SITE.contact.phone}.
-				</p>
+				<h2 class="text-xl font-medium text-cobra-blue">Common questions</h2>
+				<div class="mt-4 space-y-2">
+					{faq.map((f) => (
+						<Disclosure label={f.q} class={rowClass}>
+							<div class="space-y-2">
+								{f.a.map((para) => <p>{para}</p>)}
+							</div>
+						</Disclosure>
+					))}
+				</div>
 			</div>
-			<a class="btn-accent mt-4 shrink-0 md:mt-0" href="#register">Choose my registration &#8593;</a>
+		</div>
+
+		<!-- Contact -->
+		<div class="mt-8 rounded-2xl bg-cobra-blue p-5 text-white">
+			<h2 class="text-lg font-medium">Need a hand?</h2>
+			<p class="mt-1 text-sm text-white/85">
+				If you’re not sure which age group to choose, contact us before you register. Email
+				<a class="font-medium text-white underline wrap-anywhere" href={`mailto:${SITE.contact.email}`}>{SITE.contact.email.split('@')[0]}<wbr />@{SITE.contact.email.split('@')[1]}</a>
+				or call {SITE.contact.phone}.
+			</p>
 		</div>
 	</section>
-	<!-- Price explanation: opened by the "Why?" buttons on the cards, or a link to /register#price -->
+	<!-- Price explanation: shown before PlayFootball opens for groups with playFootballPriceDiffers, or by a link to
+	     /register#price. The script gives "Continue" the chosen group's link; from #price there isn't one, so it stays hidden. -->
 	<dialog id="price" aria-labelledby="price-title" class="m-auto w-[calc(100%-2rem)] max-w-xl rounded-2xl bg-white p-0 text-slate-900 shadow-xl backdrop:bg-black/60">
 		<div class="p-6">
-			<h2 id="price-title" class="text-xl font-medium text-cobra-blue">Why does PlayFootball show a different price?</h2>
+			<h2 id="price-title" tabindex="-1" autofocus class="text-xl font-medium text-cobra-blue outline-none">PlayFootball shows a different price at first</h2>
 			<p class="mt-3 text-sm text-slate-700">
 				When you open a {juniors.map((p) => p.label).join(', ').replace(/, ([^,]*)$/, ' or $1')} registration,
 				PlayFootball’s first page shows a price that <strong class="font-medium">doesn’t match what you’ll actually pay</strong>.
@@ -336,14 +305,15 @@ const faq = [
 			<p class="mt-3 text-sm text-slate-700">
 				PlayFootball only adds the correct <strong class="font-medium">affiliation fees</strong> and the
 				<strong class="font-medium">Metford Cobras club discount</strong> once you’ve entered all the player’s details.
-				At checkout the total updates to the price on this page.
+				At checkout the total updates to the price on this page. {voucherTotal}
 			</p>
 			<p class="mt-3 text-sm text-slate-700">
 				If the checkout total still doesn’t match, <strong class="font-medium">don’t pay yet</strong>.
 				<a class="font-medium text-cobra-blue underline" href={withBase('/contact-us')}>Contact us</a> and we’ll sort it out.
 			</p>
-			<form method="dialog" class="mt-6 flex justify-end">
-				<button class="btn-primary">Got it</button>
+			<form method="dialog" class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+				<button class="btn-secondary min-h-11">Close</button>
+				<a class="btn-primary min-h-11" target="_blank" rel="noopener" data-continue hidden>{continueLabel}</a>
 			</form>
 		</div>
 	</dialog>
@@ -355,11 +325,44 @@ const faq = [
 			});
 		}
 
+		// Voucher switch: swaps the prices on the cards
+		const voucherSwitch = document.querySelector('[data-voucher-switch]');
+		voucherSwitch.hidden = false;
+		voucherSwitch.querySelector('input').addEventListener('change', (e) => {
+			document.querySelectorAll('[data-voucher]').forEach((el) => {
+				el.hidden = (el.getAttribute('data-voucher') === 'on') !== e.target.checked;
+			});
+		});
+
 		const priceDialog = document.getElementById('price');
-		const openPrice = () => { if (!priceDialog.open) priceDialog.showModal(); };
-		document.querySelectorAll('[data-open-price]').forEach((el) => el.addEventListener('click', openPrice));
+		const continueLink = priceDialog.querySelector('[data-continue]');
+		// url = the chosen group's PlayFootball page, or nothing when only the explanation was asked for
+		const openPrice = (url) => {
+			continueLink.hidden = !url;
+			if (url) continueLink.href = url;
+			if (!priceDialog.open) priceDialog.showModal();
+		};
+		document.querySelectorAll('[data-price-first]').forEach((link) => {
+			link.setAttribute('aria-haspopup', 'dialog');
+			link.addEventListener('click', (e) => {
+				e.preventDefault();
+				openPrice(link.href);
+			});
+		});
+		continueLink.addEventListener('click', () => priceDialog.close());
 		// A click on the backdrop lands on the dialog itself, not its contents
 		priceDialog.addEventListener('click', (e) => { if (e.target === priceDialog) priceDialog.close(); });
-		if (location.hash === '#price') openPrice();
+
+		// Links to #steps and #price show their content, not just where it is
+		const steps = document.getElementById('steps');
+		const openSteps = () => { steps.open = true; };
+		const openLinked = () => {
+			if (location.hash === '#price') openPrice();
+			if (location.hash === '#steps') openSteps();
+		};
+		openLinked();
+		window.addEventListener('hashchange', openLinked);
+		// A second click on the same link doesn't change the address, so listen for the click too
+		document.querySelectorAll('a[href="#steps"]').forEach((el) => el.addEventListener('click', openSteps));
 	</script>
 </BaseLayout>

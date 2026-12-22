@@ -1,10 +1,11 @@
 import { experimental_AstroContainer as AstroContainer } from 'astro/container';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import RegisterPage from '../src/pages/register.astro';
-import { REGISTRATION_2027 as R } from '../src/site.config';
+import { REGISTRATION_2027 as R, SITE } from '../src/site.config';
 
 // Render /register as it would be built at a given moment.
 async function renderAt(isoTime: string) {
+	vi.useRealTimers(); // a second fake time in the same test is ignored otherwise
 	vi.useFakeTimers({ now: new Date(isoTime), toFake: ['Date'] });
 	const container = await AstroContainer.create();
 	return container.renderToString(RegisterPage);
@@ -42,11 +43,34 @@ function text(html: string) {
 	return html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').replace(/ ([,.])/g, '$1').trim();
 }
 
-// The price in each "$X with a(n Active Kids) voucher".
-function voucherPrices(html: string) {
-	return [...text(html).matchAll(/(\S+) with an? (?:Active Kids )?voucher/g)].map((m) => m[1]);
+// What shows on screen before anything is opened: closed parts and anything inside a hidden element are dropped.
+function shown(html: string) {
+	const noContent = /^(area|base|br|col|embed|hr|img|input|link|meta|source|track|wbr)$/;
+	let out = '';
+	let depth = 0; // how many elements deep we are inside a dropped one
+	for (const [part, closing, name, attributes = ''] of html.matchAll(/<!--[\s\S]*?-->|<(\/?)([a-zA-Z][\w-]*)((?:"[^"]*"|'[^']*'|[^>"'])*)>|[^<]+|</g)) {
+		const opens = name && !closing && !attributes.endsWith('/') && !noContent.test(name);
+		const dropped = name && !closing && (name === 'details' || /\shidden(?=[\s=/]|$)/.test(attributes.replace(/"[^"]*"/g, '""')));
+		if (depth === 0 && !dropped) out += part;
+		if (opens && (depth > 0 || dropped)) depth++;
+		if (closing && depth > 0) depth--;
+	}
+	return out;
 }
 
+// The page after the voucher switch is turned on: what the browser script does to the data-voucher parts.
+function switchOn(html: string) {
+	return html
+		.replace(/(data-voucher="on"[^>]*?)\shidden(="[^"]*")?/g, '$1')
+		.replace(/data-voucher="off"/g, 'data-voucher="off" hidden');
+}
+
+// Every dollar amount on screen, leaving out the "Save $20" badge and the "$50" in the voucher label
+function pricesShown(html: string) {
+	return text(shown(html)).replace(/Save \$\d+|Includes \$\d+/g, '').match(/\$\d+|TBC/g) ?? [];
+}
+
+const originalVoucher = R.activeKidsVoucher;
 const originalPrices =R.players.map((p) => ({ ...p.prices }));
 
 // Change one group's prices for a single test (afterEach puts them back).
@@ -57,6 +81,7 @@ function setPrices(id: string, prices: { earlyBird?: number | null; full?: numbe
 afterEach(() => {
 	vi.useRealTimers();
 	R.players.forEach((p, i) => Object.assign(p.prices, originalPrices[i]));
+	Object.assign(R, { activeKidsVoucher: originalVoucher });
 });
 
 describe('registration prices', () => {
@@ -65,9 +90,9 @@ describe('registration prices', () => {
 	});
 
 	it.each([...R.players])('$label: Active Kids price is the early bird price less the voucher', async ({ id, prices, activeKids }) => {
-		// The config only says who is eligible, so read the price from the card. The first one listed is the early bird's.
-		const c = card(await renderAt('2027-01-10T12:00:00+11:00'), id);
-		expect(voucherPrices(earlyPart(c))[0]).toBe(activeKids ? `$${prices.earlyBird - R.activeKidsVoucher}` : undefined);
+		// The config only says who is eligible, so read the price from the card with the voucher switch on
+		const c = `<${card(switchOn(await renderAt('2027-01-10T12:00:00+11:00')), id)}`;
+		expect(pricesShown(c)).toEqual([`$${activeKids ? prices.earlyBird - R.activeKidsVoucher : prices.earlyBird}`]);
 	});
 });
 
@@ -93,7 +118,7 @@ describe('/register page', () => {
 			expect(c).toContain(`$${p.prices.earlyBird}`);
 			expect(c).toContain(`$${p.prices.full}`);
 			expect(c).toContain(`href="${p.url}"`);
-			expect(c.includes('with an Active Kids voucher')).toBe(p.activeKids);
+			expect(c.includes(`Includes $${R.activeKidsVoucher} Active Kids voucher`)).toBe(p.activeKids);
 		}
 	});
 
@@ -166,68 +191,285 @@ describe('early bird saving', () => {
 describe('Active Kids voucher', () => {
 	const lastMinute = '2027-02-12T23:59:00+11:00';
 	const dayAfter = '2027-02-13T00:00:00+11:00';
-	const eligible = [
-		{ id: 'minis', early: '$75', full: '$145', fullWithVoucher: '$95' },
-		{ id: 'juniors', early: '$145', full: '$215', fullWithVoucher: '$165' },
-		{ id: 'youth', early: '$195', full: '$265', fullWithVoucher: '$215' }
+	const groups = [
+		{ id: 'minis', early: '$125', earlyWithVoucher: '$75', full: '$145', fullWithVoucher: '$95' },
+		{ id: 'juniors', early: '$195', earlyWithVoucher: '$145', full: '$215', fullWithVoucher: '$165' },
+		{ id: 'youth', early: '$245', earlyWithVoucher: '$195', full: '$265', fullWithVoucher: '$215' },
+		{ id: 'seniors', early: '$365', earlyWithVoucher: '$365', full: '$385', fullWithVoucher: '$385' }
 	];
 
-	const fullPart = (cardHtml: string) => cardHtml.slice(cardHtml.indexOf('data-phase="full"'));
+	// card() starts inside the opening tag; the '<' makes it a whole tag again
+	const wholeTag = (html: string, id: string) => `<${card(html, id)}`;
 	const section = (html: string, from: string, to: string) => {
 		const start = html.indexOf(from);
 		expect(start, from).toBeGreaterThan(-1);
 		return text(html.slice(start, html.indexOf(to, start)));
 	};
 
-	it('comes off the early bird price up to the end of 12 February, and says what it will be afterwards', async () => {
+	it('comes off the early bird price up to the end of 12 February, only with the switch on', async () => {
 		const html = await renderAt(lastMinute);
-		for (const { id, early, full, fullWithVoucher } of eligible) {
-			const c = card(html, id);
-			expect(isHidden(c, 'early')).toBe(false);
-			expect(isHidden(c, 'full')).toBe(true);
-			expect(voucherPrices(earlyPart(c))).toEqual([early, fullWithVoucher]);
-			expect(text(earlyPart(c))).toContain(`Then ${full} after 12 February, or ${fullWithVoucher} with a voucher`);
+		for (const { id, early, earlyWithVoucher } of groups) {
+			expect(pricesShown(wholeTag(html, id))).toEqual([early]);
+			expect(pricesShown(wholeTag(switchOn(html), id))).toEqual([earlyWithVoucher]);
+			// The saving stays either way
+			expect(savings(shown(wholeTag(switchOn(html), id)))).toEqual(['$20']);
 		}
 	});
 
-	it('comes off the full price from 13 February', async () => {
+	it('comes off the full price from 13 February, only with the switch on', async () => {
 		const html = await renderAt(dayAfter);
-		for (const { id, full, fullWithVoucher } of eligible) {
-			const c = card(html, id);
-			expect(isHidden(c, 'early')).toBe(true);
-			expect(isHidden(c, 'full')).toBe(false);
-			expect(text(fullPart(c))).toContain(`${full} for the season`);
-			expect(voucherPrices(fullPart(c))).toEqual([fullWithVoucher]);
+		for (const { id, full, fullWithVoucher } of groups) {
+			expect(pricesShown(wholeTag(html, id))).toEqual([full]);
+			expect(text(shown(wholeTag(html, id)))).toContain(`${full} for the season`);
+			expect(pricesShown(wholeTag(switchOn(html), id))).toEqual([fullWithVoucher]);
 		}
 	});
 
 	it('follows the configured prices', async () => {
 		setPrices('minis', { earlyBird: 130, full: 160 });
-		const c = card(await renderAt(lastMinute), 'minis');
-		expect(voucherPrices(earlyPart(c))).toEqual(['$80', '$110']);
-		expect(voucherPrices(fullPart(c))).toEqual(['$110']);
+		expect(pricesShown(wholeTag(switchOn(await renderAt(lastMinute)), 'minis'))).toEqual(['$80']);
+		expect(pricesShown(wholeTag(switchOn(await renderAt(dayAfter)), 'minis'))).toEqual(['$110']);
+	});
+
+	it.each([lastMinute, dayAfter])('is labelled on the cards only while the switch is on, at %s', async (time) => {
+		const html = await renderAt(time);
+		for (const p of R.players) {
+			expect(text(shown(wholeTag(html, p.id)))).not.toMatch(/voucher/i);
+			expect(text(shown(wholeTag(switchOn(html), p.id)))).toContain(
+				p.activeKids ? 'Includes $50 Active Kids voucher' : 'Active Kids voucher doesn’t apply'
+			);
+		}
+	});
+
+	it('has a switch above the cards that starts off, and hidden until the script can work it', async () => {
+		const html = await renderAt(lastMinute);
+		const start = html.indexOf('<label');
+		expect(start).toBeGreaterThan(-1);
+		expect(start).toBeLessThan(html.indexOf('<div id="rego-minis"'));
+		const label = html.slice(start, html.indexOf('</label>', start));
+		expect(text(label)).toBe('Show pricing with Active Kids Voucher applied');
+		expect(label).toMatch(/^<label[^>]*\shidden[\s>]/);
+		const input = label.match(/<input[^>]*>/)?.[0] ?? '';
+		expect(input).toContain('type="checkbox"');
+		expect(input).toContain('role="switch"');
+		expect(input).not.toMatch(/\schecked[\s=/>]/);
 	});
 
 	it.each([lastMinute, dayAfter])('is explained the same way, and never offered to seniors, at %s', async (time) => {
 		const html = await renderAt(time);
-		// card() starts inside the opening tag; the '<' lets text() drop that tag's attributes too
-		expect(text(`<${card(html, 'seniors')}`)).not.toMatch(/voucher/i);
+		expect(text(wholeTag(html, 'seniors'))).not.toContain('Includes');
 
 		const comesOff = 'The $50 comes off the early bird price or, after 12 February, the full price.';
 		const faq = section(html, 'Can I use an Active Kids voucher?', '</details>');
 		expect(faq).toContain(comesOff);
 		expect(faq).toContain('All age players aren’t eligible.');
-		expect(section(html, '$50 off with an Active Kids voucher', '</div>')).toContain(comesOff);
+		expect(text(html).split(comesOff)).toHaveLength(2); // said once on the page
 	});
 
-	it.each([lastMinute, dayAfter])('has no later price on a card whose full price is TBC, at %s', async (time) => {
+	it.each([
+		{ time: lastMinute, minis: ['$75'], juniors: ['$145'] },
+		{ time: dayAfter, minis: ['TBC'], juniors: ['$165'] }
+	])('shows TBC, without claiming a voucher, on a card whose price is TBC, at $time', async ({ time, minis, juniors }) => {
 		setPrices('minis', { full: null });
-		const html = await renderAt(time);
-		const minis = card(html, 'minis');
-		expect(voucherPrices(earlyPart(minis))).toEqual(['$75']);
-		expect(voucherPrices(fullPart(minis))).toEqual([]);
-		expect(text(fullPart(minis))).toContain('TBC for the season');
+		const html = switchOn(await renderAt(time));
+		expect(pricesShown(wholeTag(html, 'minis'))).toEqual(minis);
+		expect(text(shown(wholeTag(html, 'minis'))).includes('Includes')).toBe(minis[0] !== 'TBC');
+		expect(pricesShown(wholeTag(html, 'juniors'))).toEqual(juniors);
 		expect(html).not.toContain('NaN');
-		expect(voucherPrices(fullPart(card(html, 'juniors')))).toEqual(['$165']);
+	});
+});
+
+describe('price increase note', () => {
+	const during = '2027-02-12T23:59:00+11:00';
+	const after = '2027-02-13T00:00:00+11:00';
+	const sameForAll = /All prices go up by/;
+
+	it('says once, below the cards, how much prices go up and when', async () => {
+		const html = await renderAt(during);
+		const page = text(shown(html));
+		expect(page.split('All prices go up by $20 after 12 February.')).toHaveLength(2);
+		expect(html.search(sameForAll)).toBeGreaterThan(html.indexOf(`href="${R.players[3].url}"`));
+	});
+
+	it('is gone from 13 February, along with the savings', async () => {
+		const page = shown(await renderAt(after));
+		expect(text(page)).not.toMatch(sameForAll);
+		expect(savings(page)).toEqual([]);
+	});
+
+	it('is in a part the browser script hides, for a page built before the early bird ends', async () => {
+		expect(await renderAt(during)).toMatch(/<p[^>]*data-phase="early"[^>]*>All prices go up by/);
+	});
+
+	it('follows the configured prices', async () => {
+		for (const p of R.players) setPrices(p.id, { full: p.prices.earlyBird + 35 });
+		expect(text(shown(await renderAt(during)))).toContain('All prices go up by $35 after 12 February.');
+	});
+
+	it.each([
+		{ problem: 'the increases differ', prices: { full: 155 } },
+		{ problem: 'a price is TBC', prices: { full: null } },
+		{ problem: 'one price does not go up', prices: { full: 125 } }
+	])('names no amount when $problem', async ({ prices }) => {
+		setPrices('minis', prices);
+		const page = text(shown(await renderAt(during)));
+		expect(page).not.toMatch(sameForAll);
+		expect(page).toContain('Early bird prices end on 12 February. Full prices apply from the next day.');
+	});
+});
+
+describe('PlayFootball price pop-up', () => {
+	const link = (html: string, url: string) => {
+		const found = html.match(new RegExp(`<a [^>]*href="${url}"[^>]*>`, 'g')) ?? [];
+		expect(found, url).toHaveLength(1);
+		return found[0] ?? '';
+	};
+
+	it('comes first only for groups whose price differs, and every link works without it', async () => {
+		const html = await renderAt('2027-01-10T12:00:00+11:00');
+		for (const p of R.players) {
+			// The script picks links by this attribute being there at all, whatever its value
+			expect(link(html, p.url).includes('data-price-first')).toBe(p.playFootballPriceDiffers);
+			expect(link(html, p.url)).toContain('target="_blank"');
+		}
+		for (const o of R.officials) expect(link(html, o.url)).not.toContain('data-price-first');
+	});
+
+	it('explains the price, and has no continue button until a group is chosen', async () => {
+		const html = await renderAt('2027-01-10T12:00:00+11:00');
+		const popUp = html.slice(html.indexOf('<dialog id="price"'), html.indexOf('</dialog>'));
+		expect(text(popUp)).toContain('PlayFootball shows a different price at first');
+		expect(text(popUp)).toContain('At checkout the total updates to the price on this page.');
+		const button = popUp.match(/<a [^>]*data-continue[^>]*>([^<]*)/);
+		expect(button?.[1].trim()).toBe('Continue to PlayFootball');
+		expect(button?.[0]).toMatch(/\shidden[\s=>]/);
+		expect(button?.[0]).toContain('target="_blank"');
+		expect(button?.[0]).not.toContain('href');
+	});
+});
+
+describe('checkout wording', () => {
+	const during = '2027-01-10T12:00:00+11:00';
+	const popUp = (html: string) => text(html.slice(html.indexOf('<dialog id="price"'), html.indexOf('</dialog>')));
+	// The text of one PlayFootball step, from its title to the end of its list item
+	const step = (html: string, title: string) => {
+		const start = html.indexOf(title);
+		expect(start, title).toBeGreaterThan(-1);
+		return text(html.slice(start, html.indexOf('</li>', start)));
+	};
+
+	it.each([50, 40])('gives the voucher exception in the pop-up and step 4, for a $%i voucher', async (amount) => {
+		Object.assign(R, { activeKidsVoucher: amount });
+		const html = await renderAt(during);
+		// "Than the price without it", so it's right when the cards already have the voucher taken off
+		const exception = `With an Active Kids voucher, the total is $${amount} less than the price without it.`;
+		expect(step(html, 'Check the total')).toContain(exception);
+		expect(popUp(html)).toContain(exception);
+		expect(popUp(html).indexOf(exception)).toBeLessThan(popUp(html).indexOf('don’t pay yet'));
+	});
+
+	it('mentions the pop-up in step 1 only as something that may appear', async () => {
+		const first = step(await renderAt(during), 'Pick your link');
+		expect(first).toContain('If a note about prices pops up, read it, then choose “Continue to PlayFootball”.');
+		expect(first).toContain('PlayFootball opens in a new tab.');
+	});
+
+	it('spells PlayFootball the same way everywhere', async () => {
+		expect(text(await renderAt(during))).not.toContain('Playfootball');
+	});
+});
+
+describe('short page with details behind a tap', () => {
+	const duringEarlyBird = '2027-01-10T12:00:00+11:00';
+	const afterEarlyBird = '2027-02-13T12:00:00+11:00';
+
+	const decode = (s: string) => s.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&#38;|&amp;/g, '&');
+	// The page's own content, without the shared header and footer (their menus use <details> too)
+	const content = (html: string) => html.slice(html.indexOf('<section id="register"'), html.indexOf('<dialog id="price"'));
+	const closedParts = (html: string) => [...html.matchAll(/<details[^>]*>[\s\S]*?<\/details>/g)].map((m) => m[0]);
+	const count = (haystack: string, needle: string) => haystack.split(needle).length - 1;
+	// One whole card, including what comes after its register button
+	const wholeCard = (html: string, id: string) => {
+		const start = html.indexOf(`<div id="rego-${id}"`);
+		expect(start, `card for ${id}`).toBeGreaterThan(-1);
+		return html.slice(start, html.indexOf('<div id="rego-', start + 1));
+	};
+	it.each([
+		{ time: duringEarlyBird, early: true },
+		{ time: afterEarlyBird, early: false }
+	])('cards show what people need to choose without opening anything, at $time', async ({ time, early }) => {
+		const html = content(await renderAt(time));
+		for (const p of R.players) {
+			const seen = shown(wholeCard(html, p.id));
+			const words = decode(text(seen));
+			expect(words).toContain(p.ages);
+			expect(words).toContain(p.blurb);
+			expect(pricesShown(card(seen, p.id))).toEqual([`$${early ? p.prices.earlyBird : p.prices.full}`]);
+			expect(savings(seen)).toEqual(early ? [`$${p.prices.full - p.prices.earlyBird}`] : []);
+			expect(words.includes(`Early bird until ${R.earlyBird.label}`)).toBe(early);
+			expect(words).not.toContain('PlayFootball shows a different price');
+			expect(seen).toContain(`href="${p.url}"`);
+			expect(seen.match(/<svg/g)).toHaveLength(4);
+			for (const { value, note } of Object.values(p.format.labels)) {
+				expect(words).toContain(text(value)); // text() also evens out non-breaking spaces
+				expect(words).toContain(text(note));
+			}
+			if ('key' in p.format) expect(words).toContain(p.format.key);
+		}
+	});
+
+	it('shows volunteer links and contact details without opening anything', async () => {
+		const seen = shown(content(await renderAt(duringEarlyBird)));
+		for (const o of R.officials) expect(seen).toContain(`href="${o.url}"`);
+		expect(seen).toContain(`href="mailto:${SITE.contact.email}"`);
+		expect(seen).toContain(SITE.contact.phone);
+	});
+
+	it('keeps every detail', async () => {
+		const html = content(await renderAt(duringEarlyBird));
+		const words = decode(text(html));
+		for (const item of [...R.included, ...R.additional]) expect(words).toContain(item);
+		for (const s of R.season) {
+			expect(words).toContain(s.label);
+			expect(words).toContain(s.value);
+		}
+		expect(words).toContain(R.seasonNote);
+		expect(html).toContain('https://www.google.com/maps/search/');
+		// Moved here from copy that was cut
+		expect(words).toContain('Cobras club discount taken off');
+		expect(words).toContain('it takes you to the Cobras registration you picked');
+		expect(words).toContain('All our teams are travelling teams');
+	});
+
+	it('explains each thing once', async () => {
+		const html = content(await renderAt(duringEarlyBird));
+		const words = decode(text(html));
+		expect(html).not.toContain('<table');
+		expect(count(words, 'NSW Government Active Kids voucher')).toBe(1);
+		expect(count(words, SITE.location.groundName)).toBe(1);
+		expect(count(words, SITE.location.addressLine)).toBe(1);
+		expect(count(words, 'Log in or sign up')).toBe(1);
+		expect(count(words, 'login screen')).toBe(1);
+	});
+
+	it('uses native controls that start closed and have a label', async () => {
+		const parts = closedParts(content(await renderAt(duringEarlyBird)));
+		expect(parts.length).toBeGreaterThan(R.players.length);
+		for (const part of parts) {
+			expect(part).not.toMatch(/^<details[^>]*\sopen/);
+			const label = part.match(/^<details[^>]*>\s*<summary[^>]*>([\s\S]*?)<\/summary>/)?.[1] ?? '';
+			expect(text(label.replace(/<span aria-hidden[\s\S]*?<\/span>/, ''))).not.toBe('');
+			expect(part).not.toMatch(/\son\w+=/);
+		}
+	});
+
+	it('keeps the targets of existing links', async () => {
+		const html = await renderAt(duringEarlyBird);
+		expect(html).toContain('href="#steps"');
+		// The id is on the closed part itself, so the label is reached with JavaScript off
+		const steps = closedParts(html).find((d) => /^<details[^>]*\sid="steps"/.test(d));
+		expect(steps).toContain('Pick your link');
+		expect(html).toContain('<dialog id="price"');
+		for (const p of [...R.players, { id: 'officials' }]) expect(count(html, `id="rego-${p.id}"`)).toBe(1);
 	});
 });
