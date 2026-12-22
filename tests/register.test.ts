@@ -339,7 +339,7 @@ describe('PlayFootball price pop-up', () => {
 		const html = await renderAt('2027-01-10T12:00:00+11:00');
 		const popUp = html.slice(html.indexOf('<dialog id="price"'), html.indexOf('</dialog>'));
 		expect(text(popUp)).toContain('PlayFootball shows a different price at first');
-		expect(text(popUp)).toContain('At checkout the total updates to the price on this page.');
+		expect(text(popUp)).toContain('At checkout, the fees will adjust to match what you have been quoted by Metford Cobras.');
 		const button = popUp.match(/<a [^>]*data-continue[^>]*>([^<]*)/);
 		expect(button?.[1].trim()).toBe('Continue to PlayFootball');
 		expect(button?.[0]).toMatch(/\shidden[\s=>]/);
@@ -358,14 +358,49 @@ describe('checkout wording', () => {
 		return text(html.slice(start, html.indexOf('</li>', start)));
 	};
 
-	it.each([50, 40])('gives the voucher exception in the pop-up and step 4, for a $%i voucher', async (amount) => {
+	const question = 'PlayFootball shows a different price. Which one is right?';
+	// The text of the FAQ answer about the price, without its question
+	const faqAnswer = (html: string) => {
+		const start = html.indexOf('</summary>', html.indexOf(question));
+		expect(html).toContain(question);
+		return text(html.slice(start, html.indexOf('</details>', start)));
+	};
+	const higherFirst = 'For Minis, Juniors and Youth, the first price you see will be higher than ours, and it will come down at checkout.';
+	const reason = 'This is because PlayFootball does not apply the correct affiliation fees or discounts until all of your details have been entered. At checkout, the fees will adjust to match what you have been quoted by Metford Cobras.';
+	const voucher = 'With an Active Kids voucher, the total is $50 less than the price without it.';
+
+	it.each([during, '2027-02-13T12:00:00+11:00'])('says in full, in the pop-up, that the first price is higher and comes down, at %s', async (time) => {
+		expect(popUp(await renderAt(time))).toBe([
+			'PlayFootball shows a different price at first',
+			'As you continue your registration on PlayFootball, the quoted fees will not match what is advertised by Metford Cobras.',
+			higherFirst,
+			reason,
+			'Contact us if you need additional support with registration.',
+			voucher,
+			'Close Continue to PlayFootball'
+		].join(' '));
+	});
+
+	it.each([during, '2027-02-13T12:00:00+11:00'])('gives the same explanation in the FAQ, and says not to pay a wrong total, at %s', async (time) => {
+		expect(faqAnswer(await renderAt(time))).toBe(
+			`The price on this page. ${higherFirst} ${reason} ${voucher} If the checkout total still doesn’t match, don’t pay. Contact us and we’ll sort it out.`
+		);
+	});
+
+	it('links “Contact us” in the pop-up to the contact page', async () => {
+		const html = await renderAt(during);
+		const dialog = html.slice(html.indexOf('<dialog id="price"'), html.indexOf('</dialog>'));
+		expect(dialog).toMatch(/<a [^>]*href="[^"]*\/contact-us\/?"[^>]*>Contact us<\/a>/);
+	});
+
+	it.each([50, 40])('gives the voucher exception in the pop-up, the FAQ and step 4, for a $%i voucher', async (amount) => {
 		Object.assign(R, { activeKidsVoucher: amount });
 		const html = await renderAt(during);
 		// "Than the price without it", so it's right when the cards already have the voucher taken off
 		const exception = `With an Active Kids voucher, the total is $${amount} less than the price without it.`;
 		expect(step(html, 'Check the total')).toContain(exception);
 		expect(popUp(html)).toContain(exception);
-		expect(popUp(html).indexOf(exception)).toBeLessThan(popUp(html).indexOf('don’t pay yet'));
+		expect(faqAnswer(html)).toContain(exception);
 	});
 
 	it('mentions the pop-up in step 1 only as something that may appear', async () => {

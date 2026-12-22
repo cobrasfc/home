@@ -466,7 +466,7 @@ export const PLAYER_SURVEY_2027 = {
 } as const;
 
 // 2027 winter registrations — /register (a briefing page families see before they go to PlayFootball).
-// PlayFootball's first page shows the wrong price for junior products, because it only adds the affiliation fees and
+// PlayFootball's first page shows a price that's too high for junior products, because it only adds the affiliation fees and
 // the Cobras club discount once every detail is entered. This page shows the correct price and says so.
 export const REGISTRATION_2027 = {
 	year: 2027,
@@ -502,7 +502,7 @@ export const REGISTRATION_2027 = {
 			},
 			prices: { earlyBird: 125, full: 145 },
 			activeKids: true,
-			// PlayFootball shows the wrong price for this product until checkout
+			// PlayFootball shows a higher price than ours for this product until checkout (always higher: club, 22 Dec 2026)
 			playFootballPriceDiffers: true,
 			url: 'https://registration.playfootball.com.au/participant/product-details/66212846'
 		},
