@@ -9,6 +9,9 @@ const fee = (n: number | null) => (n == null ? 'TBC' : `$${n}`);
 // What registering during the early bird saves. null (nothing shown) if a price is TBC or there is no saving.
 const earlyBirdSaving = ({ earlyBird, full }: { earlyBird: number | null; full: number | null }) =>
 	earlyBird != null && full != null && full > earlyBird ? full - earlyBird : null;
+// A price with the Active Kids voucher taken off. null (nothing shown) if the player isn't eligible or the price is TBC.
+const withVoucher = (player: { activeKids: boolean }, price: number | null) =>
+	player.activeKids && price != null ? price - R.activeKidsVoucher : null;
 const EB = R.earlyBird;
 // Early bird runs to the end of its last day, Sydney time (AEDT in February). The build picks the starting view;
 // a small script below switches it in the browser once the early bird ends, so no rebuild is needed.
@@ -17,7 +20,9 @@ const early = Date.now() <= earlyBirdEndsAt.getTime();
 const fullFrom = new Date(`${EB.lastDay}T12:00:00Z`);
 fullFrom.setUTCDate(fullFrom.getUTCDate() + 1);
 const fullFromLabel = fullFrom.toLocaleDateString('en-AU', { day: 'numeric', month: 'long', timeZone: 'UTC' });
-const activeKidsAges = R.players.filter((p) => p.prices.activeKids != null).map((p) => p.label);
+const activeKidsAges = R.players.filter((p) => p.activeKids).map((p) => p.label);
+// Used in the voucher box and the FAQ. True before and after the early bird ends, so it never needs switching.
+const voucherComesOff = `The $${R.activeKidsVoucher} comes off the early bird price or, after ${EB.label}, the full price.`;
 const juniors = R.players.filter((p) => p.playFootballPriceDiffers);
 
 const steps = [
@@ -57,7 +62,7 @@ const faq = [
 	{
 		q: 'Can I use an Active Kids voucher?',
 		a: [
-			`Yes. ${activeKidsAges.join(', ').replace(/, ([^,]*)$/, ' and $1')} players can use a $${R.activeKidsVoucher} NSW Government Active Kids voucher, which comes off the early bird price. All age players aren’t eligible.`,
+			`Yes. ${activeKidsAges.join(', ').replace(/, ([^,]*)$/, ' and $1')} players can use a $${R.activeKidsVoucher} NSW Government Active Kids voucher. ${voucherComesOff} All age players aren’t eligible.`,
 			'Have your voucher details ready when you register on PlayFootball.'
 		]
 	},
@@ -132,16 +137,23 @@ const faq = [
 									<p class="whitespace-nowrap rounded-full bg-cobra-yellow px-3 py-1 text-sm font-medium text-cobra-blue">Save {fee(earlyBirdSaving(p.prices))}</p>
 								)}
 							</div>
-							{p.prices.activeKids != null && (
+							{withVoucher(p, p.prices.earlyBird) != null && (
 								<p class="mt-1 text-sm text-slate-700">
-									<strong class="font-medium text-cobra-blue">{fee(p.prices.activeKids)}</strong> with an Active Kids voucher
+									<strong class="font-medium text-cobra-blue">{fee(withVoucher(p, p.prices.earlyBird))}</strong> with an Active Kids voucher
 								</p>
 							)}
-							<p class="mt-1 text-xs text-slate-500">Then {fee(p.prices.full)} after {EB.label}</p>
+							<p class="mt-1 text-xs text-slate-500">Then {fee(p.prices.full)} after {EB.label}{withVoucher(p, p.prices.full) != null && <>, or {fee(withVoucher(p, p.prices.full))} with a voucher</>}</p>
 						</div>
-						<p class="mt-3 text-3xl font-medium text-cobra-blue" data-phase="full" hidden={early}>
-							{fee(p.prices.full)} <span class="text-xs font-normal text-slate-500">for the season</span>
-						</p>
+						<div class="mt-3" data-phase="full" hidden={early}>
+							<p class="text-3xl font-medium text-cobra-blue">
+								{fee(p.prices.full)} <span class="text-xs font-normal text-slate-500">for the season</span>
+							</p>
+							{withVoucher(p, p.prices.full) != null && (
+								<p class="mt-1 text-sm text-slate-700">
+									<strong class="font-medium text-cobra-blue">{fee(withVoucher(p, p.prices.full))}</strong> with an Active Kids voucher
+								</p>
+							)}
+						</div>
 						{p.playFootballPriceDiffers && (
 							<p class="mt-2 rounded-lg bg-cobra-yellow/25 px-3 py-2 text-xs text-slate-800">
 								PlayFootball shows a different price at first. It updates to the price shown here at checkout.
@@ -207,7 +219,7 @@ const faq = [
 				<div class="mt-4 rounded-xl bg-cobra-yellow p-4">
 					<p class="text-base font-medium text-cobra-blue">${R.activeKidsVoucher} off with an Active Kids voucher</p>
 					<p class="mt-1 text-sm text-cobra-blue/80">
-						{activeKidsAges.join(', ').replace(/, ([^,]*)$/, ' and $1')} players can use a NSW Government Active Kids voucher.
+						{activeKidsAges.join(', ').replace(/, ([^,]*)$/, ' and $1')} players can use a NSW Government Active Kids voucher. {voucherComesOff}
 						Have your voucher details ready when you register on PlayFootball.
 					</p>
 				</div>
