@@ -37,7 +37,17 @@ function savings(html: string) {
 	return [...html.replace(/<[^>]*>/g, ' ').matchAll(/\bSave\s+(\S+)/g)].map((m) => m[1]);
 }
 
-const originalPrices = R.players.map((p) => ({ ...p.prices }));
+// What a reader sees: tags dropped, whitespace collapsed.
+function text(html: string) {
+	return html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').replace(/ ([,.])/g, '$1').trim();
+}
+
+// The price in each "$X with a(n Active Kids) voucher".
+function voucherPrices(html: string) {
+	return [...text(html).matchAll(/(\S+) with an? (?:Active Kids )?voucher/g)].map((m) => m[1]);
+}
+
+const originalPrices =R.players.map((p) => ({ ...p.prices }));
 
 // Change one group's prices for a single test (afterEach puts them back).
 function setPrices(id: string, prices: { earlyBird?: number | null; full?: number | null }) {
@@ -54,8 +64,10 @@ describe('registration prices', () => {
 		expect(prices.earlyBird).toBeLessThan(prices.full);
 	});
 
-	it.each([...R.players])('$label: Active Kids price is the early bird price less the voucher', ({ prices }) => {
-		if (prices.activeKids != null) expect(prices.activeKids).toBe(prices.earlyBird - R.activeKidsVoucher);
+	it.each([...R.players])('$label: Active Kids price is the early bird price less the voucher', async ({ id, prices, activeKids }) => {
+		// The config only says who is eligible, so read the price from the card. The first one listed is the early bird's.
+		const c = card(await renderAt('2027-01-10T12:00:00+11:00'), id);
+		expect(voucherPrices(earlyPart(c))[0]).toBe(activeKids ? `$${prices.earlyBird - R.activeKidsVoucher}` : undefined);
 	});
 });
 
@@ -81,7 +93,7 @@ describe('/register page', () => {
 			expect(c).toContain(`$${p.prices.earlyBird}`);
 			expect(c).toContain(`$${p.prices.full}`);
 			expect(c).toContain(`href="${p.url}"`);
-			expect(c.includes('with an Active Kids voucher')).toBe(p.prices.activeKids != null);
+			expect(c.includes('with an Active Kids voucher')).toBe(p.activeKids);
 		}
 	});
 
@@ -148,5 +160,74 @@ describe('early bird saving', () => {
 		expect(savings(card(html, 'minis'))).toEqual([]);
 		expect(card(html, 'minis')).not.toContain('NaN');
 		expect(savings(card(html, 'juniors'))).toHaveLength(1);
+	});
+});
+
+describe('Active Kids voucher', () => {
+	const lastMinute = '2027-02-12T23:59:00+11:00';
+	const dayAfter = '2027-02-13T00:00:00+11:00';
+	const eligible = [
+		{ id: 'minis', early: '$75', full: '$145', fullWithVoucher: '$95' },
+		{ id: 'juniors', early: '$145', full: '$215', fullWithVoucher: '$165' },
+		{ id: 'youth', early: '$195', full: '$265', fullWithVoucher: '$215' }
+	];
+
+	const fullPart = (cardHtml: string) => cardHtml.slice(cardHtml.indexOf('data-phase="full"'));
+	const section = (html: string, from: string, to: string) => {
+		const start = html.indexOf(from);
+		expect(start, from).toBeGreaterThan(-1);
+		return text(html.slice(start, html.indexOf(to, start)));
+	};
+
+	it('comes off the early bird price up to the end of 12 February, and says what it will be afterwards', async () => {
+		const html = await renderAt(lastMinute);
+		for (const { id, early, full, fullWithVoucher } of eligible) {
+			const c = card(html, id);
+			expect(isHidden(c, 'early')).toBe(false);
+			expect(isHidden(c, 'full')).toBe(true);
+			expect(voucherPrices(earlyPart(c))).toEqual([early, fullWithVoucher]);
+			expect(text(earlyPart(c))).toContain(`Then ${full} after 12 February, or ${fullWithVoucher} with a voucher`);
+		}
+	});
+
+	it('comes off the full price from 13 February', async () => {
+		const html = await renderAt(dayAfter);
+		for (const { id, full, fullWithVoucher } of eligible) {
+			const c = card(html, id);
+			expect(isHidden(c, 'early')).toBe(true);
+			expect(isHidden(c, 'full')).toBe(false);
+			expect(text(fullPart(c))).toContain(`${full} for the season`);
+			expect(voucherPrices(fullPart(c))).toEqual([fullWithVoucher]);
+		}
+	});
+
+	it('follows the configured prices', async () => {
+		setPrices('minis', { earlyBird: 130, full: 160 });
+		const c = card(await renderAt(lastMinute), 'minis');
+		expect(voucherPrices(earlyPart(c))).toEqual(['$80', '$110']);
+		expect(voucherPrices(fullPart(c))).toEqual(['$110']);
+	});
+
+	it.each([lastMinute, dayAfter])('is explained the same way, and never offered to seniors, at %s', async (time) => {
+		const html = await renderAt(time);
+		// card() starts inside the opening tag; the '<' lets text() drop that tag's attributes too
+		expect(text(`<${card(html, 'seniors')}`)).not.toMatch(/voucher/i);
+
+		const comesOff = 'The $50 comes off the early bird price or, after 12 February, the full price.';
+		const faq = section(html, 'Can I use an Active Kids voucher?', '</details>');
+		expect(faq).toContain(comesOff);
+		expect(faq).toContain('All age players aren’t eligible.');
+		expect(section(html, '$50 off with an Active Kids voucher', '</div>')).toContain(comesOff);
+	});
+
+	it.each([lastMinute, dayAfter])('has no later price on a card whose full price is TBC, at %s', async (time) => {
+		setPrices('minis', { full: null });
+		const html = await renderAt(time);
+		const minis = card(html, 'minis');
+		expect(voucherPrices(earlyPart(minis))).toEqual(['$75']);
+		expect(voucherPrices(fullPart(minis))).toEqual([]);
+		expect(text(fullPart(minis))).toContain('TBC for the season');
+		expect(html).not.toContain('NaN');
+		expect(voucherPrices(fullPart(card(html, 'juniors')))).toEqual(['$165']);
 	});
 });
