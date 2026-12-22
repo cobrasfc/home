@@ -104,20 +104,17 @@ const faq = [
 			     the page is unchanged without JavaScript. -->
 			{R.players.map((p) => (
 				<a class="btn-accent mb-5 flex min-h-11 justify-between sm:w-fit" href={`#rego-${p.id}`} data-group-notice={p.id} hidden>
-					<span>Looking for {p.label} ({agesLabel(p.ages)})? <span class="underline">Go to the {p.label} card</span></span>
+					<span>Looking for {p.label} ({agesLabel(p.ages)})? <span class="inline-block underline">Go to the {p.label} card</span></span>
 					<span aria-hidden="true">&#8595;</span>
 				</a>
 			))}
 			<script is:inline>
 				// Runs here rather than at the bottom so the cards don't jump down after they've been drawn.
 				(() => {
-					const params = new URLSearchParams(location.search);
-					const group = (params.get('group') ?? '').trim().toLowerCase();
-					// Coaches and schools can add their name to the link, e.g. ?group=juniors&from=Coach%20Sam
-					const from = params.get('from');
+					// Only compared with our own ids. Never write anything from the address into the page: anyone can make a link.
+					const group = (new URLSearchParams(location.search).get('group') ?? '').trim().toLowerCase();
 					document.querySelectorAll('[data-group-notice]').forEach((el) => {
 						el.hidden = el.getAttribute('data-group-notice') !== group;
-						if (from && !el.hidden) el.firstElementChild.insertAdjacentHTML('afterbegin', `${from} sent you this link. `);
 					});
 				})();
 			</script>

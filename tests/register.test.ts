@@ -94,10 +94,21 @@ describe('shared links that name an age group', () => {
 	}
 
 	// Run the page's own notice script against a given address, and return the ids of the notices left showing.
+	// The stand-in elements only allow reading the id and setting `hidden`; anything else (such as writing text or HTML
+	// into the notice) throws, because nothing from the address may reach the page.
 	function shownAt(html: string, search: string) {
 		const script = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]).find((s) => s.includes('data-group-notice'));
 		expect(script, 'notice script').toBeDefined();
-		const elements = notices(html).map((n) => ({ id: n.id, hidden: n.hidden, getAttribute: () => n.id }));
+		const refuse = (_: object, key: string | symbol): never => {
+			throw new Error(`The notice script touched "${String(key)}"`);
+		};
+		const elements = notices(html).map((n) => {
+			const allowed = { id: n.id, hidden: n.hidden, getAttribute: () => n.id };
+			return new Proxy(allowed, {
+				get: (el, key) => (key in el ? Reflect.get(el, key) : refuse(el, key)),
+				set: (el, key, value) => (key === 'hidden' ? Reflect.set(el, key, value) : refuse(el, key))
+			});
+		});
 		new Function('location', 'document', script ?? '')({ search }, { querySelectorAll: () => elements });
 		return elements.filter((el) => !el.hidden).map((el) => el.id);
 	}
@@ -140,6 +151,13 @@ describe('shared links that name an age group', () => {
 		'"%s" shows no notice',
 		async (search) => {
 			expect(shownAt(await renderAt(duringEarlyBird), search)).toEqual([]);
+		}
+	);
+
+	it.each(['?group=juniors&from=<b>hi</b>', '?group=juniors&from=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E', '?group=juniors&from=Coach%20Sam'])(
+		'%s shows the Juniors notice without writing anything from the address',
+		async (search) => {
+			expect(shownAt(await renderAt(duringEarlyBird), search)).toEqual(['juniors']);
 		}
 	);
 });
