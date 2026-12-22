@@ -87,13 +87,14 @@ Run all three in `TREE`, at the same time, and keep each exit code:
 Also read the diff of `tests/` and `scripts/lint-baseline.txt` against main. A skipped, deleted or weakened test, or
 a longer baseline, is a FAIL.
 
-Then check every acceptance criterion the way the spec says. For UI work, serve the build with
-`npm run preview -- --port 4391` in `TREE` (in the background; stop it afterwards) and save screenshots in
-`JOB/round-N/screenshots/`:
+Then check every acceptance criterion the way the spec says. For UI work, serve the build and save screenshots in
+`JOB/round-N/screenshots/`, all in one Bash command so the server is always stopped:
 
 ```text
-node .claude/skills/factory/scripts/screenshot.mjs <url> <out.png> [--width 375] [--selector "#rego-minis"]
-     [--at 2027-02-13T00:01:00+11:00] [--run "js to run after load"]
+python -m http.server 4391 --bind 127.0.0.1 --directory TREE/dist & SERVER=$!; sleep 1
+node .claude/skills/factory/scripts/screenshot.mjs http://127.0.0.1:4391/register/ <out.png> [--width 375]
+     [--selector "#rego-minis"] [--at 2027-02-13T00:01:00+11:00] [--run "js to run after load"]
+kill $SERVER
 ```
 
 Cover each affected screen at desktop (1280) and phone (375) width, plus any error, empty or date-dependent states.

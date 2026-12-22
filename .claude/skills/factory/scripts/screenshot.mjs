@@ -33,7 +33,7 @@ if (!url || !out || !browserPath) {
 
 const profile = mkdtempSync(join(tmpdir(), 'factory-shot-'));
 const browser = spawn(browserPath, ['--headless=new', '--disable-gpu', '--no-first-run', '--hide-scrollbars',
-	'--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank']);
+	'--remote-debugging-port=0', '--edge-skip-compat-layer-relaunch', `--user-data-dir=${profile}`, 'about:blank']);
 const timeout = setTimeout(() => { console.error('Timed out after 45s'); browser.kill(); process.exit(1); }, 45_000);
 
 const endpoint = await new Promise((resolve) => {
