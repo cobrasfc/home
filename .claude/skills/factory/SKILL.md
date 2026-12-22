@@ -91,15 +91,15 @@ Then check every acceptance criterion the way the spec says. For UI work, serve 
 `JOB/round-N/screenshots/`, all in one Bash command so the server is always stopped:
 
 ```text
-python -m http.server 4391 --bind 127.0.0.1 --directory TREE/dist & SERVER=$!
-curl -so /dev/null --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:4391/
-node .claude/skills/factory/scripts/screenshot.mjs http://127.0.0.1:4391/register/ <out.png> [--width 375]
+(cd TREE && exec node ROOT/node_modules/astro/astro.js preview --port 4391) & SERVER=$!
+curl -so /dev/null --retry 20 --retry-connrefused --retry-delay 1 http://localhost:4391/
+node .claude/skills/factory/scripts/screenshot.mjs http://localhost:4391/register <out.png> [--width 375]
      [--selector "#rego-minis"] [--at 2027-02-13T00:01:00+11:00] [--run "js to run after load"]
 kill $SERVER
 ```
 
 Cover each affected screen at desktop (1280) and phone (375) width, plus any error, empty or date-dependent states.
-Look at every screenshot you save.
+Look at every screenshot you save; an unstyled page or wrong font means the shot is bad, so retake it.
 
 Write `JOB/round-N/verify.md`. The first line is exactly `VERDICT: PASS` or `VERDICT: FAIL`; then `SHA: <sha>`; a
 table of commands with exit codes; a table of criteria with result (PASS, FAIL or UNPROVEN) and evidence; and the

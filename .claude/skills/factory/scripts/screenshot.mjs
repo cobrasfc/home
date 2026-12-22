@@ -46,11 +46,16 @@ await new Promise((resolve) => ws.addEventListener('open', resolve));
 
 let nextId = 0;
 const waiting = new Map();
+const requests = new Map();
+const failed = []; // files that didn't load: the page would look wrong, so there is no screenshot
 let loaded;
 const load = new Promise((resolve) => { loaded = resolve; });
 ws.addEventListener('message', ({ data }) => {
 	const m = JSON.parse(data);
 	if (m.method === 'Page.loadEventFired') loaded();
+	if (m.method === 'Network.requestWillBeSent') requests.set(m.params.requestId, m.params.request.url);
+	if (m.method === 'Network.loadingFailed' && !m.params.canceled) failed.push(`${requests.get(m.params.requestId)} (${m.params.errorText})`);
+	if (m.method === 'Network.responseReceived' && m.params.response.status >= 400) failed.push(`${m.params.response.url} (HTTP ${m.params.response.status})`);
 	const w = waiting.get(m.id);
 	if (w) m.error ? w.reject(new Error(m.error.message)) : w.resolve(m.result);
 });
@@ -69,6 +74,7 @@ try {
 	const width = Number(opt.width);
 	await send('Emulation.setDeviceMetricsOverride', { width, height: Number(opt.height), deviceScaleFactor: 1, mobile: width < 768 });
 	await send('Page.enable');
+	await send('Network.enable');
 	if (opt.at) {
 		const now = new Date(opt.at).getTime();
 		if (Number.isNaN(now)) throw new Error(`Bad --at date: ${opt.at}`);
@@ -85,6 +91,7 @@ try {
 		console.log(JSON.stringify(await evaluate(opt.run)));
 		await new Promise((resolve) => setTimeout(resolve, 300));
 	}
+	if (failed.length) throw new Error(`Some files didn't load:\n${failed.join('\n')}`);
 	const clip = opt.selector && await evaluate(`(() => { const r = document.querySelector(${JSON.stringify(opt.selector)}).getBoundingClientRect();
 		return { x: r.x + scrollX, y: r.y + scrollY, width: r.width, height: r.height, scale: 1 }; })()`);
 	const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true, ...(clip ? { clip } : {
