@@ -91,7 +91,8 @@ Then check every acceptance criterion the way the spec says. For UI work, serve 
 `JOB/round-N/screenshots/`, all in one Bash command so the server is always stopped:
 
 ```text
-python -m http.server 4391 --bind 127.0.0.1 --directory TREE/dist & SERVER=$!; sleep 1
+python -m http.server 4391 --bind 127.0.0.1 --directory TREE/dist & SERVER=$!
+curl -so /dev/null --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:4391/
 node .claude/skills/factory/scripts/screenshot.mjs http://127.0.0.1:4391/register/ <out.png> [--width 375]
      [--selector "#rego-minis"] [--at 2027-02-13T00:01:00+11:00] [--run "js to run after load"]
 kill $SERVER
