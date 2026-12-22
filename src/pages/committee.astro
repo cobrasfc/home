@@ -1,7 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { AGM } from '../site.config';
+import { AGM, COMMITTEE } from '../site.config';
 import { withBase } from '../utils/withBase';
+
+const groups = [
+	{ heading: 'Executive Committee', people: COMMITTEE.executive, headingClass: 'mt-10', columns: 'sm:grid-cols-3' },
+	{ heading: 'General Committee', people: COMMITTEE.general, headingClass: 'mt-12', columns: 'sm:grid-cols-2 lg:grid-cols-4' }
+];
 ---
 
 <BaseLayout title="Committee" description="Meet the Metford Cobras FC committee and find out how to get involved with our community-run club.">
@@ -26,77 +31,34 @@ import { withBase } from '../utils/withBase';
 			</div>
 		)}
 
-		<!-- Committee photo -->
+		<!-- Committee photo: the whole square on phones, a wide crop from the tinsel down to the laps on bigger screens -->
 		<figure class="mt-8">
 			<img
-				src={withBase('/assets/committee/committee-2026.jpg')}
-				alt="Metford Cobras FC committee members holding their volunteer awards at Metford Rec oval"
-				class="aspect-[16/9] w-full rounded-2xl object-cover object-[center_30%]"
-				loading="lazy"
+				src={withBase(COMMITTEE.groupPhoto.src)}
+				alt={COMMITTEE.groupPhoto.alt}
+				width="1204"
+				height="1204"
+				class="aspect-square w-full rounded-2xl object-cover object-[center_20%] sm:aspect-[16/9]"
 				decoding="async"
 			/>
-			<figcaption class="mt-2 text-xs text-slate-500">Our committee and volunteers recognised on presentation day.</figcaption>
+			<figcaption class="mt-2 text-xs text-slate-500">{COMMITTEE.groupPhoto.caption}</figcaption>
 		</figure>
 
-		<!-- Executive Committee -->
-		<h2 class="mt-10 text-xl font-medium text-slate-900">Executive Committee</h2>
-
-		<div class="mt-4 grid gap-4 md:grid-cols-2">
-
-			<div class="card flex gap-4">
-				<img src={withBase('/assets/committee/mitch.png')} alt="Mitchell Barwick" class="h-16 w-16 shrink-0 rounded-full object-cover ring-2 ring-cobra-blue/10" loading="lazy" />
-				<div>
-					<p class="kicker">President &amp; Treasurer</p>
-					<p class="mt-1 text-base font-semibold text-slate-900">Mitchell Barwick</p>
-					<p class="mt-2 text-sm text-slate-700">Provides overall leadership and direction for the club, and manages club finances, payments, budgeting, and financial reporting.</p>
-				</div>
-			</div>
-
-			<div class="card flex gap-4">
-				<img src={withBase('/assets/committee/jaz.png')} alt="Jasmine Callan" class="h-16 w-16 shrink-0 rounded-full object-cover ring-2 ring-cobra-blue/10" loading="lazy" />
-				<div>
-					<p class="kicker">Secretary &amp; Registrar</p>
-					<p class="mt-1 text-base font-semibold text-slate-900">Jasmine Callan</p>
-					<p class="mt-2 text-sm text-slate-700">Handles club administration, communications, and official correspondence. Also coordinates player registrations, team allocations, and PlayFootball administration.</p>
-				</div>
-			</div>
-
-			<div class="card flex gap-4">
-				<img src={withBase('/assets/committee/candice.png')} alt="Candice Barwick" class="h-16 w-16 shrink-0 rounded-full object-cover ring-2 ring-cobra-blue/10" loading="lazy" />
-				<div>
-					<p class="kicker">Vice President / Canteen Coordinator</p>
-					<p class="mt-1 text-base font-semibold text-slate-900">Candice Barwick</p>
-					<p class="mt-2 text-sm text-slate-700">Runs canteen operations, stock, and game day food service.</p>
-				</div>
-			</div>
-
-		</div>
-
-		<!-- General Committee -->
-		<h2 class="mt-12 text-xl font-medium text-slate-900">General Committee</h2>
-		<p class="mt-2 max-w-2xl text-sm text-slate-700">
-			Our general committee members support club operations across a variety of areas and assist wherever needed throughout the season.
-		</p>
-
-		<div class="mt-4 grid gap-4 sm:grid-cols-2 md:grid-cols-4">
-
-			<div class="card">
-				<p class="text-base font-semibold text-slate-900">Toni Barwick</p>
-			</div>
-
-			<div class="card">
-				<p class="text-base font-semibold text-slate-900">Sam Johns</p>
-			</div>
-
-			<div class="card">
-				<p class="text-base font-semibold text-slate-900">Chad Parsons</p>
-			</div>
-
-			<div class="card">
-				<p class="text-base font-semibold text-slate-900">Brock Manevski</p>
-			</div>
-
-		</div>
+		<!-- Photo beside the name on phones, above it on bigger screens -->
+		{groups.map((group) => (
+			<h2 class:list={[group.headingClass, 'text-xl font-medium text-slate-900']}>{group.heading}</h2>
+			<ul role="list" class:list={['mt-4 grid gap-4', group.columns]}>
+				{group.people.map((person) => (
+					<li class="card flex items-center gap-4 sm:flex-col sm:text-center">
+						<img src={withBase(person.photo)} alt={person.name} width="96" height="96" class="h-24 w-24 shrink-0 rounded-full object-cover ring-2 ring-cobra-blue/10" loading="lazy" decoding="async" />
+						<div>
+							<p class="kicker">{person.role}</p>
+							<p class="mt-1 text-base font-medium text-slate-900">{person.name}</p>
+						</div>
+					</li>
+				))}
+			</ul>
+		))}
 
 		<!-- Expressions of interest -->
 		<h2 class="mt-12 text-xl font-medium text-slate-900">Expressions of interest</h2>

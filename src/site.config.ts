@@ -172,6 +172,30 @@ export const SUMMER_SCHEDULE = {
 	}
 } as const;
 
+// The current committee — /committee. Update after each AGM. People show in the order listed here.
+// Photos live in public/assets/committee: square, face in the middle (the page crops them to a circle).
+export const COMMITTEE = {
+	// The photo at the top of the page
+	groupPhoto: {
+		src: '/assets/committee/committee-christmas-2026.jpg',
+		// Describes the photo for people who can't see it
+		alt: 'Seven Metford Cobras FC committee members in blue club polos with Santa, in front of a goal decorated with tinsel',
+		// Shown under the photo
+		caption: 'Our committee at Christmas 2026, with a visit from Santa.'
+	},
+	executive: [
+		{ role: 'President & Treasurer', name: 'Mitchell Barwick', photo: '/assets/committee/mitch.png' },
+		{ role: 'Secretary & Registrar', name: 'Jasmine Callan', photo: '/assets/committee/jaz.png' },
+		{ role: 'Vice President & Grounds Officer', name: 'Brock Manevski', photo: '/assets/committee/brock-2026.jpg' }
+	],
+	general: [
+		{ role: 'Canteen Officer', name: 'Candice Barwick', photo: '/assets/committee/candice-2026.jpg' },
+		{ role: 'Gear Steward', name: 'Chad Parsons', photo: '/assets/committee/chad-2026.jpg' },
+		{ role: 'General Committee', name: 'Toni Barwick', photo: '/assets/committee/toni-2026.jpg' },
+		{ role: 'General Committee', name: 'Sam Johns', photo: '/assets/committee/sam-2026.jpg' }
+	]
+} as const;
+
 // Annual General Meeting — /agm (README "AGM nominations and RSVPs").
 // Nominations and RSVPs are emailed to the club through Formspree.
 // Fill in the empty fields when they're confirmed; until then the page shows "TBA".
