@@ -14,8 +14,12 @@ blockers are really fixed).
 
 ## Design system
 
-There is no component library; the system is `src/styles/global.css` plus the existing pages. (`style-guide.md` is for
-generated illustrations. Only its colours and fonts apply here.)
+If `TREE/src/styles/global.css` defines `--color-cobra-navy`, the system is `TREE/design-system/README.md` and its
+components: read it and the ones the spec names, and ignore the list below. The site is being moved over page by page, so
+judge only what this job covers; an older-looking page it doesn't touch is not a finding.
+
+Otherwise the system is `src/styles/global.css` plus the existing pages. (`style-guide.md` is for generated
+illustrations. Only its colours and fonts apply here.)
 
 - Colours: `cobra-blue` #253d97 leads, `cobra-yellow` #ecdd14 is for accents. Greys are Tailwind `slate`. No new colours.
 - Poppins, weights 400 and 500 only (`font-medium` is the heaviest). Headings are blue or slate-900.

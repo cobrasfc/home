@@ -1,0 +1,165 @@
+/* Metford Cobras website: shared styles. Replaces src/styles/global.css in cobrasfc/home. */
+@import "tailwindcss";
+
+/* Reference files, not pages: keep their classes out of the site's stylesheet */
+@source not "../../design-system";
+@source not "../../factory";
+
+@import "@fontsource/poppins/400.css";
+@import "@fontsource/poppins/500.css";
+@import "@fontsource/baskervville/400-italic.css";
+
+@theme {
+	--color-cobra-blue: #253d97;
+	--color-cobra-yellow: #ecdd14;
+	--color-cobra-navy: #152062;
+	--color-page-tint: #f4f6fb;
+	--font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+	--font-serif: "Baskervville", ui-serif, Georgia, serif;
+}
+
+:root {
+	--cobra-blue: var(--color-cobra-blue);
+	--cobra-yellow: var(--color-cobra-yellow);
+}
+
+@layer base {
+	html {
+		color: var(--color-slate-900);
+		background: #ffffff;
+		font-family: var(--font-sans);
+		text-rendering: optimizeLegibility;
+		-webkit-text-size-adjust: 100%;
+	}
+
+	body {
+		min-height: 100vh;
+	}
+
+	a {
+		text-underline-offset: 0.2em;
+	}
+
+	/* Blue ring on light surfaces, yellow ring inside anything marked on-blue */
+	:focus-visible {
+		outline: 3px solid var(--color-cobra-blue);
+		outline-offset: 2px;
+	}
+
+	.on-blue :focus-visible {
+		outline-color: var(--color-cobra-yellow);
+	}
+
+	.on-light :focus-visible {
+		outline-color: var(--color-cobra-blue);
+	}
+}
+
+@layer components {
+	.container-page {
+		@apply mx-auto w-full max-w-6xl px-4 md:px-6;
+	}
+
+	/* Headlines: capitals, tight, short */
+	.hero-title,
+	.page-title,
+	.band-title {
+		@apply font-medium uppercase leading-none tracking-[-0.02em] text-balance;
+	}
+
+	.hero-title {
+		@apply text-[44px] md:text-[72px];
+	}
+
+	.page-title {
+		@apply text-[36px] md:text-[56px];
+	}
+
+	.band-title {
+		@apply text-[28px] leading-[1.1] md:text-[40px];
+	}
+
+	/* One italic line under a headline. No dates or prices. */
+	.subline {
+		@apply font-serif text-[20px] italic leading-[1.3] md:text-[28px];
+	}
+
+	.section-heading {
+		@apply text-2xl font-medium text-cobra-blue;
+	}
+
+	.card-heading {
+		@apply text-xl font-medium leading-7;
+	}
+
+	/* Small sentence-case label above a value or a card heading */
+	.label {
+		@apply text-sm font-medium;
+	}
+
+	.btn,
+	.btn-primary,
+	.btn-secondary,
+	.btn-accent,
+	.btn-ghost {
+		@apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-base font-medium transition;
+	}
+
+	.btn-primary {
+		@apply bg-cobra-blue text-white hover:bg-cobra-navy;
+	}
+
+	.btn-secondary {
+		@apply bg-white text-cobra-blue ring-1 ring-inset ring-cobra-blue/60 hover:bg-cobra-blue/5;
+	}
+
+	.btn-accent {
+		@apply bg-cobra-yellow text-cobra-blue hover:brightness-95;
+	}
+
+	.btn-ghost {
+		@apply text-white ring-1 ring-inset ring-white/60 hover:bg-white/10;
+	}
+
+	.text-link {
+		@apply font-medium text-cobra-blue underline decoration-1 hover:decoration-2;
+	}
+
+	/* White surface on white or tint */
+	.card {
+		@apply rounded-xl bg-white p-5 ring-1 ring-black/10 md:p-6;
+	}
+
+	/* Navy surface on cobra blue */
+	.panel {
+		@apply rounded-xl bg-cobra-navy p-5 text-white;
+	}
+
+	.field {
+		@apply mt-1.5 block min-h-12 w-full rounded-lg border border-slate-500 bg-white px-3.5 py-2.5 text-base text-slate-900 focus:border-cobra-blue focus:outline-none focus:ring-2 focus:ring-cobra-blue;
+	}
+
+	/* Photo that melts into cobra blue. Put the image inside. */
+	.photo-fade {
+		@apply relative overflow-hidden bg-cobra-blue;
+	}
+
+	.photo-fade::after {
+		content: "";
+		@apply pointer-events-none absolute inset-0;
+		background: linear-gradient(to bottom, rgb(37 61 151 / 0) 58%, rgb(37 61 151 / 0.8) 84%, var(--color-cobra-blue) 100%);
+	}
+
+	/* Taller fade for small tiles with two lines of text */
+	.photo-fade-deep::after {
+		background: linear-gradient(to bottom, rgb(37 61 151 / 0) 30%, rgb(37 61 151 / 0.82) 72%, var(--color-cobra-blue) 100%);
+	}
+
+	@media (min-width: 48rem) {
+		.photo-fade-side::after {
+			background:
+				linear-gradient(to right, var(--color-cobra-blue) 0%, rgb(37 61 151 / 0.72) 16%, rgb(37 61 151 / 0) 42%),
+				linear-gradient(to bottom, rgb(37 61 151 / 0) 70%, var(--color-cobra-blue) 100%);
+		}
+	}
+}

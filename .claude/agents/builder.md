@@ -18,8 +18,11 @@ or the reviews.
 - Facts (prices, dates, links, copy that changes each year) go in `src/site.config.ts`, each with a comment saying what
   it means. Work out derived values from them; don't type the same number twice.
 - Internal links go through `withBase()` from `src/utils/withBase.ts`.
-- Reuse the classes in `global.css`: `container-page`, `btn-primary`, `btn-secondary`, `btn-accent`, `card`, `kicker`,
-  `page-title`; colours `cobra-blue` and `cobra-yellow`. The heaviest font weight is `font-medium`.
+- Reuse the classes in `global.css` and the components in `src/components`. The heaviest font weight is `font-medium`.
+  Once `global.css` defines `--color-cobra-navy`, visual work follows `design-system/README.md`, and markup starts from
+  `design-system/components/<name>/preview.html`. Before that, match the existing pages.
+- `design-system/` is reference only. Never import from it at build time; copy what you need into `src`.
+- This repo is public. Never add photos of children, players' names, phone numbers or club finances.
 - `/register` elements that depend on the early bird use `data-phase="early"` or `"full"` with a build-time `hidden`; the
   inline script at the bottom switches them once the date passes.
 - Browser code is a small inline `<script>` in the page. Put text into the page with `textContent`, never `innerHTML`.

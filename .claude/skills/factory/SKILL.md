@@ -133,8 +133,11 @@ command to use next.
 
 **`run <feature>`** Steps 1 to 6.
 
-**`next`** Take the first unchecked item in `factory/backlog.md` and `run` it, using the item's text as the title. If
-a job with that title is already on the board and not merged, report where it is instead of starting another.
+**`next`** Take the first unchecked item (`- [ ]`) in `factory/backlog.md` that can start, and `run` it with the item's
+text as the title and its number and a short name as the slug. An item can start when no job with that title is on the
+board and every item number in its `after` list is ticked. Never take a `HOLD` item. If the item names a brief, write
+the item's text and then the whole brief, word for word, to `JOB/request.md`. If nothing can start, list the jobs
+waiting for a person and what each remaining item is waiting for.
 
 **`approve <id>`** Merge a needs-human job. Only this command merges to main.
 1. Require: stage is needs-human, the latest verify is PASS, `decision.md` exists, the branch HEAD equals the SHA in

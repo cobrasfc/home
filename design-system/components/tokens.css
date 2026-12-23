@@ -1,0 +1,74 @@
+/* For opening the component previews in a browser. The site uses global.css. */
+:root {
+	--color-cobra-blue: #253d97;
+	--color-cobra-navy: #152062;
+	--color-cobra-yellow: #ecdd14;
+	--color-page-tint: #f4f6fb;
+	--cobra-blue-5: rgba(37, 61, 151, 0.05);
+	--cobra-blue-10: rgba(37, 61, 151, 0.1);
+	--cobra-blue-60: rgba(37, 61, 151, 0.6);
+	--white-90: rgba(255, 255, 255, 0.9);
+	--white-85: rgba(255, 255, 255, 0.85);
+	--white-70: rgba(255, 255, 255, 0.7);
+	--white-60: rgba(255, 255, 255, 0.6);
+	--white-10: rgba(255, 255, 255, 0.1);
+	--color-slate-900: oklch(20.8% .042 265.755);
+	--color-slate-700: oklch(37.2% .044 257.287);
+	--color-slate-600: oklch(44.6% .043 257.281);
+	--color-slate-500: oklch(55.4% .046 257.417);
+	--color-slate-200: oklch(92.9% .013 255.508);
+	--color-slate-100: oklch(96.8% .007 247.896);
+	--black-10: rgba(0, 0, 0, 0.1);
+	--color-red-50: oklch(97.1% .013 17.38);
+	--color-red-200: oklch(88.5% .062 18.334);
+	--color-red-600: oklch(57.7% .245 27.325);
+	--color-red-700: oklch(50.5% .213 27.518);
+	--color-emerald-100: oklch(95% .052 163.051);
+	--color-emerald-700: oklch(50.8% .118 165.612);
+	--ss-blue: var(--color-cobra-blue);
+	--ss-yellow: var(--color-cobra-yellow);
+	--ss-blue-deep: var(--color-cobra-navy);
+	--ss-ink: var(--color-slate-900);
+	--ss-muted: var(--color-slate-600);
+	--ss-bg: var(--color-page-tint);
+	--ss-card: #ffffff;
+	--ss-line: #d9deea;
+	--ss-grass: #e3f0e5;
+	--ss-grass-line: #b9d4bf;
+	--ss-red: var(--color-red-700);
+	--ss-red-bg: var(--color-red-50);
+	--ss-amber: #8a4b08;
+	--ss-amber-bg: #fff7e0;
+	--sv-hint: var(--color-slate-600);
+	--sv-error: var(--color-red-600);
+	--space-2: 8px;
+	--space-3: 12px;
+	--space-4: 16px;
+	--space-5: 20px;
+	--space-6: 24px;
+	--space-8: 32px;
+	--space-12: 48px;
+	--space-16: 64px;
+	--space-20: 80px;
+	--radius-xl: 12px;
+	--radius-lg: 8px;
+	--radius-full: 9999px;
+	--ss-radius: 12px;
+	--sv-radius-card: 12px;
+	--sv-radius-tile: 12px;
+	--ring-card: 0 0 0 1px rgba(0, 0, 0, 0.1);
+	--shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+	--shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+	--container-6xl: 1152px;
+	--container-2xl: 672px;
+	--container-xl: 576px;
+	--ss-container: 560px;
+	--sv-container: 544px;
+	--font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+	--font-serif: "Baskervville", ui-serif, Georgia, serif;
+}
+@font-face { font-family: 'Poppins'; font-weight: 400; font-style: normal; src: url(../fonts/poppins-latin-400-normal.woff2); }
+@font-face { font-family: 'Poppins'; font-weight: 500; font-style: normal; src: url(../fonts/poppins-latin-500-normal.woff2); }
+@font-face { font-family: 'Poppins'; font-weight: 600; font-style: normal; src: url(../fonts/poppins-latin-600-normal.woff2); }
+@font-face { font-family: 'Poppins'; font-weight: 700; font-style: normal; src: url(../fonts/poppins-latin-700-normal.woff2); }
+@font-face { font-family: 'Baskervville'; font-weight: 400; font-style: italic; src: url(../fonts/baskervville-latin-400-italic.woff2); }

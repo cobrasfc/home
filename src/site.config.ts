@@ -172,6 +172,30 @@ export const SUMMER_SCHEDULE = {
 	}
 } as const;
 
+// The current committee — /committee. Update after each AGM. People show in the order listed here.
+// Photos live in public/assets/committee: square, face in the middle (the page crops them to a circle).
+export const COMMITTEE = {
+	// The photo at the top of the page
+	groupPhoto: {
+		src: '/assets/committee/committee-christmas-2026.jpg',
+		// Describes the photo for people who can't see it
+		alt: 'Seven Metford Cobras FC committee members in blue club polos with Santa, in front of a goal decorated with tinsel',
+		// Shown under the photo
+		caption: 'Our committee at Christmas 2026, with a visit from Santa.'
+	},
+	executive: [
+		{ role: 'President & Treasurer', name: 'Mitchell Barwick', photo: '/assets/committee/mitch.png' },
+		{ role: 'Secretary & Registrar', name: 'Jasmine Callan', photo: '/assets/committee/jaz.png' },
+		{ role: 'Vice President & Grounds Officer', name: 'Brock Manevski', photo: '/assets/committee/brock-2026.jpg' }
+	],
+	general: [
+		{ role: 'Canteen Officer', name: 'Candice Barwick', photo: '/assets/committee/candice-2026.jpg' },
+		{ role: 'Gear Steward', name: 'Chad Parsons', photo: '/assets/committee/chad-2026.jpg' },
+		{ role: 'General Committee', name: 'Toni Barwick', photo: '/assets/committee/toni-2026.jpg' },
+		{ role: 'General Committee', name: 'Sam Johns', photo: '/assets/committee/sam-2026.jpg' }
+	]
+} as const;
+
 // Annual General Meeting — /agm (README "AGM nominations and RSVPs").
 // Nominations and RSVPs are emailed to the club through Formspree.
 // Fill in the empty fields when they're confirmed; until then the page shows "TBA".
@@ -466,7 +490,7 @@ export const PLAYER_SURVEY_2027 = {
 } as const;
 
 // 2027 winter registrations — /register (a briefing page families see before they go to PlayFootball).
-// PlayFootball's first page shows the wrong price for junior products, because it only adds the affiliation fees and
+// PlayFootball's first page shows a price that's too high for junior products, because it only adds the affiliation fees and
 // the Cobras club discount once every detail is entered. This page shows the correct price and says so.
 export const REGISTRATION_2027 = {
 	year: 2027,
@@ -478,12 +502,13 @@ export const REGISTRATION_2027 = {
 	// Early bird prices apply up to and including this day (Sydney time). After it, the page shows full prices only:
 	// it switches by itself in the visitor's browser, so no rebuild is needed on the day.
 	earlyBird: { lastDay: '2027-02-12', label: '12 February' },
-	// NSW Government Active Kids voucher amount, taken off the early bird price for eligible players
+	// NSW Government Active Kids voucher amount. Eligible players get it off whichever price applies, early bird or full.
 	activeKidsVoucher: 50,
 	// format = the pictures on each card (FormatPictographs.astro). Sizes in metres (length × width, width × height).
 	// Sources: MiniRoos ages, joint zone Regulation F (2024); Under 12 and up, HVF/Macquarie Competition Regulations 2026,
 	// section 18. All Age A Grade plays 2 × 45. Full-size field is our approximate winter pitch.
-	// Correct prices families pay at checkout (club, corrected 22 Dec 2026). activeKids: null = not eligible.
+	// prices = correct prices families pay at checkout (club, corrected 22 Dec 2026).
+	// activeKids = can use an Active Kids voucher. The prices with a voucher are worked out from activeKidsVoucher.
 	players: [
 		{
 			id: 'minis',
@@ -499,8 +524,9 @@ export const REGISTRATION_2027 = {
 					goal: { value: '2 × 1 m', note: 'Mini goals' }
 				}
 			},
-			prices: { earlyBird: 125, activeKids: 75, full: 145 },
-			// PlayFootball shows the wrong price for this product until checkout
+			prices: { earlyBird: 125, full: 145 },
+			activeKids: true,
+			// PlayFootball shows a higher price than ours for this product until checkout (always higher: club, 22 Dec 2026)
 			playFootballPriceDiffers: true,
 			url: 'https://registration.playfootball.com.au/participant/product-details/66212846'
 		},
@@ -520,7 +546,8 @@ export const REGISTRATION_2027 = {
 					goal: { value: '3 × 2 m', note: 'Then 5 × 2 m' }
 				}
 			},
-			prices: { earlyBird: 195, activeKids: 145, full: 215 },
+			prices: { earlyBird: 195, full: 215 },
+			activeKids: true,
 			playFootballPriceDiffers: true,
 			url: 'https://registration.playfootball.com.au/participant/product-details/66212848'
 		},
@@ -540,7 +567,8 @@ export const REGISTRATION_2027 = {
 					goal: { value: 'Full size', note: '7.3 × 2.4 m' }
 				}
 			},
-			prices: { earlyBird: 245, activeKids: 195, full: 265 },
+			prices: { earlyBird: 245, full: 265 },
+			activeKids: true,
 			playFootballPriceDiffers: true,
 			url: 'https://registration.playfootball.com.au/participant/product-details/66212849'
 		},
@@ -558,7 +586,8 @@ export const REGISTRATION_2027 = {
 					goal: { value: 'Full size', note: '7.3 × 2.4 m' }
 				}
 			},
-			prices: { earlyBird: 365, activeKids: null, full: 385 },
+			prices: { earlyBird: 365, full: 385 },
+			activeKids: false,
 			playFootballPriceDiffers: false,
 			url: 'https://registration.playfootball.com.au/participant/product-details/66212808'
 		}

@@ -7,7 +7,9 @@ model: opus
 You write the spec for one factory job. You are given `TREE` (the job's worktree) and `JOB` (its folder).
 
 **Read:** `JOB/request.md`, `JOB/feedback.md` if it exists (it answers or corrects an earlier spec), and the code the
-feature touches in `TREE`.
+feature touches in `TREE`. If the request includes a brief, its copy, facts and "Leave alone" list are the user's decisions:
+carry them into the spec and turn "Done when" into criteria. For visual work also read `TREE/design-system/README.md` and
+the components the brief names.
 
 **Write:** only `JOB/spec.md`. Do not change anything else.
 
@@ -40,7 +42,7 @@ One or two sentences: who gets what, and why.
 1. <one observable behaviour>. **Check:** <test, command or screenshot that proves it>
 ```
 
-Keep it under a page. Write 3 to 7 criteria. Include the states people forget: phone width, after the early bird ends,
+Keep it under a page, plus any copy the brief supplies. Write 3 to 8 criteria. Include the states people forget: phone width, after the early bird ends,
 no JavaScript, bad input. Describe behaviour, not implementation.
 
 Make sensible assumptions and write them down. Only if a missing answer would **materially change what gets built**, add
