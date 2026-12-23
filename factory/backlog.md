@@ -11,7 +11,7 @@ Publish (push main) after job 00, and again after stage 1. Then merge stages 2 a
 ## Stage 1: before registrations open on 1 January
 
 - [x] 00 Remove the old sponsorship letter from the repo and the live site (after: none; brief: factory/briefs/00-remove-letter.md)
-- [ ] 01 Take down pages the club has finished with (after: 00; brief: factory/briefs/01-finished-pages.md)
+- [x] 01 Take down pages the club has finished with (after: 00; brief: factory/briefs/01-finished-pages.md)
 - [ ] 02 Make registration wording change by itself on opening day (after: 00; brief: factory/briefs/02-opening-day.md)
 - [ ] 03 Correct the sponsorship facts and put them in one place (after: 01; brief: factory/briefs/03-sponsor-facts.md)
 - [ ] 27 Make the search for a club sponsor visible across the site (after: 03; brief: factory/briefs/27-club-sponsor-push.md)

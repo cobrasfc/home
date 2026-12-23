@@ -1,9 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { withBase } from '../../utils/withBase';
 ---
 
-<!-- Committee draft: unlinked from nav/homepage and noindexed until launch approved, matching the other gala-day pages. -->
+<!-- Unlinked and noindexed: kept for its behaviour wording. The other gala day pages redirect to /news (astro.config.mjs). -->
 <BaseLayout
 	title="Gala Day Code of Conduct"
 	description="Gala Day Behaviour Summary — how the Metford Cobras FC Behaviour & Conduct Policy applies at the MiniRoos Gala Day."
@@ -53,9 +52,5 @@ import { withBase } from '../../utils/withBase';
 				<li>If a person refuses to leave, the Club may seek assistance from the Police where required to maintain safety. Misconduct may also be reported to the offender's registered club to be dealt with via their own internal disciplinary policy.</li>
 			</ul>
 		</div>
-
-		<p class="mt-8 text-center text-sm text-slate-500">
-			<a class="text-cobra-blue hover:underline" href={withBase('/gala-day/register')}>Back to registration &#8594;</a>
-		</p>
 	</section>
 </BaseLayout>

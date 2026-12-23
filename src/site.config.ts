@@ -15,36 +15,12 @@ export const SITE = {
 	}
 } as const;
 
-// MiniRoos Gala Day — 26 September 2026.
-// Setup: see google-apps-script/gala-day-registrations.gs + the README section "MiniRoos Gala Day registration".
-// Registrations are stored in a Google Sheet the club owns — no third-party service, no account signup.
-// The committee views them at /gala-day/dashboard (password-gated, not linked in the site nav).
-export const GALA_DAY = {
-	name: 'MiniRoos Gala Day',
-	dateLabel: 'Saturday 26 September 2026, 9am – 4pm',
-	isoDate: '2026-09-26',
-	groundName: 'Metford Recreation Reserve No. 1',
-	addressLine: 'Schanck Drive, Metford, New South Wales',
-	minGames: 3,
-	hostClubName: 'Metford Cobras FC',
-	registrationApiUrl: 'https://script.google.com/macros/s/AKfycbyJYEg-iecZFiZVuJmvvcXNrYxQWp2_SQjQiZuPx2O-78wu4PTXutuTXXWaXZIskYtX_A/exec',
-	ageGroups: [
-		{ id: 'u6-7', label: 'Under 6s & 7s', shortLabel: 'U6/U7', fee: 150, maxPlayers: 6 },
-		{ id: 'u8-9', label: 'Under 8s & 9s', shortLabel: 'U8/U9', fee: 250, maxPlayers: 9 },
-		{ id: 'u10-11', label: 'Under 10s & 11s', shortLabel: 'U10/U11', fee: 300, maxPlayers: 11 },
-		{ id: 'u12', label: 'Under 12s', shortLabel: 'U12', fee: 350, maxPlayers: 16 }
-	]
-} as const;
-
-export type GalaDayAgeGroup = (typeof GALA_DAY.ageGroups)[number];
-
 // Summer Comp 2026 — registrations are through PlayFootball (one product per division, separate products for
 // players who were / weren't registered in Winter 2026). Each `url` is that division's PlayFootball product page;
 // a division with an empty url shows "Link coming shortly" instead of a button.
 export const SUMMER_COMP = {
 	name: 'Metford Cobras Summer Comp 2026',
-	// false = registrations closed: the Summer page hides the PlayFootball links and dual registration, and the
-	// nav drops "Summer Dual Registration" (that page still works for anyone with the link). Closed 17 Nov 2026.
+	// false = registrations closed: the Summer page hides the PlayFootball links. Closed 17 Nov 2026.
 	registrationsOpen: false,
 	weeks: 10,
 	adultsStart: 'Mondays from 12 October',
@@ -71,16 +47,6 @@ export const SUMMER_COMP = {
 			seniors: { url: 'https://registration.playfootball.com.au/participant/product-details/66200046' }
 		}
 	}
-} as const;
-
-// Summer 6's dual registration — extra fee for players already registered (via the separate rego service)
-// who also want to play in the Mixed comp alongside Men's/Women's. Payment is a Square payment link
-// created in Square Dashboard → Payment Links (API-created links are single-use, so don't replace it with one). Square's checkout collects name, email and phone, plus two custom
-// fields for the team names. Payments + details appear in Square Dashboard → Transactions / Orders.
-export const SUMMER_DUAL_REGISTRATION = {
-	name: 'Summer Soccer Dual Registration',
-	fee: 30,
-	paymentLinkUrl: 'https://square.link/u/HBIuX44e'
 } as const;
 
 // Summer Soccer schedule tracker — /summer-soccer/schedule (setup: README "Summer Soccer schedule tracker").
@@ -383,7 +349,7 @@ export const AGM = {
 
 // 2027 player + team official survey — /survey-2027 (setup: README "2027 player survey").
 // An expression of interest + preferences form (not a registration). Answers go to a Google Sheet the club owns,
-// via google-apps-script/player-survey-2027.gs — one row per person, the same way Gala Day registrations work.
+// via google-apps-script/player-survey-2027.gs — one row per person.
 export const PLAYER_SURVEY_2027 = {
 	year: 2027,
 	// false = not linked from the homepage and hidden from search engines. Flip to true to launch.

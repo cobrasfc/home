@@ -7,9 +7,18 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   site: process.env.ASTRO_SITE,
   base: process.env.ASTRO_BASE ?? '/',
-  // Old "Summer 6's update" page — keep shared links working now registrations are open
+  // Old pages people may still have links to
   redirects: {
-    '/play-football/summer-eoi': '/play-football/summer'
+    // "Summer 6's update" page, replaced when registrations opened
+    '/play-football/summer-eoi': '/play-football/summer',
+    // 2026 pages the club has finished with
+    '/committee-draft': '/committee',
+    '/club/location': '/contact-us',
+    '/sponsorship/thankyou': '/sponsorship',
+    '/play-football/summer-dual-registration': '/play-football/summer',
+    '/gala-day': '/news',
+    '/gala-day/register': '/news',
+    '/gala-day/dashboard': '/news'
   },
   vite: {
     plugins: [tailwindcss()]
