@@ -2,7 +2,9 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Disclosure from '../components/Disclosure.astro';
 import FormatPictographs from '../components/FormatPictographs.astro';
-import { REGISTRATION_2027 as R, SITE } from '../site.config';
+import RegistrationPhase from '../components/RegistrationPhase.astro';
+import { PLAYER_SURVEY_2027, REGISTRATION_2027 as R, SITE } from '../site.config';
+import { registrationPhase } from '../utils/registrationPhase';
 import { withBase } from '../utils/withBase';
 
 const Y = R.year;
@@ -14,10 +16,8 @@ const earlyBirdSaving = ({ earlyBird, full }: { earlyBird: number | null; full: 
 const withVoucher = (player: { activeKids: boolean }, price: number | null) =>
 	player.activeKids && price != null ? price - R.activeKidsVoucher : null;
 const EB = R.earlyBird;
-// Early bird runs to the end of its last day, Sydney time (AEDT in February). The build picks the starting view;
-// a small script below switches it in the browser once the early bird ends, so no rebuild is needed.
-const earlyBirdEndsAt = new Date(`${EB.lastDay}T23:59:59+11:00`);
-const early = Date.now() <= earlyBirdEndsAt.getTime();
+// Parts that change with the season are marked with showIn(). RegistrationPhase, below, switches them in the browser.
+const { showIn, opensLabelWithYear, closesLabel } = registrationPhase();
 // The note under the cards. It only names an amount when every group's price goes up by that same amount.
 const increases = new Set(R.players.map((p) => earlyBirdSaving(p.prices)));
 const [increase] = increases;
@@ -110,13 +110,17 @@ const rowClass = 'rounded-2xl bg-white px-5 ring-1 ring-black/5';
 	<!-- Registration links: above the fold -->
 	<section id="register" class="scroll-mt-4 bg-cobra-blue text-white">
 		<div class="container-page py-8 md:py-10">
-			<p class="text-xs font-medium uppercase tracking-wider text-cobra-yellow">Season {Y} • Registrations open 1 January {Y}</p>
+			<p class="text-xs font-medium uppercase tracking-wider text-cobra-yellow">
+				Season {Y} • <span {...showIn('before')}>Registrations open {opensLabelWithYear}</span>
+				<span {...showIn('early', 'full')}>Registrations are open</span>
+				{closesLabel && <span {...showIn('closed')}>Registrations have closed</span>}
+			</p>
 			<h1 class="mt-2 text-3xl font-medium leading-tight md:text-4xl">Join the Cobras for {Y}</h1>
 			<p class="mt-3 max-w-3xl text-sm text-white/85">
 				You’ll register on <strong class="font-medium text-white">PlayFootball</strong>, Football Australia’s sign-up
 				system. Pick your link below. The prices here are the <strong class="font-medium text-white">correct prices</strong>
 				you’ll pay at checkout.
-				{R.closesLabel && <> Registrations close <strong class="font-medium text-white">{R.closesLabel}</strong>.</>}
+				{closesLabel && <span {...showIn('before', 'early', 'full')}>Registrations close <strong class="font-medium text-white">{closesLabel}</strong>.</span>}
 			</p>
 
 			<nav class="mt-5 flex flex-wrap gap-2 sm:hidden" aria-label="Jump to a registration">
@@ -146,10 +150,10 @@ const rowClass = 'rounded-2xl bg-white px-5 ring-1 ring-black/5';
 						<p class="mt-1 text-sm text-slate-600">{p.blurb}</p>
 						{/* data-voucher parts swap when the voucher switch is used */}
 						{([
-							{ phase: 'early', price: p.prices.earlyBird, shown: early },
-							{ phase: 'full', price: p.prices.full, shown: !early }
-						] as const).map(({ phase, price, shown }) => (
-							<div class="mt-3" data-phase={phase} hidden={!shown}>
+							{ phase: 'early', price: p.prices.earlyBird, also: 'before' },
+							{ phase: 'full', price: p.prices.full, also: 'closed' }
+						] as const).map(({ phase, price, also }) => (
+							<div class="mt-3" {...showIn(phase, also)}>
 								{phase === 'early' && <p class="text-xs font-medium text-slate-600">Early bird until {EB.label}</p>}
 								<div class="flex flex-wrap items-center gap-x-3 gap-y-1">
 									<p class="text-3xl font-medium text-cobra-blue">
@@ -181,7 +185,7 @@ const rowClass = 'rounded-2xl bg-white px-5 ring-1 ring-black/5';
 					</div>
 				))}
 			</div>
-			<p class="mt-4 text-sm font-medium text-cobra-yellow" data-phase="early" hidden={!early}>{increaseNote}</p>
+			<p class="mt-4 text-sm font-medium text-cobra-yellow" {...showIn('early', 'before')}>{increaseNote}</p>
 
 			<div id="rego-officials" class="scroll-mt-4 mt-5 flex flex-wrap items-center gap-2">
 				<span class="mr-1 text-sm font-medium">Coaching, managing or on the committee?</span>
@@ -196,6 +200,11 @@ const rowClass = 'rounded-2xl bg-white px-5 ring-1 ring-black/5';
 					</a>
 				))}
 			</div>
+			{PLAYER_SURVEY_2027.live && (
+				<p class="mt-4 text-sm text-white/85">
+					Haven’t told us your preferred days or jersey size? <a class="font-medium text-white underline" href={withBase('/survey-2027')}>Take the one-minute survey</a>
+				</p>
+			)}
 			<p class="mt-4 text-xs text-white/70">
 				First time on PlayFootball? <a class="font-medium text-white underline" href="#steps">Read what to expect</a> before you start.
 			</p>
@@ -322,14 +331,8 @@ const rowClass = 'rounded-2xl bg-white px-5 ring-1 ring-black/5';
 			</form>
 		</div>
 	</dialog>
-	<script is:inline define:vars={{ endsAt: earlyBirdEndsAt.getTime() }}>
-		// Once the early bird ends, show full prices even if the site hasn't been rebuilt since.
-		if (Date.now() > endsAt) {
-			document.querySelectorAll('[data-phase]').forEach((el) => {
-				el.hidden = el.getAttribute('data-phase') !== 'full';
-			});
-		}
-
+	<RegistrationPhase />
+	<script is:inline>
 		// Voucher switch: swaps the prices on the cards
 		const voucherSwitch = document.querySelector('[data-voucher-switch]');
 		voucherSwitch.hidden = false;
