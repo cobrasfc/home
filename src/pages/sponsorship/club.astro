@@ -2,9 +2,11 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import SponsorFigures from '../../components/SponsorFigures.astro';
 import { SITE, SPONSORSHIP } from '../../site.config';
+import { dollars } from '../../utils/sponsorship';
 import { withBase } from '../../utils/withBase';
 
-// Once the spot is taken the page stays, because the Club tier card links here, but it no longer says the spot is open
+// Once the spot is taken the page stays, because the Club tier card links here, but it says so and takes interest for a
+// future season instead
 const { seeking } = SPONSORSHIP.clubSponsor;
 const description = seeking
 	? `Express your interest in becoming the Metford Cobras FC Club Sponsor for the ${SPONSORSHIP.term} season.`
@@ -15,6 +17,12 @@ const description = seeking
 	<section class="container-page py-10 md:py-14 max-w-2xl">
 		<p class="kicker">{seeking ? 'Club Sponsorship' : 'Sponsorship'}</p>
 		<h1 class="page-title">{seeking ? 'Be the name on every Cobras jersey' : 'Club Sponsorship'}</h1>
+		{!seeking && (
+			<p class="mt-4 rounded-2xl bg-cobra-yellow p-5 text-base font-medium text-cobra-blue">
+				The {SPONSORSHIP.term} club sponsor spot is taken. You can still register your interest for a future season, or <a class="underline" href={withBase('/sponsorship')}>see our other sponsorships</a>.
+			</p>
+		)}
+		<p class="mt-4 text-xl font-medium text-cobra-blue">{dollars(SPONSORSHIP.tiers.club.price)} for the {SPONSORSHIP.term} season</p>
 		<a class="mt-5 btn-primary" href="#express-interest">Express your interest &#8595;</a>
 
 		<div class="mt-8 card bg-cobra-blue/5 ring-0">
@@ -40,11 +48,12 @@ const description = seeking
 			</div>
 		)}
 
-		<!-- The link at the top jumps here. It is around the form, not on it, so it still works once the thank you replaces the form. -->
+		<!-- The link at the top jumps here. It is around the heading and the form, so it still works once the thank you replaces the form. -->
 		<div id="express-interest" class="mt-8 scroll-mt-4">
+			<h2 class="text-xl font-medium text-slate-900">{seeking ? 'Express your interest' : 'Interested in a future season?'}</h2>
 			<form
 				id="club-sponsor-form"
-				class="space-y-5"
+				class="mt-4 space-y-5"
 				novalidate
 			>
 				<input type="hidden" name="_subject" value="Club Sponsor Expression of Interest — Metford Cobras FC" />
@@ -125,7 +134,7 @@ const description = seeking
 				</button>
 			</form>
 
-			<div id="success-msg" class="rounded-2xl bg-cobra-yellow p-6" style="display:none">
+			<div id="success-msg" class="mt-4 rounded-2xl bg-cobra-yellow p-6" style="display:none">
 				<p class="text-base font-medium text-cobra-blue">Thanks, we&#8217;ve got your details. Someone from the committee will be in touch.</p>
 				<a class="mt-4 btn-primary inline-flex" href={withBase('/sponsorship')}>Back to sponsorship &#8594;</a>
 			</div>

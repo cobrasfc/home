@@ -16,16 +16,22 @@ type Page = typeof HomePage;
 const straight = (s: string) => s.replace(/&#(39|8217);|’/g, "'");
 const text = (html: string) => plain(straight(html));
 const render = async (page: Page, options = {}) => (await AstroContainer.create()).renderToString(page, options);
+const TERM = S.term;
 const setSeeking = (seeking: boolean) => Object.assign(S.clubSponsor, { seeking });
 
 afterEach(() => {
 	vi.useRealTimers();
 	setSeeking(true);
+	Object.assign(S, { term: TERM });
+	Object.assign(S.tiers.club, { price: 5000 });
 });
 
 const PRICE = '$5,000';
 const OFFER = 'Club sponsor wanted One local business. Every Cobras jersey, junior and senior. The 2026/27 spot is open.';
 const PITCH = 'Be the name on every Cobras jersey';
+const PRICE_LINE = `${PRICE} for the 2026/27 season`;
+const TAKEN = 'The 2026/27 club sponsor spot is taken. You can still register your interest for a future season, or see our other sponsorships.';
+const FUTURE = 'Interested in a future season?';
 const ASK_LINE = "We're looking for a club sponsor right now. Know a business that would suit?";
 const FOOTER_LINK = /<a [^>]*href="\/sponsorship\/club"[^>]*>Become our club sponsor<\/a>/g;
 
@@ -35,6 +41,9 @@ function expectInOrder(page: string, parts: string[]) {
 	expect(positions).toEqual([...positions].sort((a, b) => a - b));
 }
 
+// The heading at the start of the jump target, which has to come straight before the form
+const formHeading = (html: string) =>
+	text(html.match(/<div id="express-interest"[^>]*>\s*<h2[^>]*>([^<]*)<\/h2>\s*<form\s+id="club-sponsor-form"/)?.[1] ?? '');
 const main = (html: string) => html.slice(html.indexOf('<main'), html.indexOf('</main>'));
 const clubCard = (html: string) => {
 	const tiers = html.slice(html.indexOf('id="tiers"'));
@@ -92,12 +101,26 @@ describe('/sponsorship/club', () => {
 		const jump = html.indexOf('href="#express-interest"');
 		expect(jump).toBeGreaterThan(html.indexOf('<h1'));
 		expect(jump).toBeLessThan(html.indexOf('What&#8217;s included'));
-		// The form is the first thing inside the target
-		expect(html).toMatch(/<div id="express-interest"[^>]*>\s*<form\s+id="club-sponsor-form"/);
+		// The target starts with the form's heading, and the form comes straight after it
+		expect(formHeading(html)).toBe('Express your interest');
+	});
+
+	it('shows the config price and term between the heading and the jump link', async () => {
+		expectInOrder(text(main(await render(ClubPage))), [PITCH, PRICE_LINE, 'Express your interest &#8595;', "What's included"]);
+		Object.assign(S, { term: '2030/31' });
+		Object.assign(S.tiers.club, { price: 6500 });
+		const changed = text(main(await render(ClubPage)));
+		expectInOrder(changed, [PITCH, '$6,500 for the 2030/31 season', 'Express your interest &#8595;']);
+		expect(changed).not.toMatch(/\$5,000|2026\/27/);
+	});
+
+	it('says nothing about the spot being taken while it is open', async () => {
+		// The whole page, so hidden parts count too
+		expect(await render(ClubPage)).not.toMatch(/spot is taken|future season|other sponsorships/i);
 	});
 
 	// Runs the page's own form script with just enough of a browser, and a stand-in for the form service.
-	async function submit(valid: boolean) {
+	async function submit(valid: boolean, send = async () => ({ ok: true })) {
 		const html = await render(ClubPage);
 		const script = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]).find((code) => code.includes('club-sponsor-form'))!;
 		let onSubmit = (_: { preventDefault(): void }) => {};
@@ -111,20 +134,37 @@ describe('/sponsorship/club', () => {
 		const elements: Record<string, ReturnType<typeof element>> = {
 			'club-sponsor-form': form, 'submit-btn': element(), 'form-error': element(), 'success-msg': element()
 		};
-		const fetch = vi.fn(async () => ({ ok: true }));
+		const fetch = vi.fn(send);
 		new Function('document', 'fetch', 'FormData', script)({ getElementById: (id: string) => elements[id] }, fetch, class {});
 		onSubmit({ preventDefault() {} });
 		await new Promise((resolve) => setTimeout(resolve));
-		return { form, fetch, success: elements['success-msg'] };
+		return { form, fetch, button: elements['submit-btn'], error: elements['form-error'], success: elements['success-msg'] };
 	}
 
-	it('does not send an invalid form', async () => {
+	it.each([true, false])('does not send an invalid form (seeking: %s)', async (seeking) => {
+		setSeeking(seeking);
 		const { form, fetch } = await submit(false);
 		expect(form.reportValidity).toHaveBeenCalledOnce();
 		expect(fetch).not.toHaveBeenCalled();
 	});
 
-	it('swaps the form for the confirmation once it is sent', async () => {
+	it.each([
+		['refused', true, async () => ({ ok: false })],
+		['refused', false, async () => ({ ok: false })],
+		['unreachable', true, async () => { throw new Error('offline'); }],
+		['unreachable', false, async () => { throw new Error('offline'); }]
+	])('shows the error and keeps the form when sending is %s (seeking: %s)', async (_, seeking, send) => {
+		setSeeking(seeking);
+		const { form, fetch, button, error, success } = await submit(true, send);
+		expect(fetch).toHaveBeenCalledOnce();
+		expect(error.style.display).toBe('block');
+		expect(form.style.display).toBe('');
+		expect(success.style.display).toBe('');
+		expect(button.disabled).toBe(false);
+	});
+
+	it.each([true, false])('swaps the form for the confirmation once it is sent (seeking: %s)', async (seeking) => {
+		setSeeking(seeking);
 		const { form, fetch, success } = await submit(true);
 		expect(fetch).toHaveBeenCalledOnce();
 		expect(form.style.display).toBe('none');
@@ -133,6 +173,15 @@ describe('/sponsorship/club', () => {
 });
 
 describe('/sponsorship/how-to-ask', () => {
+	it.each([true, false])('says how each sponsorship is paid for in step 2 (seeking: %s)', async (seeking) => {
+		setSeeking(seeking);
+		const page = text(await render(HowToAskPage));
+		expect(page.slice(page.lastIndexOf('What happens next'))).toContain(
+			'2 They choose a sponsorship on our site and send us their details. Digital and Field are paid online straight after. For Team and Club, we get in touch first. 3 '
+		);
+		expect(page).not.toMatch(/choose a tier, and pay online|5 minutes/);
+	});
+
 	// <wbr> lets the long link wrap on a phone. It isn't part of the copied text.
 	const template = (html: string) => straight(html.match(/<pre id="tpl-club"[^>]*>([\s\S]*?)<\/pre>/)![1]).replace(/<wbr[^>]*>/g, '');
 
@@ -210,7 +259,17 @@ describe('once the club sponsor spot is taken', () => {
 		setSeeking(false);
 		const html = await render(ClubPage);
 		expect(text(html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)![1])).toBe('Club Sponsorship');
+		expect(formHeading(html)).toBe(FUTURE);
 		expectInOrder(straight(html), ["What's included", ...S.tiers.club.benefits.map(straight), 'Who sees it', 'id="club-sponsor-form"', 'Rather talk first?']);
+	});
+
+	it('/sponsorship/club says so above the price, and links to the other sponsorships', async () => {
+		setSeeking(false);
+		const html = await render(ClubPage);
+		expect(text(main(html))).toContain(`Club Sponsorship ${TAKEN} ${PRICE_LINE} Express your interest &#8595;`);
+		expect(main(html)).toMatch(/<a [^>]*href="\/sponsorship"[^>]*>see our other sponsorships<\/a>/);
+		// The whole page, description included
+		expect(straight(html)).not.toMatch(/spot is open|we take one|does not guarantee|for the 2026\/27 season\./i);
 	});
 
 	it('open teams still say "Available"', async () => {
