@@ -604,7 +604,8 @@ export const SPONSORSHIP = {
 	season: 2027,
 	// The season a sponsor's payment covers
 	term: '2026/27',
-	// true = the club is still looking for its one club sponsor. Set to false once the spot is taken.
+	// true = the club is still looking for its one club sponsor. Set to false once the spot is taken: that removes the home
+	// page band, the offer on /sponsorship, the pitch on /sponsorship/club, the how-to-ask line and template, and the footer link.
 	clubSponsor: { seeking: true },
 	// Club figures from the 2026 reports, shown as tiles in this order
 	figures: {

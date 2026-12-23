@@ -1,7 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import ClubSponsorOffer from '../components/ClubSponsorOffer.astro';
 import RegistrationPhase from '../components/RegistrationPhase.astro';
-import { PLAYER_SURVEY_2027, REGISTRATION_2027 as R } from '../site.config';
+import { PLAYER_SURVEY_2027, REGISTRATION_2027 as R, SPONSORSHIP } from '../site.config';
 import { registrationPhase, type Phase } from '../utils/registrationPhase';
 import { withBase } from '../utils/withBase';
 
@@ -114,6 +115,14 @@ function versions<K extends keyof Hero>(part: K) {
 			</div>
 		</div>
 	</section>
+
+	{SPONSORSHIP.clubSponsor.seeking && (
+		<section class="bg-cobra-yellow">
+			<div class="container-page py-10">
+				<ClubSponsorOffer />
+			</div>
+		</section>
+	)}
 
 	<section class="bg-cobra-blue">
 		<div class="container-page py-12">

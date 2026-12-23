@@ -1,5 +1,5 @@
 ---
-import { SITE } from '../site.config';
+import { SITE, SPONSORSHIP } from '../site.config';
 import { withBase } from '../utils/withBase';
 ---
 
@@ -24,6 +24,9 @@ import { withBase } from '../utils/withBase';
 			</a>
 			<a class="text-white/70 hover:text-cobra-yellow transition-colors" href={withBase('/contact-us')}>Contact Us</a>
 			<a class="text-white/70 hover:text-cobra-yellow transition-colors" href={withBase('/committee')}>Committee</a>
+			{SPONSORSHIP.clubSponsor.seeking && (
+				<a class="text-white/70 hover:text-cobra-yellow transition-colors" href={withBase('/sponsorship/club')}>Become our club sponsor</a>
+			)}
 		</nav>
 	</div>
 	<div class="border-t border-white/10 py-4">
