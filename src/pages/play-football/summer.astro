@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { SITE, SUMMER_COMP, SUMMER_DUAL_REGISTRATION } from '../../site.config';
+import { SITE, SUMMER_COMP } from '../../site.config';
 import { SUMMER_REGULATIONS } from '../../data/summer-regulations';
 import { withBase } from '../../utils/withBase';
 
@@ -122,21 +122,6 @@ const open = SUMMER_COMP.registrationsOpen;
 						</div>
 					</div>
 				))}
-			</div>
-
-			<div class="mt-4 card flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-				<div>
-					<h3 class="text-base font-semibold text-slate-900">Playing Men&#8217;s/Women&#8217;s <em>and</em> Mixed?</h3>
-					<p class="mt-1 text-sm text-slate-700">
-						Once you&#8217;ve registered through PlayFootball, pay the ${SUMMER_DUAL_REGISTRATION.fee} dual registration fee
-						online to play in both competitions.
-					</p>
-					<p class="mt-1 text-xs text-slate-500">
-						Problem paying online or prefer bank transfer?
-						<a class="text-cobra-blue hover:underline" href={withBase('/contact-us')}>Contact us directly</a>.
-					</p>
-				</div>
-				<a class="btn-primary shrink-0" href={withBase('/play-football/summer-dual-registration')}>Pay dual registration &#8594;</a>
 			</div>
 
 			<div class="mt-4 rounded-2xl bg-cobra-yellow p-5">
