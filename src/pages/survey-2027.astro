@@ -382,7 +382,10 @@ const fill = (t: string) =>
 					{S.faq.map((item, i) => (
 						<details class="sv-faq-item" open={i === 0}>
 							<summary>{item.q}</summary>
-							{item.a.map((para) => <p>{fill(para)}</p>)}
+							{item.a.map((para) => typeof para === 'string'
+								? <p>{fill(para)}</p>
+								: <p>{fill(para.before)}<a href={withBase(para.link.href)}>{para.link.label}</a>{para.after}</p>
+							)}
 						</details>
 					))}
 				</div>
@@ -576,7 +579,8 @@ const fill = (t: string) =>
 	.sv-faq-item[open] summary::after { content: '\2212'; }
 	.sv-faq-item p { margin: 0 0.1rem 0.85rem; font-size: 0.95rem; line-height: 1.55; color: #334155; }
 	.sv-faq-more { margin: 1rem 0 0.25rem; font-size: 0.9rem; color: #64748b; }
-	.sv-faq-more a { color: var(--sv-blue); text-decoration: underline; text-underline-offset: 0.2em; word-break: break-all; }
+	.sv-faq-item a, .sv-faq-more a { color: var(--sv-blue); text-decoration: underline; text-underline-offset: 0.2em; }
+	.sv-faq-more a { word-break: break-all; }
 </style>
 
 <script is:inline>

@@ -418,9 +418,10 @@ export const PLAYER_SURVEY_2027 = {
 		{
 			q: 'How do I register?',
 			a: [
-				"This survey isn't your registration. It helps us plan teams before registrations open.",
-				"When they open, you'll sign up on PlayFootball. New players choose \u201cNew to Football?\u201d, enter their age group and postcode, then pick Metford Cobras. Have an emergency contact and a photo of the player ready. It should be an ordinary photo, not an ID document.",
-				"We'll confirm the {year} fees when registrations open."
+				"This survey isn't your registration. It helps us plan teams.",
+				"You sign up on PlayFootball. New players choose \u201cNew to Football?\u201d, enter their age group and postcode, then pick Metford Cobras. Have an emergency contact and a photo of the player ready. It should be an ordinary photo, not an ID document.",
+				// A paragraph with a link in it
+				{ before: 'The {year} fees are on our ', link: { label: 'registration page', href: '/register' }, after: '.' }
 			]
 		},
 		{
@@ -463,8 +464,12 @@ export const REGISTRATION_2027 = {
 	// false = draft: a banner says so, the page is hidden from search engines and isn't linked from the menu or
 	// homepage (it still works for anyone with the link). Flip to true to launch.
 	live: true,
-	// e.g. 'Friday 27 February 2027'. Empty = not shown.
-	closesLabel: '',
+	// Last day to register, e.g. '2027-02-27' (Sydney time). The day after it, the home page and /register say registrations
+	// are over. Empty = no closing date yet, so they never close and no date is shown.
+	closes: '',
+	// The day registrations open (from midnight, Sydney time). Both pages change their wording by themselves that day, and
+	// the "1 January" they show before it is worked out from this.
+	opens: '2027-01-01',
 	// Early bird prices apply up to and including this day (Sydney time). After it, the page shows full prices only:
 	// it switches by itself in the visitor's browser, so no rebuild is needed on the day.
 	earlyBird: { lastDay: '2027-02-12', label: '12 February' },

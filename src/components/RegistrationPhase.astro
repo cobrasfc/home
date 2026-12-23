@@ -1,0 +1,17 @@
+---
+// Corrects the data-phase parts of a page (see registrationPhase.ts) if a later phase has started since the build.
+// Put it after the last data-phase element: it runs once, as the page loads.
+import { registrationPhase } from '../utils/registrationPhase';
+
+const { starts, builtAt } = registrationPhase();
+---
+
+<script is:inline define:vars={{ starts, builtAt }}>
+	// Never earlier than the build, so a device with a slow clock can't bring back old wording
+	const now = Math.max(Date.now(), builtAt);
+	const phase = starts.filter((s) => s.from <= now).pop()?.phase ?? 'before';
+	document.querySelectorAll('[data-phase]').forEach((el) => {
+		const phases = [el.dataset.phase, ...(el.dataset.phaseAlso ?? '').split(' ')];
+		el.hidden = !phases.includes(phase);
+	});
+</script>
