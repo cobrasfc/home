@@ -629,6 +629,7 @@ export const SPONSORSHIP = {
 			benefits: [
 				'All Digital and Field Sponsorship benefits',
 				'Your logo on the back of all team jerseys for both junior and senior teams',
+				'Prime placement across all social media posts, email newsletters, and signage throughout the season',
 				'A thank you video posted on our socials',
 				'A senior team jersey with your logo on the back',
 				'A thank you letter to display at your business'
