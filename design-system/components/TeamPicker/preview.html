@@ -1,0 +1,55 @@
+<!doctype html>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../tokens.css">
+<link rel="stylesheet" href="../bundle.css">
+<!-- @dsCard group="Summer schedule" height=815 -->
+<!doctype html>
+<html lang="en-AU"><head><meta charset="utf-8"><title>TeamPicker</title><style>body{margin:0;min-height:0}</style></head>
+<body class="bg-white text-slate-900 ">
+<div class="ss-body" style="min-height:0;padding:16px"><div style="max-width:528px;width:100%;margin:0 auto"><section class="ss-picker" style="padding-bottom:0" aria-labelledby="ss-picker-heading">
+		<h1 id="ss-picker-heading" class="ss-picker__title">Find your games</h1>
+		<p class="ss-picker__intro">Pick the team you play for or follow. We'll remember it on this phone — no sign-up, no login.</p>
+		
+		<div class="ss-picker__selected" aria-live="polite">
+				<p class="ss-picker__label">Following</p>
+				<ul class="ss-selected"><li class="ss-selected__item"><span class="ss-swatch ss-swatch--sm" style="--swatch:#2e9e44" aria-hidden="true"></span><span><strong>Grasshoppers</strong> · All Age Mixed</span>
+							<button type="button" class="ss-selected__remove" data-action="toggle-team" data-team="all-age-mixed-grasshoppers" aria-label="Remove Grasshoppers (All Age Mixed)">✕</button></li></ul>
+				<p class="ss-fineprint">Play in more than one team, or following a couple of kids? Pick another division and add them too — all games merge into one schedule.</p>
+			</div>
+		<fieldset class="ss-picker__step">
+			<legend class="ss-picker__label"><span class="ss-step">1</span> Choose a division</legend>
+			<div class="ss-picker__group" role="group" aria-label="Seniors">
+				<p class="ss-picker__grouplabel">Seniors</p>
+				<div class="ss-chips"><button type="button" class="ss-chip" data-action="pick-division" data-division="all-age-mixed" aria-pressed="true">
+							All Age Mixed<span class="ss-chip__count" aria-label="1 selected">✓</span>
+						</button></div>
+			</div>
+		</fieldset>
+		<fieldset class="ss-picker__step">
+				<legend class="ss-picker__label"><span class="ss-step">2</span> Choose your team in All Age Mixed</legend>
+				<div class="ss-teams"><button type="button" class="ss-teambtn" data-action="toggle-team" data-team="all-age-mixed-cobras-mixed" aria-pressed="false">
+							<span class="ss-swatch ss-swatch--lg ss-swatch--light" style="--swatch:#f2d61b" aria-hidden="true"></span>
+							<span class="ss-teambtn__text"><span class="ss-teambtn__name">Cobras Mixed</span><span class="ss-teambtn__colour">Yellow</span></span>
+							<span class="ss-teambtn__check" aria-hidden="true">+</span>
+						</button><button type="button" class="ss-teambtn" data-action="toggle-team" data-team="all-age-mixed-grasshoppers" aria-pressed="true">
+							<span class="ss-swatch ss-swatch--lg" style="--swatch:#2e9e44" aria-hidden="true"></span>
+							<span class="ss-teambtn__text"><span class="ss-teambtn__name">Grasshoppers</span><span class="ss-teambtn__colour">Green</span></span>
+							<span class="ss-teambtn__check" aria-hidden="true">✓</span>
+						</button><button type="button" class="ss-teambtn" data-action="toggle-team" data-team="all-age-mixed-net-results" aria-pressed="false">
+							<span class="ss-swatch ss-swatch--lg" style="--swatch:#5bb6ea" aria-hidden="true"></span>
+							<span class="ss-teambtn__text"><span class="ss-teambtn__name">Net Results</span><span class="ss-teambtn__colour">Sky Blue</span></span>
+							<span class="ss-teambtn__check" aria-hidden="true">+</span>
+						</button><button type="button" class="ss-teambtn" data-action="toggle-team" data-team="all-age-mixed-offside-traps" aria-pressed="false">
+							<span class="ss-swatch ss-swatch--lg" style="--swatch:#f07c1b" aria-hidden="true"></span>
+							<span class="ss-teambtn__text"><span class="ss-teambtn__name">Offside Traps</span><span class="ss-teambtn__colour">Orange</span></span>
+							<span class="ss-teambtn__check" aria-hidden="true">+</span>
+						</button></div>
+			</fieldset>
+		<div class="ss-picker__bar" style="position:static;width:100%;padding-inline:0;padding-bottom:0">
+			
+			<button type="button" class="ss-btn ss-btn--primary ss-btn--wide" data-action="confirm-teams" >
+				Show my games →
+			</button>
+		</div>
+	</section></div></div>
+</body></html>
