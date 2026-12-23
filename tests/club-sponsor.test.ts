@@ -93,7 +93,7 @@ describe('/sponsorship/club', () => {
 			'Rather talk first? Email <a'
 		]);
 		expect(html.slice(html.indexOf('Rather talk first?'))).toContain(`href="mailto:${SITE.contact.email}"`);
-		expect(text(main(html))).not.toMatch(/deadline|closes|closing|prime|flagship/i);
+		expect(text(main(html))).not.toMatch(/deadline|closes|closing|flagship/i);
 	});
 
 	it('has a link above the pitch that jumps to the form', async () => {
@@ -275,5 +275,27 @@ describe('once the club sponsor spot is taken', () => {
 	it('open teams still say "Available"', async () => {
 		setSeeking(false);
 		expect(text(await render(TeamPage)).match(/\bAvailable\b/g)).toHaveLength(2);
+	});
+});
+
+describe.each([true, false])('prime placement benefit (seeking: %s)', (seeking) => {
+	// Written out rather than read from the config, so a change to the promise has to be made on purpose
+	const JERSEYS = 'Your logo on the back of all team jerseys for both junior and senior teams';
+	const PRIME = 'Prime placement across all social media posts, email newsletters, and signage throughout the season';
+	// Each list item without the dash or arrow in front of it
+	const items = (html: string) =>
+		[...html.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((m) => text(m[1].replace(/<span[^>]*aria-hidden="true"[^>]*>[^<]*<\/span>/, '')));
+
+	it.each([
+		['under "What\'s included" on /sponsorship/club', ClubPage, (html: string) => html.slice(html.indexOf('What&#8217;s included'), html.indexOf('Who sees it'))],
+		['on only the Club card on /sponsorship', SponsorshipPage, clubCard]
+	])('comes once, straight after the jersey logo, %s', async (_, page, part) => {
+		setSeeking(seeking);
+		const html = await render(page);
+		const list = items(part(html));
+		expect(list).toContain(JERSEYS);
+		expect(list[list.indexOf(JERSEYS) + 1]).toBe(PRIME);
+		// The whole page, so another tier's card or a second mention counts too
+		expect(text(html).match(/prime placement/gi)).toHaveLength(1);
 	});
 });
