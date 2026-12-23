@@ -1,10 +1,14 @@
 ---
 import BaseLayout from '../../../layouts/BaseLayout.astro';
-import { SITE } from '../../../site.config';
+import { SITE, SPONSORSHIP } from '../../../site.config';
+import { dollars, sponsorTeams } from '../../../utils/sponsorship';
 import { withBase } from '../../../utils/withBase';
+
+// What the script below needs to fill in the team from ?team=
+const teams = sponsorTeams.map(({ id, name, price }) => ({ id, name, price: dollars(price) }));
 ---
 
-<BaseLayout title="Team Sponsorship Enquiry &#8212; Metford Cobras FC" description="Enquire about sponsoring a Metford Cobras FC team for the 2026/27 season.">
+<BaseLayout title="Team Sponsorship Enquiry &#8212; Metford Cobras FC" description={`Enquire about sponsoring a Metford Cobras FC team for the ${SPONSORSHIP.term} season.`}>
 	<section class="container-page py-10 md:py-14 max-w-2xl">
 		<p class="kicker">Team Sponsorship</p>
 		<h1 class="page-title" id="team-heading">Team Sponsorship Enquiry</h1>
@@ -15,7 +19,7 @@ import { withBase } from '../../../utils/withBase';
 		<div class="mt-6 card bg-cobra-blue/5 ring-0">
 			<h2 class="text-sm font-semibold text-slate-900">What you&#8217;re signing up for</h2>
 			<ul class="mt-3 space-y-2 text-sm text-slate-700">
-				<li class="flex gap-2"><span class="mt-0.5 shrink-0 text-cobra-blue">&#8594;</span><span>Your sponsorship covers the <strong class="text-slate-900">2026/27 season</strong>.</span></li>
+				<li class="flex gap-2"><span class="mt-0.5 shrink-0 text-cobra-blue">&#8594;</span><span>Your sponsorship covers the <strong class="text-slate-900">{SPONSORSHIP.term} season</strong>.</span></li>
 				<li class="flex gap-2"><span class="mt-0.5 shrink-0 text-cobra-blue">&#8594;</span><span>Your logo on the <strong class="text-slate-900">chest of your team&#8217;s jersey</strong> for the full season.</span></li>
 				<li class="flex gap-2"><span class="mt-0.5 shrink-0 text-cobra-blue">&#8594;</span><span>A <strong class="text-slate-900">framed team photo</strong> and thank you letter for display at your business.</span></li>
 				<li class="flex gap-2"><span class="mt-0.5 shrink-0 text-cobra-blue">&#8594;</span><span>All Digital and Field Sponsorship benefits included.</span></li>
@@ -121,22 +125,11 @@ import { withBase } from '../../../utils/withBase';
 	</section>
 </BaseLayout>
 
-<script is:inline>
+<script is:inline define:vars={{ teams }}>
 (function () {
-	var teamData = {
-		aam: { name: 'All Age Men', price: '$1,000' },
-		aaw: { name: 'All Age Women', price: '$1,000' },
-		u12: { name: 'Under 12/13s', price: '$1,000' },
-		u10: { name: 'Under 10/11s', price: '$800' },
-		u6: { name: "Under 6's", price: '$500' },
-		u7: { name: "Under 7's", price: '$500' },
-		u8: { name: "Under 8's", price: '$500' },
-		u9: { name: "Under 9's", price: '$500' }
-	};
-
 	var params = new URLSearchParams(window.location.search);
 	var teamId = params.get('team') || '';
-	var team = teamData[teamId];
+	var team = teams.find(function (t) { return t.id === teamId; });
 
 	if (team) {
 		var heading = document.getElementById('team-heading');

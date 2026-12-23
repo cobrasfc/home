@@ -593,3 +593,101 @@ export const REGISTRATION_2027 = {
 		'A range of club merch you may wish to purchase, such as club polos, hoodies and all weather jackets'
 	]
 } as const;
+
+// In sentences, Facebook views are written in words. Keep in step with the 500k tile in SPONSORSHIP.figures.
+const FACEBOOK_VIEWS = 'about half a million Facebook views a year';
+
+// Sponsorship: /sponsorship and the pages under it, including the ready-made messages members send to businesses.
+// Prices are whole dollars. Price ranges and "from" prices are worked out in src/utils/sponsorship.ts.
+export const SPONSORSHIP = {
+	// The playing season the ready-made messages ask businesses to sponsor
+	season: 2027,
+	// The season a sponsor's payment covers
+	term: '2026/27',
+	// true = the club is still looking for its one club sponsor. Set to false once the spot is taken.
+	clubSponsor: { seeking: true },
+	// Club figures from the 2026 reports, shown as tiles in this order
+	figures: {
+		facebookViews: { value: '500k', label: 'Facebook views a year' }, // rounded
+		winterMembers: { value: '130', label: 'Winter members' }, // rounded
+		summerPlayers: { value: '312', label: 'Summer 6s players' },
+		finalsHosted: { value: '14', label: 'Finals matches hosted in 2026' }
+	},
+	facebookViewsInWords: FACEBOOK_VIEWS,
+	// Shown under the tiles
+	followers: 'Four in five of our Facebook followers are aged 25 to 54, and 60% are women.',
+	// What a member gets for bringing in a sponsor
+	referralOffer:
+		'Refer a business that becomes a sponsor and you get one free registration, of any type, in the year the sponsorship takes effect.',
+	// The team tier has no price of its own: each team's is in teamGroups below.
+	// paymentUrl = the Square page a business goes to after sending its details. Its amount is set in Square, so change both.
+	tiers: {
+		club: {
+			name: 'Club',
+			price: 5000,
+			benefits: [
+				'All Digital and Field Sponsorship benefits',
+				'Your logo on the back of all team jerseys for both junior and senior teams',
+				'A thank you video posted on our socials',
+				'A senior team jersey with your logo on the back',
+				'A thank you letter to display at your business'
+			]
+		},
+		team: {
+			name: 'Team',
+			benefits: [
+				'All Digital and Field Sponsorship benefits',
+				'Your logo on the chest of your nominated team’s jersey',
+				'A framed team photo and thank you letter to display at your business'
+			]
+		},
+		field: {
+			name: 'Field',
+			price: 600,
+			benefits: [
+				'All Digital Sponsorship benefits',
+				'Your banner or A-Frame displayed at all home games, finals, gala days, and summer 6’s events',
+				'Banner or A-Frame to be provided by your business'
+			],
+			paymentUrl: 'https://square.link/u/vRimv3Dv'
+		},
+		digital: {
+			name: 'Digital',
+			price: 300,
+			benefits: [
+				'Your logo on our social media posts and email newsletters',
+				'3 sponsor showcase posts on our Facebook page',
+				`We get ${FACEBOOK_VIEWS}`
+			],
+			paymentUrl: 'https://square.link/u/RBK0ikK1'
+		}
+	},
+	// Teams a business can sponsor. sponsor = who has secured the team for `term`; empty = still available.
+	// id is used in links to the enquiry form (?team=u10), so don't change it.
+	teamGroups: [
+		{
+			id: 'competition',
+			label: 'Competition Age',
+			teams: [
+				{ id: 'aam', name: 'All Age Men', price: 1000, sponsor: 'KFC Thornton' },
+				{ id: 'aaw', name: 'All Age Women', price: 1000, sponsor: 'Easts' },
+				{ id: 'u12', name: 'Under 12/13s', price: 1000, sponsor: '' }
+			]
+		},
+		{
+			id: 'youth',
+			label: 'Youth',
+			teams: [{ id: 'u10', name: 'Under 10/11s', price: 800, sponsor: '' }]
+		},
+		{
+			id: 'miniroos',
+			label: 'Miniroos',
+			teams: [
+				{ id: 'u6', name: 'Under 6’s', price: 500, sponsor: 'Swirl n Dip' },
+				{ id: 'u7', name: 'Under 7’s', price: 500, sponsor: 'Swirl n Dip' },
+				{ id: 'u8', name: 'Under 8’s', price: 500, sponsor: 'Swirl n Dip' },
+				{ id: 'u9', name: 'Under 9’s', price: 500, sponsor: 'Swirl n Dip' }
+			]
+		}
+	]
+} as const;
