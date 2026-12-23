@@ -1,14 +1,16 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SPONSORSHIP } from '../../site.config';
+import { highestPrice, lowestPrice, membersInWords } from '../../utils/sponsorship';
 import { withBase } from '../../utils/withBase';
 ---
 
-<BaseLayout title="How to refer a sponsor" description="A simple guide for Metford Cobras FC players and parents on how to refer a local business as a club sponsor and earn free rego.">
+<BaseLayout title="How to refer a sponsor" description="A simple guide for Metford Cobras FC players and parents on how to refer a local business as a sponsor and get one free registration.">
 	<section class="container-page py-10 md:py-14">
 		<p class="kicker">Refer a sponsor</p>
 		<h1 class="page-title">How to ask a business to sponsor us</h1>
 		<p class="mt-4 max-w-2xl text-sm text-slate-700">
-			If you refer a business and they sign on as a sponsor, you get free rego for the season &#8212; worth up to $350. Here&#8217;s everything you need to make it happen.
+			{SPONSORSHIP.referralOffer} Here&#8217;s everything you need to make it happen.
 		</p>
 
 		<div class="mt-10 space-y-4">
@@ -19,7 +21,7 @@ import { withBase } from '../../utils/withBase';
 				<div>
 					<h2 class="text-base font-semibold text-slate-900">Why it&#8217;s worth bringing up</h2>
 					<p class="mt-2 text-sm text-slate-700">
-						Sponsoring the Cobras isn&#8217;t just charity &#8212; it&#8217;s a genuine business opportunity. Sponsors get their brand in front of over 100 members and their families across the Hunter region, with logo placement on jerseys, signage at game days, and features on our Facebook page (15,000+ monthly views during the season).
+						Sponsoring the Cobras isn&#8217;t just charity &#8212; it&#8217;s a genuine business opportunity. Sponsors get their brand in front of {membersInWords} and their families across the Hunter region, with logo placement on jerseys, signage at game days, and features on our Facebook page. We get {SPONSORSHIP.facebookViewsInWords}.
 					</p>
 					<p class="mt-2 text-sm text-slate-700">
 						Local businesses that sponsor local clubs build real goodwill. People remember who supports their community.
@@ -73,7 +75,7 @@ import { withBase } from '../../utils/withBase';
 					</div>
 					<pre id="tpl-whatsapp" class="mt-3 whitespace-pre-wrap rounded-xl bg-slate-50 p-4 font-sans text-sm text-slate-700 ring-1 ring-black/5">Hey! It&#8217;s [YOUR NAME]. I play for the Metford Cobras FC, a local soccer club in Metford.
 
-We&#8217;re looking for businesses to sponsor us this season. It&#8217;s a great way to get your brand in front of local families &#8212; sponsorship starts from $200 and goes up to full jersey logo placement.
+We&#8217;re looking for businesses to sponsor us this season. It&#8217;s a great way to get your brand in front of local families &#8212; sponsorship starts from {lowestPrice} and goes up to full jersey logo placement.
 
 Details here: metfordcobras.com.au/sponsorship
 
@@ -90,9 +92,9 @@ Would you be keen to have a look?</pre>
 
 I&#8217;m reaching out as a member of the Metford Cobras FC, a community football club based in Metford, NSW.
 
-We&#8217;re looking for local businesses to partner with us for the 2026 season. It&#8217;s a genuine opportunity to get your brand seen by local families &#8212; over 100 registered members and their networks across Hunter, Newcastle and Lake Macquarie.
+We&#8217;re looking for local businesses to partner with us for the {SPONSORSHIP.season} season. It&#8217;s a genuine opportunity to get your brand seen by local families &#8212; {membersInWords} and their networks across Hunter, Newcastle and Lake Macquarie.
 
-Sponsorship options range from $200 (social media features) up to $2,000 (logo on every jersey and all signage). You can see the full breakdown at metfordcobras.com.au/sponsorship.
+Sponsorship options range from {lowestPrice} (social media features) up to {highestPrice} (logo on every jersey and all signage). You can see the full breakdown at metfordcobras.com.au/sponsorship.
 
 Happy to chat if you&#8217;d like more info.
 
@@ -108,7 +110,7 @@ Cheers,
 					</div>
 					<pre id="tpl-social" class="mt-3 whitespace-pre-wrap rounded-xl bg-slate-50 p-4 font-sans text-sm text-slate-700 ring-1 ring-black/5">Hey [BUSINESS NAME]! I&#8217;m a member of the Metford Cobras FC, a local soccer club in Metford NSW.
 
-We&#8217;re looking for sponsors for the 2026 season &#8212; it&#8217;s a great way to support community sport and get some local exposure.
+We&#8217;re looking for sponsors for the {SPONSORSHIP.season} season &#8212; it&#8217;s a great way to support community sport and get some local exposure.
 
 Details: metfordcobras.com.au/sponsorship
 
@@ -136,7 +138,7 @@ Happy to answer any questions!</pre>
 				</li>
 				<li class="flex gap-3 text-sm text-slate-700">
 					<span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-cobra-blue/10 text-xs font-semibold text-cobra-blue">4</span>
-					<span>You get free rego for the season &#8212; we&#8217;ll reach out to confirm once the sponsor is confirmed.</span>
+					<span>You get one free registration, of any type, in the year the sponsorship takes effect. We&#8217;ll reach out to confirm once the sponsor is confirmed.</span>
 				</li>
 			</ol>
 		</div>

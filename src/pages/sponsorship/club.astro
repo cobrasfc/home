@@ -1,9 +1,10 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { SITE } from '../../site.config';
+import { SITE, SPONSORSHIP } from '../../site.config';
+import { withBase } from '../../utils/withBase';
 ---
 
-<BaseLayout title="Club Sponsorship &#8212; Metford Cobras FC" description="Express your interest in becoming the Metford Cobras FC Club Sponsor for the 2026/27 season.">
+<BaseLayout title="Club Sponsorship &#8212; Metford Cobras FC" description={`Express your interest in becoming the Metford Cobras FC Club Sponsor for the ${SPONSORSHIP.term} season.`}>
 	<section class="container-page py-10 md:py-14 max-w-2xl">
 		<p class="kicker">Club Sponsorship</p>
 		<h1 class="page-title">Our flagship sponsorship</h1>
@@ -30,9 +31,9 @@ import { SITE } from '../../site.config';
 		</div>
 
 		<div class="mt-6 rounded-2xl bg-cobra-yellow p-5">
-			<h2 class="text-base font-semibold text-cobra-blue">Expressions of interest close November 2026</h2>
+			<h2 class="text-base font-medium text-cobra-blue">We take one club sponsor each season, and the {SPONSORSHIP.term} spot is open.</h2>
 			<p class="mt-2 text-sm text-cobra-blue/80">
-				We accept expressions of interest until <strong>November 2026</strong>, after which the committee will review all applications and contact businesses directly. Submitting an expression of interest does not guarantee Club Sponsorship.
+				Submitting an expression of interest does not guarantee Club Sponsorship.
 			</p>
 		</div>
 
@@ -120,11 +121,8 @@ import { SITE } from '../../site.config';
 		</form>
 
 		<div id="success-msg" class="mt-8 rounded-2xl bg-cobra-yellow p-6" style="display:none">
-			<h2 class="text-lg font-semibold text-cobra-blue">We&#8217;ve received your expression of interest!</h2>
-			<p class="mt-2 text-sm text-cobra-blue/80">
-				Thank you for your interest in becoming our Club Sponsor. The committee will be in touch before the end of November 2026 to let you know the outcome.
-			</p>
-			<a class="mt-4 btn-primary inline-flex" href="/sponsorship">Back to sponsorship &#8594;</a>
+			<p class="text-base font-medium text-cobra-blue">Thanks, we&#8217;ve got your details. Someone from the committee will be in touch.</p>
+			<a class="mt-4 btn-primary inline-flex" href={withBase('/sponsorship')}>Back to sponsorship &#8594;</a>
 		</div>
 
 		<p class="mt-6 text-center text-sm text-slate-500">
