@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { SPONSORSHIP } from '../../site.config';
-import { highestPrice, lowestPrice, membersInWords } from '../../utils/sponsorship';
+import { dollars, highestPrice, lowestPrice, membersInWords } from '../../utils/sponsorship';
 import { withBase } from '../../utils/withBase';
 ---
 
@@ -60,12 +60,38 @@ import { withBase } from '../../utils/withBase';
 
 		</div>
 
+		{SPONSORSHIP.clubSponsor.seeking && (
+			<p class="mt-10 rounded-2xl bg-cobra-yellow p-5 text-base font-medium text-cobra-blue">
+				We&#8217;re looking for a club sponsor right now. Know a business that would suit?
+			</p>
+		)}
+
 		<!-- Message templates -->
 		<div class="mt-10">
 			<h2 class="text-xl font-medium text-slate-900">Ready-made message templates</h2>
 			<p class="mt-2 text-sm text-slate-700">Copy one of these and send it. Fill in the parts in [brackets] before you hit send.</p>
 
 			<div class="mt-6 space-y-4">
+
+				{SPONSORSHIP.clubSponsor.seeking && (
+					<div class="card">
+						<div class="flex items-center justify-between gap-3">
+							<h3 class="text-sm font-medium text-slate-900">Club sponsorship</h3>
+							<button class="btn-secondary text-xs" data-copy-btn data-copy-target="tpl-club">Copy</button>
+						</div>
+						<pre id="tpl-club" class="mt-3 whitespace-pre-wrap rounded-xl bg-slate-50 p-4 font-sans text-sm text-slate-700 ring-1 ring-black/5">Hi [NAME],
+
+I&#8217;m a member of the Metford Cobras FC, a community football club in Metford.
+
+Would you consider being our {SPONSORSHIP.term} club sponsor? We take one each season, and your logo goes on the back of every junior and senior jersey. It&#8217;s {dollars(SPONSORSHIP.tiers.club.price)}.
+
+Everything that&#8217;s included is here: metfordcobras.com.au/sponsorship/<wbr />club
+
+Happy to answer any questions!
+
+[YOUR NAME]</pre>
+					</div>
+				)}
 
 				<!-- WhatsApp / SMS -->
 				<div class="card">

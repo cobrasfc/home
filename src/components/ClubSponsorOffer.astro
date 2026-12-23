@@ -1,0 +1,21 @@
+---
+// The words of the club sponsor offer, shared by the home page band and /sponsorship. Each page adds its own box around
+// it, and only shows it while SPONSORSHIP.clubSponsor.seeking is true.
+import { SPONSORSHIP } from '../site.config';
+import { dollars } from '../utils/sponsorship';
+import { withBase } from '../utils/withBase';
+
+type Props = { showPrice?: boolean };
+const { showPrice = false } = Astro.props;
+---
+
+<div class="flex flex-col items-start gap-5 md:flex-row md:items-center md:justify-between md:gap-10">
+	<div>
+		<h2 class="text-2xl font-medium text-cobra-blue">Club sponsor wanted</h2>
+		<p class="mt-2 text-base text-cobra-blue">
+			One local business. Every Cobras jersey, junior and senior. The {SPONSORSHIP.term} spot is open.
+		</p>
+		{showPrice && <p class="mt-2 text-xl font-medium text-cobra-blue">{dollars(SPONSORSHIP.tiers.club.price)}</p>}
+	</div>
+	<a class="btn-primary shrink-0" href={withBase('/sponsorship/club')}>See what&#8217;s included</a>
+</div>
